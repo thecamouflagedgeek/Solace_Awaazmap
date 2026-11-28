@@ -1,0 +1,163 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:record/record.dart';
+
+import '../config/api_config.dart';
+
+class CloudVoiceService {
+  CloudVoiceService(this.token);
+  final String? Function() token;
+  static const _maxBytes = 16000 * 2 * 24;
+  late final _api = Dio(
+    BaseOptions(
+      baseUrl: ApiConfig.baseUrl,
+      connectTimeout: const Duration(seconds: 5),
+      receiveTimeout: const Duration(seconds: 22),
+    ),
+  );
+  AudioRecorder? _recorder;
+  AudioPlayer? _player;
+  StreamSubscription<Uint8List>? _stream;
+  BytesBuilder? _audio;
+  CancelToken? _transcriptRequest, _speechRequest;
+  int _recording = 0;
+  String? _recordingOwner;
+  bool _streamError = false;
+
+  Options _options(String contentType, ResponseType type) {
+    final identity = token();
+    final uri = Uri.parse(ApiConfig.baseUrl);
+    if (identity == null || (kReleaseMode && uri.scheme != 'https')) {
+      throw StateError('Cloud voice unavailable');
+    }
+    return Options(
+      contentType: contentType,
+      responseType: type,
+      headers: {'Authorization': 'Bearer $identity', 'X-Voice-Consent': 'true'},
+    );
+  }
+
+  Future<bool> begin() async {
+    _options('application/octet-stream', ResponseType.json);
+    _recordingOwner = token();
+    final generation = ++_recording;
+    final recorder = _recorder ??= AudioRecorder();
+    if (!await recorder.hasPermission() || generation != _recording) {
+      return false;
+    }
+    final stream = await recorder.startStream(
+      const RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        sampleRate: 16000,
+        numChannels: 1,
+      ),
+    );
+    if (generation != _recording) {
+      await recorder.cancel();
+      return false;
+    }
+    _audio = BytesBuilder(copy: true);
+    _streamError = false;
+    _stream = stream.listen((chunk) {
+      final audio = _audio;
+      if (audio == null) return;
+      final remaining = _maxBytes - audio.length;
+      if (remaining > 0) {
+        audio.add(
+          chunk.length <= remaining ? chunk : chunk.sublist(0, remaining),
+        );
+      }
+    }, onError: (Object _) => _streamError = true);
+    return true;
+  }
+
+  Future<String> finish() async {
+    final generation = _recording;
+    try {
+      await _recorder?.stop();
+      await _stream?.cancel();
+      if (generation != _recording || _recordingOwner != token()) return '';
+      final bytes = _audio?.takeBytes();
+      if (_streamError) throw StateError('Recording failed');
+      if (bytes == null || bytes.isEmpty) return '';
+      final request = _transcriptRequest = CancelToken();
+      final response = await _api.post<Map<String, dynamic>>(
+        '/api/voice/transcribe',
+        data: bytes,
+        options: _options('application/octet-stream', ResponseType.json),
+        cancelToken: request,
+      );
+      return response.data?['transcript'] as String? ?? '';
+    } finally {
+      if (generation == _recording) {
+        _audio = null;
+        _stream = null;
+        _transcriptRequest = null;
+        _recordingOwner = null;
+      }
+    }
+  }
+
+  Future<void> cancelRecording() async {
+    ++_recording;
+    _recordingOwner = null;
+    _transcriptRequest?.cancel();
+    _audio = null;
+    final subscription = _stream;
+    _stream = null;
+    try {
+      await subscription?.cancel();
+    } finally {
+      await _recorder?.cancel();
+    }
+  }
+
+  Future<Uint8List> synthesize(String text, String language) async {
+    _speechRequest?.cancel();
+    final request = _speechRequest = CancelToken();
+    try {
+      final response = await _api.post<List<int>>(
+        '/api/voice/synthesize',
+        data: {'text': text, 'language': language, 'consent': true},
+        options: _options('application/json', ResponseType.bytes),
+        cancelToken: request,
+      );
+      return Uint8List.fromList(response.data!);
+    } finally {
+      if (identical(_speechRequest, request)) _speechRequest = null;
+    }
+  }
+
+  Future<void> play(Uint8List wav) async {
+    final player = _player ??= AudioPlayer();
+    await player.play(
+      kIsWeb
+          ? UrlSource(
+              'data:audio/wav;base64,${base64Encode(wav)}',
+              mimeType: 'audio/wav',
+            )
+          : BytesSource(wav, mimeType: 'audio/wav'),
+    );
+  }
+
+  Future<void> stopPlayback() async {
+    _speechRequest?.cancel();
+    await _player?.stop();
+  }
+
+  Future<void> dispose() async {
+    try {
+      await cancelRecording();
+      await stopPlayback();
+    } finally {
+      await _recorder?.dispose();
+      await _player?.dispose();
+      _api.close(force: true);
+    }
+  }
+}

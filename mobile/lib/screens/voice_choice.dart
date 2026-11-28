@@ -8,19 +8,32 @@ import 'package:provider/provider.dart';
 
 import '../providers/app_provider.dart';
 import '../providers/voice_provider.dart';
+import '../widgets/voice_consent.dart';
 import '../widgets/design.dart';
 import '../widgets/voice_button.dart';
+import '../widgets/voice_commands.dart';
+import '../models/voice_intent.dart';
 
 Future<void> showVoiceChoice(BuildContext context) async {
   final voice = context.read<VoiceProvider>();
-  final route = await showModalBottomSheet<String>(
+  final route = await showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => const _VoiceChoice(),
   );
   unawaited(voice.stop());
-  if (context.mounted && route != null) Navigator.pushNamed(context, route);
+  if (!context.mounted) return;
+  if (route is VoiceIntent) {
+    if (route.intent == IntentType.repeatInstruction) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) runVoiceCommand(context, route);
+      });
+    } else {
+      runVoiceCommand(context, route);
+    }
+  }
+  if (route is String) Navigator.pushNamed(context, route);
 }
 
 class _VoiceChoice extends StatelessWidget {
@@ -28,7 +41,6 @@ class _VoiceChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final voice = context.watch<VoiceProvider>();
     final language = context.watch<AppProvider>().locale.toLanguageTag();
     return SafeArea(
       child: SingleChildScrollView(
@@ -61,31 +73,18 @@ class _VoiceChoice extends StatelessWidget {
                 onTap: () => Navigator.pop(context, option.$3),
               ),
             TextButton.icon(
-              onPressed: () => voice.speak(
+              onPressed: () => speakWithConsent(
+                context,
                 AppLocalizations.of(context)!.spokenChoices,
                 language,
               ),
               icon: const Icon(Icons.volume_up_outlined),
               label: Text(AppLocalizations.of(context)!.readOptions),
             ),
-            const VoiceButton(),
-            if (voice.transcript.trim().isNotEmpty)
-              FilledButton(
-                onPressed: () {
-                  final words = voice.transcript.toLowerCase();
-                  if (words.contains('assistant') ||
-                      words.contains('सहायक') ||
-                      words.contains('सहाय्यक')) {
-                    Navigator.pop(context, '/assistant');
-                  } else if (words.contains('navigate') ||
-                      words.contains('नेविगेट') ||
-                      words.contains('मार्गदर्शन') ||
-                      words.contains('मार्ग')) {
-                    Navigator.pop(context, '/destination');
-                  }
-                },
-                child: Text(AppLocalizations.of(context)!.useVoiceChoice),
-              ),
+            const VoiceButton(allowText: true),
+            VoiceCommandButton(
+              onCommand: (command) => Navigator.pop(context, command),
+            ),
           ],
         ),
       ),
@@ -109,7 +108,7 @@ class VoiceEntrySheet extends StatelessWidget {
               AppLocalizations.of(context)!.speakDestination,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const VoiceButton(),
+            const VoiceButton(allowText: true),
             FilledButton(
               onPressed:
                   voice.transcript.trim().isEmpty ||

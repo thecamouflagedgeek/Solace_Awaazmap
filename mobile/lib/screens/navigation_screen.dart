@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../config/app_theme.dart';
 import '../providers/app_provider.dart';
-import '../providers/voice_provider.dart';
+import '../widgets/voice_consent.dart';
 import '../widgets/design.dart';
 import '../widgets/sos_button.dart';
 import 'voice_choice.dart';
@@ -14,9 +14,11 @@ import 'voice_choice.dart';
 class NavigationScreen extends StatelessWidget {
   const NavigationScreen({super.key});
 
-  void _speak(BuildContext context) => context.read<VoiceProvider>().speak(
+  void _speak(BuildContext context) => speakWithConsent(
+    context,
     '${AppLocalizations.of(context)!.turnDistance}. ${AppLocalizations.of(context)!.turnInstruction}',
     context.read<AppProvider>().locale.toLanguageTag(),
+    instruction: true,
   );
 
   @override

@@ -1,5 +1,6 @@
 import 'package:awaazmap/app.dart';
 import 'package:awaazmap/config/app_routes.dart';
+import 'package:awaazmap/screens/assistant_screen.dart';
 import 'package:awaazmap/models/account.dart';
 import 'package:awaazmap/providers/auth_provider.dart';
 import 'package:awaazmap/services/auth_service.dart';
@@ -148,6 +149,54 @@ Future<AuthProvider> restoredAccount([
   );
   await account.restore();
   return account;
+}
+
+class VoiceCommandApi extends HealthyApi {
+  int commands = 0;
+
+  @override
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+  }) async {
+    expect(method, 'POST');
+    expect(path, '/voice/interpret');
+    expect(data, {
+      'transcript': 'Mujhe emergency help chahiye',
+      'language': 'en-IN',
+    });
+    commands++;
+    return {'intent': 'emergency_sos'} as T;
+  }
+}
+
+class AssistantApi extends HealthyApi {
+  final requests = <Map<String, dynamic>>[];
+
+  @override
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+  }) async {
+    expect(method, 'POST');
+    expect(path, '/assistant/chat');
+    final body = data as Map<String, dynamic>;
+    expect(body['consent'], isTrue);
+    requests.add(body);
+    return {
+      'answer': requests.length == 1
+          ? 'Open the official UDID portal.'
+          : 'Check the document checklist there.',
+      'sources': [
+        {'title': 'Official scheme page', 'url': 'https://depwd.gov.in'},
+      ],
+      'web_researched': true,
+    } as T;
+  }
 }
 
 void main() {
@@ -463,5 +512,93 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
     await tester.pumpAndSettle();
     expect(find.text('Kiran'), findsOneWidget);
+  });
+
+  testWidgets('typed emergency command opens SOS without sending an incident', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = VoiceCommandApi();
+    final state = AppProvider(api, MemoryStorage());
+    await tester.pumpWidget(
+      AwaazMap(
+        state: state,
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Tap to speak'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Type a command or destination'),
+      'Mujhe emergency help chahiye',
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Use voice choice'));
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Use voice choice'),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    await tester.tap(find.text('Use voice choice'));
+    await tester.pumpAndSettle();
+    expect(api.commands, 1);
+    expect(find.text('Run simulated SOS'), findsOneWidget);
+  });
+
+  testWidgets('assistant sends consented chat and retains follow-up context', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = AssistantApi();
+    final state = AppProvider(HealthyApi(), MemoryStorage());
+    await tester.pumpWidget(
+      AwaazMap(
+        state: state,
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push<void>(
+      MaterialPageRoute(builder: (_) => AssistantScreen(api: api)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Use Sarvam cloud voice'), findsNothing);
+    await tester.tap(find.byIcon(Icons.mic));
+    await tester.pumpAndSettle();
+    expect(find.text('Voice input and playback'), findsOneWidget);
+    navigator.pop();
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'How do I apply for UDID?');
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pumpAndSettle();
+    expect(api.requests, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open the official UDID portal.'), findsOneWidget);
+    expect(find.text('Official scheme page'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'What documents do I need?');
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pumpAndSettle();
+    expect(api.requests, hasLength(2));
+    expect(api.requests.last['messages'], [
+      {'role': 'user', 'content': 'How do I apply for UDID?'},
+      {'role': 'assistant', 'content': 'Open the official UDID portal.'},
+      {'role': 'user', 'content': 'What documents do I need?'},
+    ]);
+    expect(find.text('Check the document checklist there.'), findsOneWidget);
   });
 }

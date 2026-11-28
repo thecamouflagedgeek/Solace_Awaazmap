@@ -5,25 +5,67 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../providers/voice_provider.dart';
+import 'voice_consent.dart';
 
 final voiceRouteObserver = RouteObserver<ModalRoute<dynamic>>();
 
 class VoiceButton extends StatefulWidget {
-  const VoiceButton({super.key});
+  const VoiceButton({
+    super.key,
+    this.allowText = false,
+    this.compact = false,
+    this.onTranscript,
+  });
+  final bool allowText, compact;
+  final ValueChanged<String>? onTranscript;
 
   @override
   State<VoiceButton> createState() => _VoiceButtonState();
 }
 
 class _VoiceButtonState extends State<VoiceButton> with RouteAware {
-  late VoiceProvider _voice;
+  VoiceProvider? _subscribed;
+  String _delivered = '';
+  bool _starting = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _voice = context.read<VoiceProvider>();
+    final voice = context.read<VoiceProvider>();
+    if (_subscribed != voice) {
+      _subscribed?.removeListener(_deliver);
+      _subscribed = voice;
+      voice.addListener(_deliver);
+    }
     final route = ModalRoute.of(context);
     if (route != null) voiceRouteObserver.subscribe(this, route);
+  }
+
+  void _deliver() {
+    final voice = _subscribed!;
+    if (voice.transcript.isEmpty) _delivered = '';
+    if (voice.state == VoiceState.idle &&
+        voice.transcript.isNotEmpty &&
+        voice.transcript != _delivered &&
+        widget.onTranscript != null) {
+      _delivered = voice.transcript;
+      widget.onTranscript!(_delivered);
+    }
+  }
+
+  Future<void> _toggle(VoiceProvider voice, String language) async {
+    if (_starting) return;
+    _starting = true;
+    try {
+      if (voice.state == VoiceState.listening ||
+          await authorizeVoice(context)) {
+        if (!mounted) return;
+        HapticFeedback.selectionClick();
+        await voice.toggle(language);
+      }
+    } finally {
+      _starting = false;
+    }
   }
 
   @override
@@ -33,13 +75,14 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
   void didPop() => _stop();
 
   void _stop() {
-    final voice = _voice;
+    final voice = _subscribed!;
     // Let modal callers read the confirmed transcript before clearing it.
     WidgetsBinding.instance.addPostFrameCallback((_) => voice.stop());
   }
 
   @override
   void dispose() {
+    _subscribed?.removeListener(_deliver);
     voiceRouteObserver.unsubscribe(this);
     super.dispose();
   }
@@ -62,10 +105,7 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
           ),
           onPressed: voice.state == VoiceState.processing
               ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  voice.toggle(language);
-                },
+              : () => _toggle(voice, language),
           child: Icon(
             listening ? Icons.stop : Icons.mic,
             size: 36,
@@ -86,25 +126,56 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
               strings.speechLocaleUnavailable,
             VoiceFeedback.startRecognition => strings.startRecognition,
             VoiceFeedback.ttsUnavailable => strings.ttsUnavailable,
+            VoiceFeedback.cloudFallback => strings.voiceCloudFallback,
             null => switch (voice.state) {
               VoiceState.listening => AppLocalizations.of(context)!.listening,
               VoiceState.processing => AppLocalizations.of(
                 context,
               )!.preparingSpeech,
-              _ => strings.microphoneTest,
+              _ =>
+                widget.compact ? strings.voiceChatMic : strings.microphoneTest,
             },
           }),
         ),
-        if (voice.transcript.isNotEmpty) SelectableText(voice.transcript),
+        if (listening || voice.state == VoiceState.processing)
+          TextButton(
+            onPressed: voice.stop,
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+        if (!widget.compact && voice.transcript.isNotEmpty)
+          SelectableText(voice.transcript),
+        if (widget.allowText)
+          TextField(
+            maxLength: 500,
+            onChanged: voice.enterText,
+            enabled: idle,
+            decoration: InputDecoration(labelText: strings.voiceTypeCommand),
+          ),
+        if (!widget.compact && voice.canReplay)
+          Wrap(
+            children: [
+              TextButton(
+                onPressed: idle ? voice.replay : null,
+                child: Text(strings.voiceReplay),
+              ),
+              TextButton(
+                onPressed: voice.stopSpeaking,
+                child: Text(strings.voiceStopPlayback),
+              ),
+            ],
+          ),
         if (voice.needsSettings)
           TextButton(
             onPressed: voice.permissions.openSettings,
             child: Text(strings.settings),
           ),
-        TextButton(
-          onPressed: idle ? () => voice.speak(strings.tagline, language) : null,
-          child: Text(strings.speak),
-        ),
+        if (!widget.compact)
+          TextButton(
+            onPressed: idle
+                ? () => speakWithConsent(context, strings.tagline, language)
+                : null,
+            child: Text(strings.speak),
+          ),
       ],
     );
   }

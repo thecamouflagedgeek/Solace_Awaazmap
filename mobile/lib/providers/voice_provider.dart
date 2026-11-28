@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../models/voice_intent.dart';
+import '../services/cloud_voice_service.dart';
+import '../services/intent_service.dart';
 import '../services/permission_service.dart';
 import '../services/tts_service.dart';
 import '../services/voice_service.dart';
@@ -15,6 +20,7 @@ enum VoiceFeedback {
   speechLocaleUnavailable,
   startRecognition,
   ttsUnavailable,
+  cloudFallback,
 }
 
 class VoiceProvider extends ChangeNotifier {
@@ -22,18 +28,35 @@ class VoiceProvider extends ChangeNotifier {
     VoiceService? voice,
     TtsService? tts,
     this.permissions = const PermissionService(),
+    this.cloud,
+    this.intents,
   }) : voice = voice ?? DeviceVoiceService(),
        tts = tts ?? DeviceTtsService();
 
   final VoiceService voice;
   final TtsService tts;
   final PermissionService permissions;
+  final CloudVoiceService? cloud;
+  final IntentService? intents;
   VoiceState state = VoiceState.idle;
-  bool needsSettings = false;
-  String transcript = '';
   VoiceFeedback? feedback;
+  bool needsSettings = false;
+  String? _consentToken;
+  bool get cloudEnabled =>
+      _consentToken != null && _consentToken == cloud?.token();
+  String transcript = '';
   bool _disposed = false;
+  bool _cloudRecording = false;
+  bool _deviceNext = false;
   int _session = 0;
+  int _deviceSession = 0;
+  int _playback = 0;
+  Timer? _limit;
+  ({String text, String language})? _lastSpeech, _instruction;
+  Uint8List? _lastAudio;
+  String? _instructionOwner;
+
+  bool get canReplay => _lastSpeech != null;
 
   void update(VoiceState value, [VoiceFeedback? reason]) {
     if (_disposed) return;
@@ -42,36 +65,95 @@ class VoiceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool authorizeCloud() {
+    _consentToken = cloud?.token();
+    _deviceNext = false;
+    notifyListeners();
+    return cloudEnabled;
+  }
+
+  void useCloud(bool value) {
+    _consentToken = value ? cloud?.token() : null;
+    if (!cloudEnabled) _lastAudio = null;
+    unawaited(stop());
+  }
+
+  void enterText(String text) {
+    transcript = text.trim();
+    update(VoiceState.idle);
+  }
+
+  Future<VoiceIntent> interpret(String language) {
+    final service = intents;
+    if (service == null) throw StateError('Intent service unavailable');
+    return service.interpret(transcript, language);
+  }
+
   Future<void> toggle(String language) async {
+    if (state == VoiceState.processing) return;
     if (state == VoiceState.listening) {
-      update(VoiceState.processing);
-      try {
-        await voice.stopListening();
-        if (state == VoiceState.processing) update(VoiceState.idle);
-      } catch (_) {
-        update(VoiceState.error, VoiceFeedback.stopRecognition);
-      }
+      await _finish();
       return;
     }
-
     final session = ++_session;
     needsSettings = false;
     transcript = '';
     update(VoiceState.processing);
-    try {
-      await tts.stopSpeaking();
-      final permission = await permissions.requestMicrophone();
-      if (session != _session) return;
-      if (!permission.isGranted) {
-        needsSettings = permission.isPermanentlyDenied;
+    await stopSpeaking();
+    if (session != _session) return;
+
+    final tryCloud = cloudEnabled && !_deviceNext;
+    _deviceNext = false;
+    if (tryCloud && cloud != null) {
+      try {
+        _cloudRecording = true;
+        final ready = await cloud!.begin();
+        if (session != _session) return;
+        if (ready) {
+          _limit = Timer(
+            const Duration(seconds: 24),
+            () => unawaited(_finish()),
+          );
+          update(VoiceState.listening);
+          return;
+        }
+        _cloudRecording = false;
         update(VoiceState.error, VoiceFeedback.micPermission);
         return;
+      } catch (_) {
+        if (session != _session) return;
+        _deviceNext = true;
+        _cloudRecording = false;
+        await _ignore(cloud!.cancelRecording);
+        if (session == _session) {
+          update(VoiceState.error, VoiceFeedback.cloudFallback);
+        }
+        return;
+      }
+    }
+
+    _deviceSession = session;
+    try {
+      if (!kIsWeb) {
+        final permission = await permissions.requestMicrophone();
+        if (session != _session) return;
+        if (!permission.isGranted) {
+          needsSettings = permission.isPermanentlyDenied;
+          update(VoiceState.error, VoiceFeedback.micPermission);
+          return;
+        }
       }
       final available = await voice.initialise(
-        onError: (_) =>
-            update(VoiceState.error, VoiceFeedback.recognitionFailed),
+        onError: (_) {
+          if (_deviceSession == _session && !_cloudRecording) {
+            update(VoiceState.error, VoiceFeedback.recognitionFailed);
+          }
+        },
         onStatus: (status) {
-          if (status == 'done' && state != VoiceState.error) {
+          if (_deviceSession == _session &&
+              !_cloudRecording &&
+              status == 'done' &&
+              state == VoiceState.listening) {
             update(VoiceState.idle);
           }
         },
@@ -86,42 +168,158 @@ class VoiceProvider extends ChangeNotifier {
         transcript = text;
         notifyListeners();
       });
-      if (session != _session) {
-        await voice.cancelListening();
-      } else if (state == VoiceState.processing) {
+      if (session == _session && state == VoiceState.processing) {
         update(VoiceState.listening);
       }
     } on UnsupportedError {
-      update(VoiceState.error, VoiceFeedback.speechLocaleUnavailable);
+      if (session == _session) {
+        update(VoiceState.error, VoiceFeedback.speechLocaleUnavailable);
+      }
     } catch (_) {
-      update(VoiceState.error, VoiceFeedback.startRecognition);
+      if (session == _session) {
+        update(VoiceState.error, VoiceFeedback.startRecognition);
+      }
     }
   }
 
-  Future<void> speak(String text, String language) async {
+  Future<void> _finish() async {
+    if (state != VoiceState.listening) return;
+    final session = _session;
+    final cloudRecording = _cloudRecording;
+    _limit?.cancel();
+    update(VoiceState.processing);
     try {
-      await tts.speak(text, language);
+      if (cloudRecording) {
+        final result = await cloud!.finish();
+        if (session != _session) return;
+        transcript = result;
+        _cloudRecording = false;
+        update(
+          result.isEmpty ? VoiceState.error : VoiceState.idle,
+          result.isEmpty ? VoiceFeedback.recognitionFailed : null,
+        );
+      } else {
+        await voice.stopListening();
+        if (session == _session && state == VoiceState.processing) {
+          update(VoiceState.idle);
+        }
+      }
     } catch (_) {
-      update(VoiceState.error, VoiceFeedback.ttsUnavailable);
+      if (session != _session) return;
+      _cloudRecording = false;
+      if (cloudRecording) {
+        _deviceNext = true;
+        update(VoiceState.error, VoiceFeedback.cloudFallback);
+      } else {
+        update(VoiceState.error, VoiceFeedback.stopRecognition);
+      }
     }
+  }
+
+  Future<void> speak(
+    String text,
+    String language, {
+    bool instruction = false,
+  }) async {
+    if (state == VoiceState.listening || state == VoiceState.processing) return;
+    final speech = (text: text, language: language);
+    if (instruction) {
+      _instruction = speech;
+      _instructionOwner = cloud?.token();
+    }
+    _lastSpeech = speech;
+    _lastAudio = null;
+    if (!_disposed) notifyListeners();
+    await _play(speech);
+  }
+
+  Future<void> _play(
+    ({String text, String language}) speech, [
+    Uint8List? cached,
+  ]) async {
+    final playback = ++_playback;
+    await _stopOutput();
+    if (playback != _playback || _disposed) return;
+    if (cloudEnabled && cloud != null) {
+      try {
+        final audio =
+            cached ?? await cloud!.synthesize(speech.text, speech.language);
+        if (playback != _playback || _disposed) return;
+        _lastAudio = audio;
+        await cloud!.play(audio);
+        return;
+      } catch (_) {
+        if (playback != _playback || _disposed) return;
+      }
+    }
+    try {
+      if (!_disposed && playback == _playback) {
+        await tts.speak(speech.text, speech.language);
+      }
+    } catch (_) {
+      if (playback == _playback) {
+        update(VoiceState.error, VoiceFeedback.ttsUnavailable);
+      }
+    }
+  }
+
+  Future<void> replay() async {
+    final speech = _lastSpeech;
+    if (speech != null) await _play(speech, _lastAudio);
+  }
+
+  Future<bool> repeatInstruction() async {
+    final instruction = _instruction;
+    if (instruction == null || _instructionOwner != cloud?.token()) {
+      return false;
+    }
+    await speak(instruction.text, instruction.language, instruction: true);
+    return true;
+  }
+
+  Future<void> stopSpeaking() async {
+    ++_playback;
+    await _stopOutput();
+  }
+
+  Future<void> _stopOutput() async {
+    await Future.wait([
+      _ignore(tts.stopSpeaking),
+      if (cloud != null) _ignore(cloud!.stopPlayback),
+    ]);
   }
 
   Future<void> stop() async {
     ++_session;
+    _limit?.cancel();
     transcript = '';
+    _cloudRecording = false;
+    _lastAudio = null;
+    _lastSpeech = null;
     update(VoiceState.idle);
+    await Future.wait([
+      _ignore(voice.cancelListening),
+      if (cloud != null) _ignore(cloud!.cancelRecording),
+      stopSpeaking(),
+    ]);
+  }
+
+  Future<void> _ignore(Future<void> Function() action) async {
     try {
-      await voice.cancelListening();
-      await tts.stopSpeaking();
+      await action();
     } catch (_) {
-      // Platform plugins may be absent when running tests.
+      // Plugins may be absent or the recording may already have ended.
     }
   }
 
   @override
   void dispose() {
     _disposed = true;
-    stop();
+    unawaited(
+      stop().then((_) async {
+        if (cloud != null) await _ignore(cloud!.dispose);
+      }),
+    );
     super.dispose();
   }
 }

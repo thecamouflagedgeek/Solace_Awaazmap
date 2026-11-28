@@ -37,12 +37,15 @@ class DeviceVoiceService implements VoiceService {
     void Function(String) onText,
   ) async {
     final locales = await getSupportedLanguages();
-    final deviceLocale = locales
-        .where(
-          (item) =>
-              item.replaceAll('_', '-').toLowerCase() == language.toLowerCase(),
-        )
-        .firstOrNull;
+    String normalized(String locale) =>
+        locale.replaceAll('_', '-').toLowerCase();
+    final requested = normalized(language);
+    final primary = requested.split('-').first;
+    final deviceLocale =
+        locales.where((item) => normalized(item) == requested).firstOrNull ??
+        locales
+            .where((item) => normalized(item).split('-').first == primary)
+            .firstOrNull;
     if (deviceLocale == null) {
       throw UnsupportedError('Speech locale unavailable');
     }

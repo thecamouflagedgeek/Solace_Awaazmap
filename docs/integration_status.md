@@ -37,3 +37,17 @@
 Phase 2A adds `users`, `medical_profiles`, `auth_sessions` and `consent_audit` using the existing engine and declarative base. Medical history, medication and allergy entries, accessibility choices and consent are structured JSON fields on one medical profile per account. The existing contacts table gains relationship, primary flag and timestamp. Its migration preserves rows and reserves legacy owner IDs when creating the account table. Existing orphan contact rows require an explicitly verified owner mapping before exposing them through authenticated APIs.
 
 The local database is intended for fictional records. SQLite fields are unencrypted at rest. Restrict the database directory to the service account and trusted operators. Release clients require HTTPS for account requests, and the server enforces HTTPS when APP_ENV is production. The credential rate limit is per process. Production adoption requires deployment-level rate limiting, database encryption, access auditing and a security review.
+
+## Sarvam voice workflows
+
+Tap the microphone or a read-aloud action and review the first-use voice disclosure. Sarvam is selected automatically after consent for the signed-in session. The backend reads `SARVAM_API_KEY` from the ignored root .env. Use device speech or the command text field to avoid Sarvam. Device or browser recognition may use its own speech provider.
+
+The authenticated `POST /api/voice/transcribe` endpoint accepts bounded 16 kHz mono PCM16 with `X-Voice-Consent: true`. It sends an in-memory WAV to Saaras v4 in codemix mode with automatic language detection. `POST /api/voice/synthesize` sends consented text and an explicit en-IN, hi-IN or mr-IN preference to Bulbul v3 (shubh) and returns WAV. Both endpoints use the existing signed-in account and rate limiter. Audio is held in memory for the operation and playback. The app does not write raw recordings or log transcripts. This describes AwaazMap storage, not Sarvam service retention.
+
+`POST /api/voice/interpret` uses deterministic multilingual rules with no LLM. The voice command control opens existing facility, transit, route planning, Medical ID and SOS screens, or repeats a spoken navigation instruction. A voice command opens SOS for manual follow-through. Facility and route screens retain their existing data source and availability. Chrome microphone access requires localhost or HTTPS and the existing allowed CORS origin configuration.
+
+Official API references: [Saaras STT](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe), [Bulbul TTS](https://docs.sarvam.ai/api-reference/text-to-speech/convert).
+
+## Awaaz AI chat
+
+The Home voice chooser opens a microphone-first chat with editable speech input, typed input, follow-up context and optional spoken replies. The assistant sends the recent conversation to the authenticated `POST /api/assistant/chat` endpoint after a first-send disclosure. This uses backend-only `GROQ_API_KEY` and GPT-OSS 20B with browser search. Groq search failures fall back to general guidance with an explicit unverified notice. Returned HTTPS citations are displayed when available, and the official resource directory is separate from per-answer citations. The application does not store the chat history or send saved personal records or GPS automatically. The assistant researches publicly available routes and accessibility information. Verified route segments, live lift status and user location need authoritative data feeds.

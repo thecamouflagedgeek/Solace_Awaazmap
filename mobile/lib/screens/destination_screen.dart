@@ -7,6 +7,8 @@ import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/voice_provider.dart';
+import '../models/voice_intent.dart';
+import '../widgets/account_forms.dart';
 import '../providers/app_provider.dart';
 import '../widgets/design.dart';
 import 'route_preview_screen.dart';
@@ -24,11 +26,27 @@ class _DestinationScreenState extends State<DestinationScreen> {
   bool transit = false;
   late bool stepFree;
   bool avoidSteep = false;
+  VoiceIntent? command;
+  bool _readArguments = false;
 
   @override
   void initState() {
     super.initState();
     stepFree = context.read<AppProvider>().preferStepFree;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_readArguments) return;
+    _readArguments = true;
+    final argument = ModalRoute.of(context)?.settings.arguments;
+    if (argument is VoiceIntent) {
+      command = argument;
+      destination.text = argument.destination ?? '';
+      stepFree = stepFree || argument.requirements.contains('step_free');
+      avoidSteep = argument.requirements.contains('avoid_steep_slopes');
+    }
   }
 
   @override
@@ -111,6 +129,22 @@ class _DestinationScreenState extends State<DestinationScreen> {
           ],
         ),
       ),
+      if (command?.clarification == 'destination')
+        Text(AppLocalizations.of(context)!.voiceClarifyDestination),
+      if (command != null)
+        Wrap(
+          spacing: 6,
+          children: [
+            for (final requirement in command!.requirements)
+              if (requirement != 'step_free' &&
+                  requirement != 'avoid_steep_slopes')
+                Chip(
+                  label: Text(
+                    accountOption(requirement, AppLocalizations.of(context)!),
+                  ),
+                ),
+          ],
+        ),
       Text(AppLocalizations.of(context)!.routesUnavailable),
       FilledButton.icon(
         onPressed: () => Navigator.pushNamed(

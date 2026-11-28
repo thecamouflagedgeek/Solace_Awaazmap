@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
+import '../models/voice_intent.dart';
 import '../widgets/design.dart';
 
 enum _Category {
@@ -101,6 +102,26 @@ class FacilitiesScreen extends StatefulWidget {
 class _FacilitiesScreenState extends State<FacilitiesScreen> {
   _Category category = _Category.all;
   bool stepFree = false;
+
+  bool _readArguments = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_readArguments) return;
+    _readArguments = true;
+    final argument = ModalRoute.of(context)?.settings.arguments;
+    if (argument is VoiceIntent) {
+      category =
+          _Category.values
+              .where((value) => value.name == argument.facilityCategory)
+              .firstOrNull ??
+          _Category.all;
+      stepFree =
+          argument.requirements.contains('step_free') ||
+          argument.requirements.contains('avoid_stairs');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

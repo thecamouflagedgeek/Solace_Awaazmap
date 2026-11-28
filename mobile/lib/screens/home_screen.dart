@@ -197,11 +197,14 @@ class _VoiceCard extends StatelessWidget {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 250),
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(color: Colors.white),
+                  child: InkWell(
+                    onTap: () => showVoiceChoice(context),
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(color: Colors.white),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),

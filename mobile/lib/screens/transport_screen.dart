@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/voice_intent.dart';
 
 import '../widgets/design.dart';
 
@@ -24,6 +25,10 @@ class TransportScreen extends StatelessWidget {
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
             ),
             SizedBox(height: 7),
+            if (ModalRoute.of(context)?.settings.arguments case VoiceIntent(
+              accessibilityFeature: 'lift',
+            ))
+              Text(AppLocalizations.of(context)!.voiceLiftQuery),
             Text(AppLocalizations.of(context)!.transitUnavailable),
           ],
         ),

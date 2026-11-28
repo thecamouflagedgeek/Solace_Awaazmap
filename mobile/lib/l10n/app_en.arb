@@ -308,5 +308,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "voiceCloudFallback": "Cloud transcription failed. Tap the microphone to try device voice, or type your command.",
+  "voiceTypeCommand": "Type a command or destination",
+  "voiceReplay": "Replay audio",
+  "voiceStopPlayback": "Stop playback",
+  "voiceClarifyFacility": "Which facility do you want to find? Choose one category.",
+  "voiceClarifyCommand": "Try a specific command, such as “Show my Medical ID” or “Find a hospital.”",
+  "voiceCommandUnavailable": "Could not interpret that command. Try again or choose a page directly.",
+  "voiceClarifyDestination": "Where should this route go? Enter or speak a destination.",
+  "voiceNoInstruction": "There is no recent navigation instruction to repeat.",
+  "voiceLiftQuery": "Lift availability requested",
+  "voiceDeviceNotice": "Your device or browser may use its own speech provider.",
+  "voiceStartTitle": "Voice input and playback",
+  "voiceStartNotice": "AwaazMap sends microphone audio and text to be spoken to Sarvam AI when you use voice. Your device or browser speech provider may be used as a fallback.",
+  "voiceContinue": "Continue",
+  "voiceChatMic": "Tap to speak",
+  "chatWelcome": "Ask about accessible travel, disability schemes, facilities, or routes in India.",
+  "chatPrivacy": "Awaaz AI sends this conversation to Groq for answers and public-source research. Leave out personal IDs, medical records, and private addresses.",
+  "chatUnavailable": "Awaaz AI could not reply. Your message is ready to try again.",
+  "chatThinking": "Looking up an answer…",
+  "chatMessage": "Type a question",
+  "chatSend": "Send message",
+  "chatListen": "Read answer aloud",
+  "chatResources": "Official resources",
+  "chatUnverified": "Live sources could not be checked. Treat this as general guidance."
 }

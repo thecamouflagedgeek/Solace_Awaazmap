@@ -7,6 +7,7 @@ enum IntentType {
   shareJourney('share_journey'),
   emergencySos('emergency_sos'),
   stopNavigation('stop_navigation'),
+  medicalId('medical_id'),
   unknown('unknown');
 
   const IntentType(this.wireValue);
@@ -18,18 +19,39 @@ enum IntentType {
 }
 
 class VoiceIntent {
-  const VoiceIntent({required this.intent, this.destination});
+  const VoiceIntent({
+    required this.intent,
+    this.destination,
+    this.facilityCategory,
+    this.accessibilityFeature,
+    this.clarification,
+    this.requirements = const [],
+  });
 
   factory VoiceIntent.fromJson(Map<String, dynamic> json) => VoiceIntent(
     intent: IntentType.parse(json['intent']),
     destination: json['destination'] as String?,
+    facilityCategory: json['facility_category'] as String?,
+    accessibilityFeature: json['accessibility_feature'] as String?,
+    clarification: json['clarification'] as String?,
+    requirements:
+        (json['requirements'] as List?)?.whereType<String>().toList() ??
+        const [],
   );
 
   final IntentType intent;
-  final String? destination;
+  final String? destination,
+      facilityCategory,
+      accessibilityFeature,
+      clarification;
+  final List<String> requirements;
 
   Map<String, dynamic> toJson() => {
     'intent': intent.wireValue,
     'destination': destination,
+    'facility_category': facilityCategory,
+    'accessibility_feature': accessibilityFeature,
+    'clarification': clarification,
+    'requirements': requirements,
   };
 }

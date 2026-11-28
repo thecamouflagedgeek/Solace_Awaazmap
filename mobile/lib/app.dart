@@ -11,6 +11,8 @@ import 'providers/auth_provider.dart';
 import 'widgets/account_gate.dart';
 import 'providers/voice_provider.dart';
 import 'services/emergency_service.dart';
+import 'services/cloud_voice_service.dart';
+import 'services/intent_service.dart';
 import 'widgets/voice_button.dart';
 
 class AwaazMap extends StatefulWidget {
@@ -66,7 +68,12 @@ class _AwaazMapState extends State<AwaazMap> {
     providers: [
       ChangeNotifierProvider.value(value: widget.state),
       ChangeNotifierProvider.value(value: widget.auth),
-      ChangeNotifierProvider(create: (_) => VoiceProvider()),
+      ChangeNotifierProvider(
+        create: (_) => VoiceProvider(
+          cloud: CloudVoiceService(() => widget.auth.token),
+          intents: IntentService(widget.state.api),
+        ),
+      ),
       Provider(create: (_) => EmergencyService(widget.state.api)),
     ],
     child: Consumer<AppProvider>(
@@ -122,6 +129,7 @@ class _VoiceLifecycleState extends State<_VoiceLifecycle>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
       context.read<VoiceProvider>().stop();
     }

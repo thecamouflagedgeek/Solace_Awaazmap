@@ -9,18 +9,21 @@ class ApiException implements Exception {
 }
 
 class ApiService {
-  ApiService({Dio? client, this.accessToken})
-    : _client =
-          client ??
-          Dio(
-            BaseOptions(
-              baseUrl: ApiConfig.baseUrl,
-              connectTimeout: const Duration(seconds: 5),
-              receiveTimeout: const Duration(seconds: 5),
-              contentType: Headers.jsonContentType,
-              responseType: ResponseType.json,
-            ),
-          );
+  ApiService({
+    Dio? client,
+    this.accessToken,
+    Duration receiveTimeout = const Duration(seconds: 5),
+  }) : _client =
+           client ??
+           Dio(
+             BaseOptions(
+               baseUrl: ApiConfig.baseUrl,
+               connectTimeout: const Duration(seconds: 5),
+               receiveTimeout: receiveTimeout,
+               contentType: Headers.jsonContentType,
+               responseType: ResponseType.json,
+             ),
+           );
 
   final Dio _client;
   final Future<String?> Function()? accessToken;
@@ -54,6 +57,8 @@ class ApiService {
       throw ApiException(status);
     }
   }
+
+  void close() => _client.close(force: true);
 
   Future<bool> healthy() async {
     final body = await request<Map<String, dynamic>>('GET', '/health');
