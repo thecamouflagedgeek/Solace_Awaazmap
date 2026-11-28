@@ -5,14 +5,16 @@ All API paths use /api. Supply and receive JSON unless the tracking page request
 | Method and path | Owner | Input → output | Phase 1 |
 |---|---|---|---|
 | GET /health | Member 1 | — → status `ok`, service `awaazmap` | Shared foundation |
-| POST /profiles | Member 1 | User profile → profile with ID | Proposed |
-| GET /profiles/{id} | Member 1 | Profile ID → user profile | Proposed |
-| PUT /profiles/{id} | Member 1 | User profile → saved profile | Proposed |
-| GET /infrastructure | Member 1 | GIS query parameters and infrastructure response pending | Proposed |
-| GET /landmarks/search | Member 1 | Search query → landmarks with IDs, names, and locations | Proposed |
-| POST /navigation/route | Member 1 | Navigation request → route model | Proposed |
-| GET /facilities/nearby | Member 1 | Coordinates and optional category → facilities | Proposed |
-| POST /transport/route | Member 1 | Origin and destination → transport legs | Proposed |
+| GET /health/details | Member 1 | — → adds `graph_loaded` and the pilot area | Implemented (Member 1) |
+| POST /profiles | Member 1 | User profile → profile with ID | Implemented (Member 1) |
+| GET /profiles/{id} | Member 1 | Profile ID → user profile | Implemented (Member 1) |
+| PUT /profiles/{id} | Member 1 | User profile → saved profile | Implemented (Member 1) |
+| GET /infrastructure | Member 1 | GIS query parameters and infrastructure response pending | Implemented (Member 1) |
+| GET /landmarks/search | Member 1 | Search query → landmarks with IDs, names, and locations | Implemented (Member 1) |
+| POST /navigation/route | Member 1 | Navigation request → route model | Implemented (Member 1) |
+| GET /facilities/nearby | Member 1 | Coordinates and optional category → facilities | Implemented (Member 1) |
+| POST /transport/route | Member 1 | Origin and destination → transport legs | Implemented (Member 1) |
+| GET /destinations/resolve | Member 1 | Spoken destination text, current position → candidate places | Implemented (Member 1) |
 | POST /contacts | Member 2 | user_id, name, phone → same fields plus id | 501 |
 | GET /contacts/{user_id} | Member 2 | User ID → contacts array | 501 |
 | POST /voice/interpret | Member 2 | transcript, language → intent and optional destination | 501 |
@@ -32,3 +34,15 @@ All API paths use /api. Supply and receive JSON unless the tracking page request
 - An incident includes id, user_id, created_at, optional location, test_mode and notification_status. Status values are pending, sent, delivered, failed and simulated. The rescue packet includes incident_id, location, nearest_landmark, barriers, accessible_entrances and consent-authorised medical_summary. Nullable barriers and entrances represent unavailable data.
 - A journey adds id, current_location, active or ended status, updated_at, optional share_token and optional share_expires_at to the start request. Timestamps use ISO 8601 UTC. Shared responses omit owner identity and share credentials. Future ended, expired and revoked links should become inaccessible.
 - Invalid Member 2 input returns 422 with FastAPI validation details. Unknown simulated incident IDs return 404. Deferred operations return 501 with a detail message. Member 1 endpoint formats beyond the supplied navigation example are proposals subject to review.
+
+## Member 1 endpoint details
+
+Formats follow the Flutter models in `mobile/lib/models`. Extra fields are additive and can be ignored.
+
+- **Profiles** (`/profiles`): body and response use `name`, `language`, `disability_category`, `mobility_aid`, `requirements` (`step_free`, `wheelchair_accessible`, `avoid_steep_slopes`, optionally `max_slope_percent` and `min_pathway_width_cm`), `medical` (`conditions`, `allergies`, `medications`, `sharing_consent`), `contacts` (stored verbatim; the contacts endpoints remain Member 2's) and `journey_sharing_consent`. PUT replaces the whole profile. `mobility_aid` is case-insensitive; `wheelchair` implies step-free routing. Only user-confirmed requirements drive routing, never diagnoses.
+- **Navigation** (`POST /navigation/route`): request as above. Response adds `comparison.shortest` (the plain shortest route with its geometry, for before/after display), `snapped` (metres the start and end moved onto the walkable network), `verified_segments`, `total_segments` and `requirements_applied`. `accessibility_status` is always one of `verified_for_profile`, `inaccessible`, `unknown`. The finer level is in `accessibility_detail`: `verified_for_profile` (no unknowns, at least half surveyed), `no_known_barriers`, `partially_verified`, `unverified`. A route is `verified_for_profile` only with real field survey rows. Rows marked `demo_sample` never count. No route returns **404** with a message saying whether a stairs-only route exists or the point is outside the pilot area. Instruction text is English; localisation is done by the app's speech layer.
+- **Landmarks** (`GET /landmarks/search?q=`): `results` (also under `landmarks`), each with `id`, `name`, `aliases`, `category`, `location`, plus flat `latitude`/`longitude` and `score`. Matches names and en/hi/mr aliases.
+- **Facilities** (`GET /facilities/nearby?lat&lon&category&user_id&radius_m&limit`): `results` (also under `facilities`), each with string `id`, `name`, `category`, `location`, `distance_m`, `accessibility_status` (contract values; OSM `yes` maps to `verified_for_profile`, `no` to `inaccessible`, everything else `unknown`) and the raw tag in `accessibility_detail`. Categories: `hospital`, `pharmacy`, `toilets`, `resting_point`, `entrance`, `lift`. With a `user_id` needing step-free access, places known to be inaccessible are dropped.
+- **Destinations** (`GET /destinations/resolve?q&lat&lon&user_id&limit`): for the `navigate` voice intent. Returns `interpreted_category`, `candidates` (name, type, latitude, longitude, distance_m, accessibility_status) and `needs_confirmation`. Reads category words in en/hi/mr from `backend/data/aliases.json` (draft; needs native-speaker review).
+- **Transport** (`POST /transport/route`): `legs` where each leg has `mode`, `from`, `to`, `accessible` (true, false or null for unknown) plus richer fields; `limitations[]` to read aloud when boarding accessibility or timetables are unknown; `fully_verified`.
+- **Rescue packet helper**: `services.rescue_geo.rescue_geo_context(graph, landmarks, facilities, lat, lon)` returns `nearest_landmark`, `nearby_barriers`, `nearby_accessible_access`, `nearest_hospital` and a `data_note`. Member 2's rescue-packet route can call it with `app.state.graph`; map it onto `barriers` and `accessible_entrances`.

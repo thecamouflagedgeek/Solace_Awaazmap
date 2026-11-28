@@ -22,3 +22,16 @@
 - The debug APK built with compile SDK 37. Home rendered and reached the live backend on Android API 37. That emulator later reported a system hang during input testing.
 - The Android API 33 emulator displayed a successful live backend check and a simulated SOS incident. It showed the microphone permission prompt and the denied-permission explanation. After permission was granted on the emulator, the app reported that the selected en-IN recognition locale was unavailable. Transcription accuracy and audible TTS output still need a physical-device check. Android reported a successful connection to the TTS engine.
 - A Windows terminal-scoped Flutter setting resolved the plugin symlink issue for Android development. The build reported a Kotlin plugin migration warning for flutter_tts. Python tests reported a Starlette warning about its HTTPX test adapter.
+
+## Member 1 backend status (branch `member1-gis-backend`)
+
+| Area | Status | Notes |
+|---|---|---|
+| OpenStreetMap network | Working | Real extraction, Bandra West station, 700 m radius. See `data_sources.md` for tag coverage |
+| Accessible routing and medical constraints | Working | Hard constraints (stairs, width, slope) then A* over adjusted cost; endpoints snap only to reachable nodes |
+| Landmarks, facilities, destinations | Working | OSM data; en/hi/mr aliases are a draft needing review |
+| Infrastructure survey | **Dummy data only** | 32 rows with `source=demo_sample`, never reported as verified. Replace with the field survey. Priority: the two staircases in `backend/data/processed/survey_priorities.csv` |
+| Public transport | Partial | Stops from OSM, accessibility unknown, no timetable. No verified Mumbai GTFS feed found. The importer reads a real feed placed in `backend/data/raw/gtfs/` |
+| Rescue packet geography | Helper ready | `services/rescue_geo.py`, not yet wired into Member 2's route |
+| Sugamya Bharat, ABDM/ABHA | Not investigated | Proposed only |
+| Docker | Working | `docker compose up --build`; first start needs no internet |

@@ -1,0 +1,15 @@
+{
+  "_note": "Spoken-word aliases for en / hi / mr (Devanagari and common Roman spellings). DRAFT: have a native Hindi and Marathi speaker review before the demo. Add terms your testers actually say.",
+  "categories": {
+    "hospital": ["hospital", "haspatal", "hospitals", "doctor", "clinic", "dispensary", "हॉस्पिटल", "हॉस्पिटल", "अस्पताल", "अस्पताल", "रुग्णालय", "rugnalaya", "aspatal", "दवाखाना", "dawakhana", "davakhana", "डॉक्टर"],
+    "pharmacy": ["pharmacy", "medical store", "chemist", "medicine", "dawai", "davai", "दवाई", "दवा", "मेडिकल स्टोर", "मेडिकल", "औषधालय", "aushadhalay", "औषध"],
+    "toilets": ["toilet", "toilets", "washroom", "restroom", "bathroom", "शौचालय", "shauchalay", "टॉयलेट", "वॉशरूम", "स्वच्छतागृह", "swachhatagruha"],
+    "resting_point": ["bench", "rest", "resting", "sit", "baithne", "बैठने", "बेंच", "विश्रांती", "vishranti", "आराम"],
+    "station": ["station", "railway station", "railway", "stesan", "स्टेशन", "रेलवे स्टेशन", "रेल्वे स्टेशन", "स्थानक", "sthanak", "रेल्वे"],
+    "entrance": ["entrance", "gate", "pravesh", "प्रवेश", "प्रवेशद्वार", "गेट", "दरवाजा"],
+    "lift": ["lift", "elevator", "लिफ्ट"]
+  },
+  "names": {
+    "Bandra": ["bandra", "bandra station", "वांद्रे", "वान्द्रे", "बांद्रा", "vandre"]
+  }
+}

@@ -1,0 +1,1058 @@
+[
+{
+"segment_id": "DEMO_001",
+"osm_way_id": "434887958",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8399979,
+19.0556078
+],
+[
+72.8400495,
+19.0554678
+]
+]
+},
+"length_m": 16.5,
+"stairs": "true",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": null,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": "working",
+"tactile_paving": null
+},
+"nearest_landmark": "Bandra Station",
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_002",
+"osm_way_id": "427282409",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8406706,
+19.055812
+],
+[
+72.8407611,
+19.0558387
+]
+]
+},
+"length_m": 10.0,
+"stairs": "true",
+"ramp": "true",
+"ramp_slope_percent": 6.0,
+"width_cm": 140.0,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": null,
+"tactile_paving": null
+},
+"nearest_landmark": "Bandra Station",
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_003",
+"osm_way_id": "434887954",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8406027,
+19.0545304
+],
+[
+72.8405389,
+19.0547101
+]
+]
+},
+"length_m": 21.1,
+"stairs": "true",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": null,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": null,
+"tactile_paving": null
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_004",
+"osm_way_id": "434887947",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8407182,
+19.0542209
+],
+[
+72.840668,
+19.0543691
+]
+]
+},
+"length_m": 17.3,
+"stairs": "true",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": null,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": null,
+"tactile_paving": null
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_005",
+"osm_way_id": "767521126",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8406049,
+19.0541841
+],
+[
+72.84055,
+19.0543417
+]
+]
+},
+"length_m": 18.4,
+"stairs": "true",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": null,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": "out_of_order",
+"tactile_paving": null
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_006",
+"osm_way_id": "434887960",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.840773,
+19.0545988
+],
+[
+72.8407147,
+19.0547623
+]
+]
+},
+"length_m": 19.2,
+"stairs": "true",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": null,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": null,
+"tactile_paving": null
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_007",
+"osm_way_id": "434887949",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8408876,
+19.0542732
+],
+[
+72.8408137,
+19.0544857
+]
+]
+},
+"length_m": 24.9,
+"stairs": "true",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": null,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": null,
+"tactile_paving": null
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_008",
+"osm_way_id": "1357782236",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8405389,
+19.0547101
+],
+[
+72.840489,
+19.0548594
+]
+]
+},
+"length_m": 17.4,
+"stairs": "true",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": null,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": "out_of_order",
+"tactile_paving": null
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_009",
+"osm_way_id": "767755655",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8403393,
+19.0546144
+],
+[
+72.8403682,
+19.0546262
+]
+]
+},
+"length_m": 3.3,
+"stairs": "true",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": null,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": null,
+"tactile_paving": null
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_010",
+"osm_way_id": "1357782237",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8407147,
+19.0547623
+],
+[
+72.8406658,
+19.0548962
+]
+]
+},
+"length_m": 15.8,
+"stairs": "true",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": null,
+"surface": null,
+"barriers": {
+"encroachment": null,
+"open_drain": null,
+"waterlogging": null,
+"lift_status": null,
+"tactile_paving": null
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_011",
+"osm_way_id": "107295499",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8406049,
+19.0541841
+],
+[
+72.8407182,
+19.0542209
+]
+]
+},
+"length_m": 12.6,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 70.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "True",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_012",
+"osm_way_id": "767521125",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8403266,
+19.0546507
+],
+[
+72.8403393,
+19.0546144
+]
+]
+},
+"length_m": 4.3,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 70.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_013",
+"osm_way_id": "1201619941",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8403266,
+19.0546507
+],
+[
+72.8405389,
+19.0547101
+]
+]
+},
+"length_m": 23.3,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 6.0,
+"width_cm": 95.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "True",
+"waterlogging": "True",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_014",
+"osm_way_id": "1155941394",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8409513,
+19.0540801
+],
+[
+72.8409695,
+19.0540261
+]
+]
+},
+"length_m": 6.3,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 60.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_015",
+"osm_way_id": "1357782238",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8408911,
+19.0548147
+],
+[
+72.8408591,
+19.054899
+]
+]
+},
+"length_m": 10.0,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 10.0,
+"width_cm": 130.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_016",
+"osm_way_id": "434887973",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.840162,
+19.0547103
+],
+[
+72.8402179,
+19.0547246
+]
+]
+},
+"length_m": 6.1,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 110.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "True",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_017",
+"osm_way_id": "767755656",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8410073,
+19.0549196
+],
+[
+72.8411,
+19.0549245
+]
+]
+},
+"length_m": 9.8,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 3.0,
+"width_cm": 110.0,
+"surface": "uneven",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_018",
+"osm_way_id": "434887975",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8399682,
+19.0547632
+],
+[
+72.8400945,
+19.0547888
+]
+]
+},
+"length_m": 13.6,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 95.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_019",
+"osm_way_id": "427282408",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8409521,
+19.0550681
+],
+[
+72.8406916,
+19.0557694
+]
+]
+},
+"length_m": 82.6,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 12.0,
+"width_cm": 130.0,
+"surface": "uneven",
+"barriers": {
+"encroachment": "True",
+"open_drain": "False",
+"waterlogging": "True",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_020",
+"osm_way_id": "434887945",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8400765,
+19.0549603
+],
+[
+72.8400544,
+19.0550264
+]
+]
+},
+"length_m": 7.7,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 12.0,
+"width_cm": 85.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "True",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_021",
+"osm_way_id": "434887971",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8400544,
+19.0550264
+],
+[
+72.8400019,
+19.0551845
+]
+]
+},
+"length_m": 18.4,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 200.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_022",
+"osm_way_id": "1503546412",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8414415,
+19.0549425
+],
+[
+72.8416343,
+19.0549925
+]
+]
+},
+"length_m": 21.0,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 12.0,
+"width_cm": 150.0,
+"surface": "uneven",
+"barriers": {
+"encroachment": "True",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_023",
+"osm_way_id": "1121496186",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.839695,
+19.0549339
+],
+[
+72.8398958,
+19.0549623
+]
+]
+},
+"length_m": 21.3,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 180.0,
+"surface": "broken",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_024",
+"osm_way_id": "434887977",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8398129,
+19.0553765
+],
+[
+72.8398602,
+19.0553926
+]
+]
+},
+"length_m": 5.3,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 200.0,
+"surface": "uneven",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_025",
+"osm_way_id": "1357782232",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8401938,
+19.0556671
+],
+[
+72.8402535,
+19.0554924
+]
+]
+},
+"length_m": 20.4,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 5.0,
+"width_cm": 200.0,
+"surface": "broken",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "True",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_026",
+"osm_way_id": "404211782",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8418808,
+19.0549396
+],
+[
+72.8419567,
+19.0549638
+]
+]
+},
+"length_m": 8.4,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 150.0,
+"surface": "good",
+"barriers": {
+"encroachment": "True",
+"open_drain": "True",
+"waterlogging": "True",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_027",
+"osm_way_id": "291310459",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8399979,
+19.0556078
+],
+[
+72.8401938,
+19.0556671
+]
+]
+},
+"length_m": 21.6,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 6.0,
+"width_cm": 110.0,
+"surface": "good",
+"barriers": {
+"encroachment": "True",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_028",
+"osm_way_id": "769195487",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8420065,
+19.0545454
+],
+[
+72.8420805,
+19.0545764
+]
+]
+},
+"length_m": 8.5,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 150.0,
+"surface": "good",
+"barriers": {
+"encroachment": "True",
+"open_drain": "False",
+"waterlogging": "True",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_029",
+"osm_way_id": "1357782227",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8403905,
+19.0557267
+],
+[
+72.8404552,
+19.0555513
+]
+]
+},
+"length_m": 20.7,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 85.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_030",
+"osm_way_id": "427282410",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8404159,
+19.0557344
+],
+[
+72.8403909,
+19.0558036
+]
+]
+},
+"length_m": 8.1,
+"stairs": "false",
+"ramp": "false",
+"ramp_slope_percent": null,
+"width_cm": 200.0,
+"surface": "good",
+"barriers": {
+"encroachment": "False",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "False"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_031",
+"osm_way_id": "1357782230",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.840534,
+19.0557704
+],
+[
+72.8406614,
+19.0554177
+]
+]
+},
+"length_m": 41.4,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 12.0,
+"width_cm": 110.0,
+"surface": "good",
+"barriers": {
+"encroachment": "True",
+"open_drain": "False",
+"waterlogging": "False",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+},
+{
+"segment_id": "DEMO_032",
+"osm_way_id": "291310455",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.8407724,
+19.055801
+],
+[
+72.8406916,
+19.0557694
+]
+]
+},
+"length_m": 9.2,
+"stairs": "false",
+"ramp": "true",
+"ramp_slope_percent": 5.0,
+"width_cm": 180.0,
+"surface": "good",
+"barriers": {
+"encroachment": "True",
+"open_drain": "True",
+"waterlogging": "True",
+"lift_status": null,
+"tactile_paving": "True"
+},
+"nearest_landmark": null,
+"source": "demo_sample",
+"verified_at": null
+}
+]

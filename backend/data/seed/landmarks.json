@@ -1,0 +1,2075 @@
+[
+{
+"landmark_id": "OSM_n1182530781",
+"name": "Ali Yavar Jung National Institute for the Hearing Handicapped",
+"aliases": [],
+"category": "community_centre",
+"latitude": 19.0520774,
+"longitude": 72.8347061,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n2630075000",
+"name": "Bandra",
+"aliases": [
+"Bandra",
+"बांद्रा",
+"वांद्रे"
+],
+"category": "station",
+"latitude": 19.0549792,
+"longitude": 72.8402203,
+"accessibility_status": "no",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n3207595917",
+"name": "SuperDoc Medical Store",
+"aliases": [],
+"category": "pharmacy",
+"latitude": 19.0601293,
+"longitude": 72.8434128,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n3207595959",
+"name": "Manohar Sweets",
+"aliases": [],
+"category": "fast_food",
+"latitude": 19.0606378,
+"longitude": 72.8400716,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n3207619796",
+"name": "Hardware Store",
+"aliases": [],
+"category": "doityourself",
+"latitude": 19.0605786,
+"longitude": 72.8431239,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n3207619832",
+"name": "Highway Store",
+"aliases": [],
+"category": "convenience",
+"latitude": 19.0602261,
+"longitude": 72.8433009,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n3207654838",
+"name": "Amber",
+"aliases": [],
+"category": "restaurant",
+"latitude": 19.0557033,
+"longitude": 72.8448243,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n3207680721",
+"name": "Bank of Baroda",
+"aliases": [],
+"category": "atm",
+"latitude": 19.0606672,
+"longitude": 72.8442583,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n3207680755",
+"name": "sunny wines",
+"aliases": [],
+"category": "alcohol",
+"latitude": 19.0603581,
+"longitude": 72.8429199,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n3207684380",
+"name": "Sai Baba Temple",
+"aliases": [],
+"category": "place_of_worship",
+"latitude": 19.0601603,
+"longitude": 72.8453232,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n3207684381",
+"name": "Manish Salon",
+"aliases": [],
+"category": "hairdresser",
+"latitude": 19.0601958,
+"longitude": 72.8427322,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4273389598",
+"name": "Nandi Cinema",
+"aliases": [],
+"category": "cinema",
+"latitude": 19.0553844,
+"longitude": 72.8386116,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4303141075",
+"name": "ICICI Bank",
+"aliases": [
+"ICICI Bank"
+],
+"category": "bank",
+"latitude": 19.0605673,
+"longitude": 72.8345604,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4303151062",
+"name": "Allahabad Bank",
+"aliases": [
+"Allahabad Bank"
+],
+"category": "bank",
+"latitude": 19.0606848,
+"longitude": 72.8342493,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4303174219",
+"name": "Bank of Baroda",
+"aliases": [
+"Bank of Baroda"
+],
+"category": "bank",
+"latitude": 19.0596845,
+"longitude": 72.8364242,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4303174323",
+"name": "State Bank of India",
+"aliases": [
+"State Bank of India",
+"भारतीय स्टेट बैंक",
+"भारतीय स्टेट बँक"
+],
+"category": "bank",
+"latitude": 19.0591089,
+"longitude": 72.8359267,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4309613193",
+"name": "Sahakari Bhandar",
+"aliases": [],
+"category": "supermarket",
+"latitude": 19.0567563,
+"longitude": 72.8394652,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4312866252",
+"name": "Standard Chartered",
+"aliases": [],
+"category": "bank",
+"latitude": 19.0586883,
+"longitude": 72.8342693,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345452961",
+"name": "Shriji Tourist Tours and Travels",
+"aliases": [],
+"category": "travel_agency",
+"latitude": 19.0552145,
+"longitude": 72.8364787,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345456815",
+"name": "Deepa Bar and Restaurant",
+"aliases": [],
+"category": "restaurant",
+"latitude": 19.0553221,
+"longitude": 72.8364634,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345474176",
+"name": "OK hair dressers",
+"aliases": [],
+"category": "hairdresser",
+"latitude": 19.0552943,
+"longitude": 72.8364663,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345476402",
+"name": "JK Travels",
+"aliases": [],
+"category": "travel_agency",
+"latitude": 19.0551877,
+"longitude": 72.8364794,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345483721",
+"name": "Canara Bar and Restaurant",
+"aliases": [],
+"category": "bar",
+"latitude": 19.0571775,
+"longitude": 72.8356394,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345485913",
+"name": "Canara Travels Tailors Hotels",
+"aliases": [],
+"category": "travel_agency",
+"latitude": 19.0554953,
+"longitude": 72.8359477,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345490567",
+"name": "Monginis",
+"aliases": [
+"Monginis"
+],
+"category": "pastry",
+"latitude": 19.0555597,
+"longitude": 72.835904,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345495418",
+"name": "Girnar Tea",
+"aliases": [],
+"category": "tea",
+"latitude": 19.0549864,
+"longitude": 72.8362158,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345562396",
+"name": "Goodluck Wines",
+"aliases": [],
+"category": "cafe",
+"latitude": 19.0551796,
+"longitude": 72.8359562,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345568546",
+"name": "Dr. Jayprakash Hebbar",
+"aliases": [],
+"category": "doctors",
+"latitude": 19.0547417,
+"longitude": 72.8361034,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345571242",
+"name": "Chand Sports",
+"aliases": [],
+"category": "sports",
+"latitude": 19.0554259,
+"longitude": 72.8356579,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345578517",
+"name": "Shifa Plus Medical and General Store",
+"aliases": [],
+"category": "pharmacy",
+"latitude": 19.0554912,
+"longitude": 72.8355975,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4345608603",
+"name": "Eros Sweets",
+"aliases": [],
+"category": "confectionery",
+"latitude": 19.055523,
+"longitude": 72.8355609,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4385124118",
+"name": "Union Bank of India",
+"aliases": [],
+"category": "bank",
+"latitude": 19.0594484,
+"longitude": 72.8352337,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4590509699",
+"name": "Stomach",
+"aliases": [],
+"category": "restaurant",
+"latitude": 19.0597451,
+"longitude": 72.8340932,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4590515088",
+"name": "Glory",
+"aliases": [],
+"category": "hairdresser",
+"latitude": 19.0597393,
+"longitude": 72.8340023,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n4698517289",
+"name": "Raymond",
+"aliases": [],
+"category": "clothes",
+"latitude": 19.0595612,
+"longitude": 72.8343054,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n5332552519",
+"name": "Campus",
+"aliases": [
+"Campus",
+"कॅम्पस"
+],
+"category": "shoes",
+"latitude": 19.0599811,
+"longitude": 72.8368265,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n7043548005",
+"name": "Shroff Eye Hospital",
+"aliases": [],
+"category": "hospital",
+"latitude": 19.0604562,
+"longitude": 72.8369346,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n7047925750",
+"name": "Shakuntal- Chitra Nursing Home",
+"aliases": [],
+"category": "clinic",
+"latitude": 19.0603357,
+"longitude": 72.843818,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n7049456375",
+"name": "West Lake Speciality Clinic",
+"aliases": [],
+"category": "clinic",
+"latitude": 19.0564987,
+"longitude": 72.8389303,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n7054682098",
+"name": "Mahatma Gandhi Seva Mandir",
+"aliases": [],
+"category": "hospital",
+"latitude": 19.055927,
+"longitude": 72.8368556,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n7054772433",
+"name": "Dr. Shetty's Nursing Home",
+"aliases": [],
+"category": "clinic",
+"latitude": 19.0554415,
+"longitude": 72.8363085,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n7055590161",
+"name": "Parekh Eye Hospital",
+"aliases": [],
+"category": "hospital",
+"latitude": 19.0554536,
+"longitude": 72.8356392,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n7069814015",
+"name": "Nandini Eye Care Centre",
+"aliases": [],
+"category": "hospital",
+"latitude": 19.0605379,
+"longitude": 72.8456949,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n7079411299",
+"name": "Laxmi Surgical Clinic",
+"aliases": [],
+"category": "clinic",
+"latitude": 19.0590188,
+"longitude": 72.845645,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n7082352463",
+"name": "CGHS Dispensary No.10, Bandra",
+"aliases": [],
+"category": "clinic",
+"latitude": 19.0606488,
+"longitude": 72.8361797,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n8261653338",
+"name": "Shanti Nursing Home",
+"aliases": [],
+"category": "clinic",
+"latitude": 19.0516341,
+"longitude": 72.8372097,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10608361201",
+"name": "Dhanraj Diamonds",
+"aliases": [],
+"category": "jewelry",
+"latitude": 19.0585841,
+"longitude": 72.8339445,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10608361202",
+"name": "Dhanraj Jewellers",
+"aliases": [],
+"category": "jewelry",
+"latitude": 19.0588215,
+"longitude": 72.833967,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10608361203",
+"name": "Notandas Jewellers",
+"aliases": [],
+"category": "jewelry",
+"latitude": 19.0590743,
+"longitude": 72.8342087,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10608361204",
+"name": "A. K. Motiwala Jewellers",
+"aliases": [],
+"category": "jewelry",
+"latitude": 19.059194,
+"longitude": 72.8342425,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10608367505",
+"name": "Cache The Arts And Crafts Gallery",
+"aliases": [],
+"category": "gallery",
+"latitude": 19.059634,
+"longitude": 72.8343142,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10608367507",
+"name": "TimeVallée by Art of Time",
+"aliases": [
+"TimeVallée by Art of Time"
+],
+"category": "watches",
+"latitude": 19.0599219,
+"longitude": 72.8343405,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10608367508",
+"name": "Indian Bank",
+"aliases": [],
+"category": "bank",
+"latitude": 19.060601,
+"longitude": 72.8342194,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10678500279",
+"name": "Yoko Sizzlers",
+"aliases": [],
+"category": "restaurant",
+"latitude": 19.0562679,
+"longitude": 72.83473,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10678500281",
+"name": "Eyemax Opticals",
+"aliases": [],
+"category": "optician",
+"latitude": 19.0555389,
+"longitude": 72.8355486,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10678500282",
+"name": "Sports Plaza",
+"aliases": [],
+"category": "sports",
+"latitude": 19.0555813,
+"longitude": 72.8355186,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10678500283",
+"name": "Novelty Chemists",
+"aliases": [],
+"category": "chemist",
+"latitude": 19.0555156,
+"longitude": 72.8355696,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10678500284",
+"name": "The Dental Zone",
+"aliases": [],
+"category": "dentist",
+"latitude": 19.0553817,
+"longitude": 72.8356894,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10678500286",
+"name": "Bhogilal Motor Training School",
+"aliases": [],
+"category": "driving_school",
+"latitude": 19.0551111,
+"longitude": 72.835895,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10678500287",
+"name": "Kings Bespoke Tailoring",
+"aliases": [],
+"category": "tailor",
+"latitude": 19.0597335,
+"longitude": 72.8364779,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10678500288",
+"name": "P.C. Chandra Jewellers",
+"aliases": [],
+"category": "jewelry",
+"latitude": 19.059568,
+"longitude": 72.8360849,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10781543267",
+"name": "Lucky",
+"aliases": [
+"Lucky"
+],
+"category": "restaurant",
+"latitude": 19.0538947,
+"longitude": 72.8377074,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10781543269",
+"name": "Popular Mens Wear",
+"aliases": [],
+"category": "fashion_accessories",
+"latitude": 19.0535891,
+"longitude": 72.8377909,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n10781543270",
+"name": "Cakecentre",
+"aliases": [],
+"category": "bakery",
+"latitude": 19.0535396,
+"longitude": 72.8377921,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11296371126",
+"name": "Hakkasan",
+"aliases": [
+"Hakkasan"
+],
+"category": "restaurant",
+"latitude": 19.0606199,
+"longitude": 72.8345481,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11296371127",
+"name": "Arbab",
+"aliases": [
+"Arbab",
+"अर्बाब",
+"अर्बाब"
+],
+"category": "restaurant",
+"latitude": 19.0598873,
+"longitude": 72.834083,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11339596974",
+"name": "Liyakat Bike Workshop",
+"aliases": [
+"Liyakat Bike Workshop"
+],
+"category": "motorcycle_repair",
+"latitude": 19.0526519,
+"longitude": 72.8341129,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11339596975",
+"name": "Riyaz Khan Building Material",
+"aliases": [
+"Riyaz Khan Building Material"
+],
+"category": "trade",
+"latitude": 19.0526058,
+"longitude": 72.8341192,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11364270986",
+"name": "Apollo Pharmacy",
+"aliases": [],
+"category": "pharmacy",
+"latitude": 19.0587399,
+"longitude": 72.8365291,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11364271006",
+"name": "Sai Sagar",
+"aliases": [],
+"category": "restaurant",
+"latitude": 19.054425,
+"longitude": 72.8375299,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11364283742",
+"name": "Nappa Dori",
+"aliases": [
+"Nappa Dori"
+],
+"category": "leather",
+"latitude": 19.0597045,
+"longitude": 72.8343205,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11384605318",
+"name": "DP's Spice",
+"aliases": [
+"DP's Spice"
+],
+"category": "restaurant",
+"latitude": 19.0601618,
+"longitude": 72.8437179,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11451969732",
+"name": "Tea Villa Cafe",
+"aliases": [],
+"category": "tea",
+"latitude": 19.0556891,
+"longitude": 72.8339533,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11452016497",
+"name": "Just Dogs",
+"aliases": [],
+"category": "pet",
+"latitude": 19.0562894,
+"longitude": 72.8344333,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11483543867",
+"name": "Mittal Xerox & Stationery Cenre",
+"aliases": [],
+"category": "copyshop",
+"latitude": 19.0552794,
+"longitude": 72.8358425,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11483543868",
+"name": "Arrow Studio & Digital Lab",
+"aliases": [
+"Arrow Studio & Digital Lab"
+],
+"category": "photo",
+"latitude": 19.054966,
+"longitude": 72.8362353,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11483837669",
+"name": "Valchandson Jewellers",
+"aliases": [
+"Valchandson Jewellers"
+],
+"category": "jewelry",
+"latitude": 19.0549946,
+"longitude": 72.8361957,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11483837670",
+"name": "Burger King",
+"aliases": [],
+"category": "fast_food",
+"latitude": 19.0543837,
+"longitude": 72.8392766,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11755393636",
+"name": "Classy Missy Luggage",
+"aliases": [],
+"category": "bag",
+"latitude": 19.0552737,
+"longitude": 72.8362437,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n11893334892",
+"name": "Kalyan Jewellers",
+"aliases": [
+"Kalyan Jewellers"
+],
+"category": "jewelry",
+"latitude": 19.0595206,
+"longitude": 72.8340815,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12311432807",
+"name": "Hitachi Money Spot ATM",
+"aliases": [],
+"category": "atm",
+"latitude": 19.0547009,
+"longitude": 72.8402018,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12346531474",
+"name": "Wellness Forever",
+"aliases": [],
+"category": "pharmacy",
+"latitude": 19.0562692,
+"longitude": 72.834355,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12346531475",
+"name": "Hotel Metro Palace",
+"aliases": [
+"Hotel Metro Palace"
+],
+"category": "hotel",
+"latitude": 19.0563315,
+"longitude": 72.8342536,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12346531476",
+"name": "Easy Boba",
+"aliases": [
+"Easy Boba"
+],
+"category": "cafe",
+"latitude": 19.056272,
+"longitude": 72.8342539,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12346531477",
+"name": "HDFC Bank",
+"aliases": [],
+"category": "atm",
+"latitude": 19.0562536,
+"longitude": 72.8345689,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12346531489",
+"name": "Saraswat Bank",
+"aliases": [],
+"category": "atm",
+"latitude": 19.0555186,
+"longitude": 72.8371884,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12346531490",
+"name": "Saraswat Bank",
+"aliases": [],
+"category": "bank",
+"latitude": 19.0555895,
+"longitude": 72.8371547,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12346657505",
+"name": "Ramesh Electric Stores",
+"aliases": [
+"Ramesh Electric Stores",
+"रमेश इलेक्ट्रिक स्टोअर्स",
+"रमेश इलेक्ट्रिक स्टोअर्स"
+],
+"category": "electrical",
+"latitude": 19.0542216,
+"longitude": 72.8363362,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12351017972",
+"name": "Cluster Fig",
+"aliases": [
+"Cluster Fig",
+"क्लस्टर फिग",
+"क्लस्टर फिग"
+],
+"category": "clothes",
+"latitude": 19.0562553,
+"longitude": 72.8346016,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12351017973",
+"name": "Happy Book Stall",
+"aliases": [
+"Happy Book Stall"
+],
+"category": "books",
+"latitude": 19.0562688,
+"longitude": 72.8347592,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12353886144",
+"name": "Leelavati Medical",
+"aliases": [
+"Leelavati Medical",
+"लीलावती मेडीकल"
+],
+"category": "pharmacy",
+"latitude": 19.054766,
+"longitude": 72.836488,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12353886155",
+"name": "N Manoj Undertaker & Sculptor",
+"aliases": [
+"N Manoj Undertaker & Sculptor"
+],
+"category": "funeral_directors",
+"latitude": 19.0548534,
+"longitude": 72.8369283,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12353886160",
+"name": "New Life Watch Company",
+"aliases": [
+"New Life Watch Company",
+"न्यू लाईफ वॉच कंपनी"
+],
+"category": "watches",
+"latitude": 19.0548045,
+"longitude": 72.8369951,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12353886188",
+"name": "Mandar Nursing Home",
+"aliases": [
+"Mandar Nursing Home"
+],
+"category": "doctors",
+"latitude": 19.0595031,
+"longitude": 72.8354982,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12353886189",
+"name": "Diamantina Fine Jewels",
+"aliases": [
+"Diamantina Fine Jewels"
+],
+"category": "jewelry",
+"latitude": 19.0595521,
+"longitude": 72.8356828,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12353886190",
+"name": "Spectrum Lights",
+"aliases": [
+"Spectrum Lights",
+"स्पेक्ट्रम लाईटस"
+],
+"category": "lighting",
+"latitude": 19.0595677,
+"longitude": 72.8361827,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12353989425",
+"name": "Pernia's Pop-Up Studio Men",
+"aliases": [
+"Pernia's Pop-Up Studio Men"
+],
+"category": "clothes",
+"latitude": 19.0591083,
+"longitude": 72.8340092,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12353989426",
+"name": "Earth Cafe",
+"aliases": [
+"Earth Cafe"
+],
+"category": "cafe",
+"latitude": 19.0590914,
+"longitude": 72.8339725,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12353989427",
+"name": "Jawa Yezdi",
+"aliases": [
+"Jawa Yezdi"
+],
+"category": "motorcycle",
+"latitude": 19.0575636,
+"longitude": 72.8365036,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12378712650",
+"name": "Paras Massage Home Services",
+"aliases": [],
+"category": "massage",
+"latitude": 19.0536869,
+"longitude": 72.835612,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12706010773",
+"name": "Missprint Jaipur",
+"aliases": [
+"Missprint Jaipur",
+"मिसप्रिंट जयपूर"
+],
+"category": "clothes",
+"latitude": 19.0598113,
+"longitude": 72.8340929,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12741374939",
+"name": "Gandhinagar Holy Cross",
+"aliases": [],
+"category": "place_of_worship",
+"latitude": 19.0576203,
+"longitude": 72.8467666,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12805914589",
+"name": "Neetu Tours & Travels",
+"aliases": [
+"Neetu Tours & Travels"
+],
+"category": "travel_agency",
+"latitude": 19.0537229,
+"longitude": 72.8472527,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12853057925",
+"name": "Swarovski",
+"aliases": [
+"Swarovski",
+"स्वारोवस्की"
+],
+"category": "jewelry",
+"latitude": 19.0602035,
+"longitude": 72.8363341,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12853058852",
+"name": "Persian Darbar",
+"aliases": [
+"Persian Darbar",
+"पर्शियन दरबार"
+],
+"category": "restaurant",
+"latitude": 19.0601764,
+"longitude": 72.8367356,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12896373078",
+"name": "Cosmos Bank",
+"aliases": [
+"Cosmos Bank"
+],
+"category": "bank",
+"latitude": 19.0563728,
+"longitude": 72.8341015,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12896373079",
+"name": "Cosmos Bank",
+"aliases": [
+"Cosmos Bank"
+],
+"category": "atm",
+"latitude": 19.0564162,
+"longitude": 72.8340847,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12896373080",
+"name": "Ashray",
+"aliases": [
+"Ashray"
+],
+"category": "social_facility",
+"latitude": 19.0566165,
+"longitude": 72.8341575,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12912837438",
+"name": "Super enterprises stationary",
+"aliases": [],
+"category": "stationery",
+"latitude": 19.0599802,
+"longitude": 72.8436254,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12912868917",
+"name": "Manohar",
+"aliases": [],
+"category": "confectionery",
+"latitude": 19.0604611,
+"longitude": 72.8441253,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12913109974",
+"name": "Maruti Book Depot",
+"aliases": [],
+"category": "stationery",
+"latitude": 19.0605771,
+"longitude": 72.8429602,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12913111258",
+"name": "Uttam Book Depot",
+"aliases": [],
+"category": "stationery",
+"latitude": 19.0604104,
+"longitude": 72.8430231,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12921345552",
+"name": "Mahaveer Supermarket",
+"aliases": [],
+"category": "supermarket",
+"latitude": 19.0600078,
+"longitude": 72.8425391,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12921818966",
+"name": "Sheila Raheja Institute of Hotel Management",
+"aliases": [
+"Sheila Raheja Institute of Hotel Management",
+"शीला रहेजा इंस्टिट्यूट ऑफ़ होटल मैनेजमेंट"
+],
+"category": "college",
+"latitude": 19.0592743,
+"longitude": 72.8439117,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12921849720",
+"name": "Abhyudaya Bank",
+"aliases": [],
+"category": "bank",
+"latitude": 19.0587115,
+"longitude": 72.8446508,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12921861852",
+"name": "Central Bank of India",
+"aliases": [],
+"category": "bank",
+"latitude": 19.0587012,
+"longitude": 72.8440925,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12923618621",
+"name": "We Diamonds Platinum & Gold Jewellery",
+"aliases": [
+"We Diamonds Platinum & Gold Jewellery",
+"वी डायमंडस् प्लॅटिनम अँड गोल्ड ज्वेलरी"
+],
+"category": "jewelry",
+"latitude": 19.0590165,
+"longitude": 72.8342066,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12923618622",
+"name": "Lalchand Dhalamall Sons",
+"aliases": [
+"लालचंद धालामल सन्स"
+],
+"category": "jewelry",
+"latitude": 19.0589749,
+"longitude": 72.8342027,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12923618623",
+"name": "Fiona Diamonds",
+"aliases": [
+"Fiona Diamonds",
+"फिओना डायमंडस्"
+],
+"category": "jewelry",
+"latitude": 19.0589289,
+"longitude": 72.8342027,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12925277156",
+"name": "CakePiper",
+"aliases": [],
+"category": "pastry",
+"latitude": 19.0602865,
+"longitude": 72.8437954,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12926034699",
+"name": "South Indian Bank",
+"aliases": [],
+"category": "bank",
+"latitude": 19.0603737,
+"longitude": 72.8351857,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12926034700",
+"name": "South Indian Bank",
+"aliases": [],
+"category": "atm",
+"latitude": 19.0603135,
+"longitude": 72.8351774,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12926036225",
+"name": "Shifffa Welness",
+"aliases": [
+"Shifffa Welness"
+],
+"category": "clinic",
+"latitude": 19.0598897,
+"longitude": 72.8364907,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12926036226",
+"name": "World of Titan",
+"aliases": [
+"World of Titan"
+],
+"category": "watches",
+"latitude": 19.0601103,
+"longitude": 72.8364269,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12926036227",
+"name": "Just In Time",
+"aliases": [
+"Just In Time"
+],
+"category": "watches",
+"latitude": 19.0600068,
+"longitude": 72.8364406,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12926036232",
+"name": "Titan Eye+",
+"aliases": [
+"Titan Eye+"
+],
+"category": "optician",
+"latitude": 19.0606927,
+"longitude": 72.8362325,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12926036243",
+"name": "Dessertaria",
+"aliases": [
+"Dessertaria",
+"डेसर्टेरिया"
+],
+"category": "ice_cream",
+"latitude": 19.0600313,
+"longitude": 72.8367747,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n12926036244",
+"name": "Selection Bikes",
+"aliases": [
+"Selection Bikes"
+],
+"category": "bicycle",
+"latitude": 19.0600257,
+"longitude": 72.8368492,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13018914086",
+"name": "Teeth Time Dental Clinic",
+"aliases": [],
+"category": "dentist",
+"latitude": 19.0601806,
+"longitude": 72.8426613,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306155",
+"name": "Jay's Watch Store",
+"aliases": [
+"Jay's Watch Store",
+"जयस वॉच स्टोर"
+],
+"category": "watches",
+"latitude": 19.0598508,
+"longitude": 72.8340995,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306156",
+"name": "Popley Eternal",
+"aliases": [
+"Popley Eternal"
+],
+"category": "jewelry",
+"latitude": 19.0594602,
+"longitude": 72.8345905,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306157",
+"name": "Bandhan Bank",
+"aliases": [],
+"category": "bank",
+"latitude": 19.0592168,
+"longitude": 72.8344773,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306160",
+"name": "Time Avenue",
+"aliases": [
+"Time Avenue",
+"टाईम एवेन्यु"
+],
+"category": "watches",
+"latitude": 19.059445,
+"longitude": 72.8349041,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306161",
+"name": "Dessange Salon & Spa",
+"aliases": [
+"Dessange Salon & Spa"
+],
+"category": "hairdresser",
+"latitude": 19.0594515,
+"longitude": 72.8350506,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306162",
+"name": "Theory9",
+"aliases": [],
+"category": "hostel",
+"latitude": 19.0592035,
+"longitude": 72.8350556,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306179",
+"name": "M M Jumbo Xerox",
+"aliases": [
+"M M Jumbo Xerox",
+"एम एम जंबो झेरॉक्स"
+],
+"category": "copyshop",
+"latitude": 19.0565098,
+"longitude": 72.8352182,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306190",
+"name": "Global Collection Centre",
+"aliases": [
+"Global Collection Centre",
+"ग्लोबल कलेक्शन सेंटर"
+],
+"category": "mobile_repair",
+"latitude": 19.0565019,
+"longitude": 72.8340326,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306195",
+"name": "Meeshka Lighting Studio",
+"aliases": [
+"Meeshka Lighting Studio",
+"मीष्का लाइटिंग स्टुडिओ"
+],
+"category": "lighting",
+"latitude": 19.0562611,
+"longitude": 72.8351636,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306196",
+"name": "Unimoni",
+"aliases": [],
+"category": "bureau_de_change",
+"latitude": 19.0562652,
+"longitude": 72.835119,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306197",
+"name": "Gokul Refreshments",
+"aliases": [
+"Gokul Refreshments",
+"गोकुळ रिफ्रेशमेन्ट्स"
+],
+"category": "restaurant",
+"latitude": 19.0562652,
+"longitude": 72.8350841,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13058306198",
+"name": "Bata",
+"aliases": [],
+"category": "shoes",
+"latitude": 19.055867,
+"longitude": 72.8345282,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13063238602",
+"name": "Mahesh Tutorials",
+"aliases": [
+"Mahesh Tutorials"
+],
+"category": "prep_school",
+"latitude": 19.0549608,
+"longitude": 72.8369154,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13063238688",
+"name": "Ahura Auto",
+"aliases": [
+"Ahura Auto",
+"आहुरा ऑटो"
+],
+"category": "car_repair",
+"latitude": 19.0600558,
+"longitude": 72.8388539,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13063238701",
+"name": "Jawa Yezdi Service",
+"aliases": [
+"Jawa Yezdi Service"
+],
+"category": "motorcycle_repair",
+"latitude": 19.0602059,
+"longitude": 72.8388405,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13063238727",
+"name": "Joshh - Indian Street Eats",
+"aliases": [
+"Joshh - Indian Street Eats",
+"जोश - इंडियन स्ट्रीट ईट्स",
+"जोश - इंडियन स्ट्रीट ईट्स"
+],
+"category": "fast_food",
+"latitude": 19.0593313,
+"longitude": 72.8375935,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13082053986",
+"name": "Raymond C-9 Studio",
+"aliases": [
+"Raymond C-9 Studio",
+"रेमन्ड सी-९ स्टुडियो"
+],
+"category": "clothes",
+"latitude": 19.0562577,
+"longitude": 72.834635,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13082053987",
+"name": "New Riyaz Restaurant",
+"aliases": [
+"New Riyaz Restaurant",
+"न्यु रियाझ रेस्टोरेंट"
+],
+"category": "restaurant",
+"latitude": 19.0543377,
+"longitude": 72.8388343,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13082053988",
+"name": "Dreamland Furniture",
+"aliases": [
+"Dreamland Furniture",
+"ड्रीमलेन्ड फर्नीचर"
+],
+"category": "furniture",
+"latitude": 19.0543232,
+"longitude": 72.8389615,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13112438114",
+"name": "Airtel",
+"aliases": [],
+"category": "mobile_phone",
+"latitude": 19.054093,
+"longitude": 72.8375213,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n13112445822",
+"name": "Mangal Jewellers",
+"aliases": [
+"Mangal Jewellers",
+"मंगल ज्वेलर्स"
+],
+"category": "jewelry",
+"latitude": 19.0548294,
+"longitude": 72.8364529,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n14096904989",
+"name": "Hindustan Petroleum",
+"aliases": [],
+"category": "fuel",
+"latitude": 19.0534876,
+"longitude": 72.8381836,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n14316677806",
+"name": "Shrivastava Clinic",
+"aliases": [
+"Shrivastava Clinic"
+],
+"category": "clinic",
+"latitude": 19.0539318,
+"longitude": 72.8348971,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n14340219977",
+"name": "Dr. S. A. Merchant",
+"aliases": [
+"Advanced Heart Failure Clinic"
+],
+"category": "doctors",
+"latitude": 19.0598778,
+"longitude": 72.8363758,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_n14399731102",
+"name": "East 7th Pizza and Deli",
+"aliases": [],
+"category": "restaurant",
+"latitude": 19.0549084,
+"longitude": 72.8348952,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w107303404",
+"name": "Bandra Terminus",
+"aliases": [
+"बांद्रा टर्मिनस"
+],
+"category": "station",
+"latitude": 19.062388300000002,
+"longitude": 72.8409178311586,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w152629597",
+"name": "Ali Yavar Jung National Institute for the Hearing Handicapped",
+"aliases": [],
+"category": "college",
+"latitude": 19.05168275,
+"longitude": 72.83527251886974,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w202918087",
+"name": "HP",
+"aliases": [],
+"category": "fuel",
+"latitude": 19.0591503,
+"longitude": 72.83664363302651,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w202918261",
+"name": "Bharat Petroleum",
+"aliases": [],
+"category": "fuel",
+"latitude": 19.05377215,
+"longitude": 72.83816990301912,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w202918262",
+"name": "Jama Masjid",
+"aliases": [
+"Jama Masjid"
+],
+"category": "place_of_worship",
+"latitude": 19.051715700000003,
+"longitude": 72.83858500149947,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w202918263",
+"name": "Madrasa",
+"aliases": [],
+"category": "school",
+"latitude": 19.05167915,
+"longitude": 72.83884142835056,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w236263205",
+"name": "Nandadeep Park",
+"aliases": [
+"Nandadeep Park",
+"नंदादीप उद्यान"
+],
+"category": "park",
+"latitude": 19.0533296,
+"longitude": 72.84636886649798,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w314718287",
+"name": "Metropolitan Magistrate's Court, Bandra",
+"aliases": [],
+"category": "courthouse",
+"latitude": 19.0553201,
+"longitude": 72.8458861074165,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w339531325",
+"name": "Bandra East",
+"aliases": [],
+"category": "bus_station",
+"latitude": 19.0559213,
+"longitude": 72.84507720541248,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w356258967",
+"name": "Bandra Railway Police Station",
+"aliases": [
+"Bandra Railway Police Station"
+],
+"category": "police",
+"latitude": 19.055634400000002,
+"longitude": 72.83981775,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w356258979",
+"name": "Navpada Jama Masjid",
+"aliases": [
+"Navpada Jama Masjid"
+],
+"category": "place_of_worship",
+"latitude": 19.05803385,
+"longitude": 72.83920738069342,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w356450752",
+"name": "National Library",
+"aliases": [
+"National Library"
+],
+"category": "library",
+"latitude": 19.0555927,
+"longitude": 72.83712407266,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w357403059",
+"name": "Indian Oil",
+"aliases": [],
+"category": "fuel",
+"latitude": 19.0514956,
+"longitude": 72.83794292511189,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w430366553",
+"name": "Popley Jewellers",
+"aliases": [],
+"category": "jewelry",
+"latitude": 19.05927535,
+"longitude": 72.83396193634483,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w434887902",
+"name": "Bandra Bus Station (W)",
+"aliases": [],
+"category": "bus_station",
+"latitude": 19.05398005,
+"longitude": 72.83972574647743,
+"accessibility_status": "yes",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w434887905",
+"name": "Bandra Fire Brigade",
+"aliases": [],
+"category": "fire_station",
+"latitude": 19.050471100000003,
+"longitude": 72.83756638128787,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w434887935",
+"name": "Hotel Lucky",
+"aliases": [
+"Hotel Lucky"
+],
+"category": "hotel",
+"latitude": 19.05389375,
+"longitude": 72.83764551375,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w434904718",
+"name": "Purshottam High School",
+"aliases": [],
+"category": "school",
+"latitude": 19.0587233,
+"longitude": 72.84439054221232,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w434904720",
+"name": "Shivaji Garden",
+"aliases": [],
+"category": "park",
+"latitude": 19.0597495,
+"longitude": 72.84525005579994,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w435909350",
+"name": "Sai Niwas",
+"aliases": [
+"Sai Niwas"
+],
+"category": "place_of_worship",
+"latitude": 19.0586597,
+"longitude": 72.83540402056707,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w464673269",
+"name": "Sadhu Vaswani Garden",
+"aliases": [],
+"category": "park",
+"latitude": 19.06009305,
+"longitude": 72.83727068108115,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w487790870",
+"name": "BWSL Promenade",
+"aliases": [
+"BWSL Promenade"
+],
+"category": "park",
+"latitude": 19.04709675,
+"longitude": 72.83061702024713,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w765936595",
+"name": "Horn Ok Please Hostel Mumbai",
+"aliases": [],
+"category": "hostel",
+"latitude": 19.054417450000003,
+"longitude": 72.83516193289258,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w816790575",
+"name": "Ganesh Mandir",
+"aliases": [],
+"category": "place_of_worship",
+"latitude": 19.058692999999998,
+"longitude": 72.84585030633016,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w840493792",
+"name": "Tata Agiary",
+"aliases": [],
+"category": "place_of_worship",
+"latitude": 19.05583525,
+"longitude": 72.83492175183846,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w1060042503",
+"name": "Panthaky Agiary",
+"aliases": [
+"Panthaky Agiary"
+],
+"category": "place_of_worship",
+"latitude": 19.0581525,
+"longitude": 72.83781389602254,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w1225527266",
+"name": "HP",
+"aliases": [],
+"category": "fuel",
+"latitude": 19.0578682,
+"longitude": 72.83687912006451,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w1227680041",
+"name": "Jarimari Mata Temple",
+"aliases": [
+"Jarimari Mata Temple",
+"जरी मरी माता मंदिर",
+"जरी मरी माता मंदिर"
+],
+"category": "place_of_worship",
+"latitude": 19.057060399999997,
+"longitude": 72.83643219999999,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w1309612153",
+"name": "Ram Temple",
+"aliases": [
+"Ram Temple",
+"राम मंदिर",
+"राम मंदिर"
+],
+"category": "place_of_worship",
+"latitude": 19.0539354,
+"longitude": 72.83471527520547,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w1334676842",
+"name": "Bandra Police Station",
+"aliases": [
+"Bandra Police Station"
+],
+"category": "police",
+"latitude": 19.05590965,
+"longitude": 72.83574003168277,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w1335347041",
+"name": "HP",
+"aliases": [],
+"category": "fuel",
+"latitude": 19.0552075,
+"longitude": 72.83734920419703,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w1420982492",
+"name": "Bandra Petit School",
+"aliases": [
+"Bandra Petit School"
+],
+"category": "school",
+"latitude": 19.056600850000002,
+"longitude": 72.83455642536455,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"landmark_id": "OSM_w1571449430",
+"name": "Shri Sambhavnath Jain Mandir",
+"aliases": [
+"Shri Sambhavnath Jain Mandir"
+],
+"category": "place_of_worship",
+"latitude": 19.053689900000002,
+"longitude": 72.8360970274341,
+"accessibility_status": "unknown",
+"source": "osm"
+}
+]

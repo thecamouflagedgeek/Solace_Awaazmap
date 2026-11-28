@@ -1,8 +1,17 @@
 fastapi
-uvicorn
+uvicorn[standard]
 sqlalchemy>=2
 pydantic>=2
 httpx
 python-dotenv
 pytest
 jinja2
+# Member 1: GIS and routing
+osmnx
+networkx
+geopandas
+shapely
+pandas
+numpy
+requests
+folium
