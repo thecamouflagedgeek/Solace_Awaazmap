@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+
+import '../config/constants.dart';
+import '../services/api_service.dart';
+import '../services/storage_service.dart';
+
+enum ConnectionStatus { checking, connected, unavailable }
+
+class AppProvider extends ChangeNotifier {
+  AppProvider(this.api, this.storage, {this.locale = const Locale('en', 'IN')});
+
+  final ApiService api;
+  final StorageService storage;
+  Locale locale;
+  ConnectionStatus connection = ConnectionStatus.checking;
+
+  Future<void> setLanguage(String code) async {
+    locale = supportedLocales.firstWhere(
+      (locale) => locale.languageCode == code,
+    );
+    notifyListeners();
+    await storage.saveLanguage(code);
+  }
+
+  Future<void> checkBackend() async {
+    connection = ConnectionStatus.checking;
+    notifyListeners();
+    try {
+      connection = await api.healthy()
+          ? ConnectionStatus.connected
+          : ConnectionStatus.unavailable;
+    } on ApiException {
+      connection = ConnectionStatus.unavailable;
+    }
+    notifyListeners();
+  }
+}

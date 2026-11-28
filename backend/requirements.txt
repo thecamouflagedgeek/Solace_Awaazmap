@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+sqlalchemy>=2
+pydantic>=2
+httpx
+python-dotenv
+pytest
+jinja2

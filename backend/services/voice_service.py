@@ -1,0 +1,6 @@
+from typing import Protocol
+
+
+class VoiceService(Protocol):
+    async def transcribe(self, audio: bytes, language: str) -> str: ...
+    async def synthesize(self, text: str, language: str) -> bytes: ...

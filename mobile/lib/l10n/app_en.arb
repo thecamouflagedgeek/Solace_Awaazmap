@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "tagline": "Navigate independently. Never navigate alone.",
+  "destinationPrompt": "Where would you like to go?",
+  "language": "Language",
+  "voice": "Microphone",
+  "destination": "Type a destination",
+  "facilities": "Accessible facilities",
+  "profile": "Medical and accessibility profile",
+  "sos": "Emergency SOS",
+  "checking": "Checking backend…",
+  "connected": "Backend connected",
+  "offline": "Backend unavailable",
+  "retry": "Check again",
+  "development": "This screen is a Phase 1 placeholder.",
+  "speak": "Test spoken feedback",
+  "settings": "Settings",
+  "contacts": "Emergency contacts"
+}
