@@ -11,7 +11,7 @@ def utc_now():
 
 
 class User(Base):
-    __tablename__ = "users"
+    __tablename__ = "account_users"
     __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -30,9 +30,9 @@ class User(Base):
 
 
 class MedicalProfile(Base):
-    __tablename__ = "medical_profiles"
+    __tablename__ = "account_medical_profiles"
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("account_users.id"), primary_key=True)
     medical: Mapped[dict] = mapped_column(JSON, default=dict)
     accessibility: Mapped[dict] = mapped_column(JSON, default=dict)
     consent: Mapped[dict] = mapped_column(JSON, default=dict)
@@ -45,7 +45,7 @@ class ConsentAudit(Base):
     __tablename__ = "consent_audit"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("account_users.id"), index=True)
     consent_type: Mapped[str]
     previous_value: Mapped[bool]
     new_value: Mapped[bool]
@@ -56,7 +56,5 @@ class AuthSession(Base):
     __tablename__ = "auth_sessions"
 
     id: Mapped[str] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("account_users.id"), index=True)
     expires_at: Mapped[datetime]
-
-

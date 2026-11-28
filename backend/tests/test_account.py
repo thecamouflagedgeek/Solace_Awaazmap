@@ -160,5 +160,21 @@ def test_existing_contacts_survive_migration(tmp_path, monkeypatch):
     migrations.ensure_account_schema()
     with engine.connect() as connection:
         assert connection.execute(text("SELECT name, is_primary, created_at FROM emergency_contacts")).one()[:2] == ("Legacy test", 0)
-        assert connection.execute(text("SELECT seq FROM sqlite_sequence WHERE name = 'users'")).scalar_one() == 90
+        assert connection.execute(text("SELECT seq FROM sqlite_sequence WHERE name = 'account_users'")).scalar_one() == 90
     engine.dispose()
+
+
+def test_pre_merge_account_survives_gis_database_initialisation(account_client):
+    client, engine = account_client
+    headers = register(client)
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE account_users RENAME TO users"))
+        connection.execute(text("ALTER TABLE account_medical_profiles RENAME TO medical_profiles"))
+
+    migrations.ensure_account_schema()
+    migrations.ensure_account_schema()
+
+    assert client.get("/api/auth/me", headers=headers).status_code == 200
+    assert client.get("/api/medical-id/me", headers=headers).status_code == 200
+    with engine.connect() as connection:
+        assert connection.execute(text("PRAGMA foreign_key_check")).all() == []

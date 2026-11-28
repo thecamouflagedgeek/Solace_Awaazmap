@@ -1,0 +1,586 @@
+[
+{
+"name": "National Centre for Training and Research into Cerebral Palsy",
+"category": "hospital",
+"latitude": 19.0516428,
+"longitude": 72.8321317,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "toilets",
+"latitude": 19.0623664,
+"longitude": 72.8451834,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "hospital",
+"latitude": 19.0616337,
+"longitude": 72.8451297,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "hospital",
+"latitude": 19.0602501,
+"longitude": 72.8434084,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "hospital",
+"latitude": 19.0603756,
+"longitude": 72.8431935,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "SuperDoc Medical Store",
+"category": "hospital",
+"latitude": 19.0601293,
+"longitude": 72.8434128,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Gajanand Pharmacy",
+"category": "hospital",
+"latitude": 19.0614075,
+"longitude": 72.8438372,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "toilets",
+"latitude": 19.061542,
+"longitude": 72.8439445,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Metro Medicals",
+"category": "hospital",
+"latitude": 19.0578593,
+"longitude": 72.8337999,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Bandra Medical Stores",
+"category": "hospital",
+"latitude": 19.0554863,
+"longitude": 72.8315254,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "resting_point",
+"latitude": 19.0600923,
+"longitude": 72.8454039,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Dr. Jayprakash Hebbar",
+"category": "hospital",
+"latitude": 19.0547417,
+"longitude": 72.8361034,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Shifa Plus Medical and General Store",
+"category": "hospital",
+"latitude": 19.0554912,
+"longitude": 72.8355975,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Dr. D A Tapia",
+"category": "hospital",
+"latitude": 19.0602631,
+"longitude": 72.831287,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Ojas Eye Hospital",
+"category": "hospital",
+"latitude": 19.0632283,
+"longitude": 72.834439,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Shroff Eye Hospital",
+"category": "hospital",
+"latitude": 19.0604562,
+"longitude": 72.8369346,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Shakuntal- Chitra Nursing Home",
+"category": "hospital",
+"latitude": 19.0603357,
+"longitude": 72.843818,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "West Lake Speciality Clinic",
+"category": "hospital",
+"latitude": 19.0564987,
+"longitude": 72.8389303,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Mahatma Gandhi Seva Mandir",
+"category": "hospital",
+"latitude": 19.055927,
+"longitude": 72.8368556,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Dr. Shetty's Nursing Home",
+"category": "hospital",
+"latitude": 19.0554415,
+"longitude": 72.8363085,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Parekh Eye Hospital",
+"category": "hospital",
+"latitude": 19.0554536,
+"longitude": 72.8356392,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Tejas Eye Clinic",
+"category": "hospital",
+"latitude": 19.0590313,
+"longitude": 72.8475751,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Nandini Eye Care Centre",
+"category": "hospital",
+"latitude": 19.0605379,
+"longitude": 72.8456949,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Empire Centre",
+"category": "hospital",
+"latitude": 19.0558368,
+"longitude": 72.8323658,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Dr A K Chandiramani Hospital",
+"category": "hospital",
+"latitude": 19.062597,
+"longitude": 72.8358504,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "CEDS - The Center for Eye Diagnostics and Surgery",
+"category": "hospital",
+"latitude": 19.055567,
+"longitude": 72.8334479,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Laxmi Surgical Clinic",
+"category": "hospital",
+"latitude": 19.0590188,
+"longitude": 72.845645,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Mumbai Cancer Clinic",
+"category": "hospital",
+"latitude": 19.0626243,
+"longitude": 72.8343176,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "CGHS Dispensary No.10, Bandra",
+"category": "hospital",
+"latitude": 19.0606488,
+"longitude": 72.8361797,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Prathamesh Maternity & Nursing Home",
+"category": "hospital",
+"latitude": 19.0608447,
+"longitude": 72.8470139,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Mahim Police Hospital",
+"category": "hospital",
+"latitude": 19.047153,
+"longitude": 72.84134,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Shanti Nursing Home",
+"category": "hospital",
+"latitude": 19.0516341,
+"longitude": 72.8372097,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Shivam Diagnostic Center",
+"category": "hospital",
+"latitude": 19.0578438,
+"longitude": 72.8336886,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Prime Pharma Distributor",
+"category": "hospital",
+"latitude": 19.0578462,
+"longitude": 72.8335819,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "The Dental Zone",
+"category": "hospital",
+"latitude": 19.0553817,
+"longitude": 72.8356894,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "entrance",
+"latitude": 19.0575429,
+"longitude": 72.8479216,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Agarwal Nursing Home",
+"category": "hospital",
+"latitude": 19.0622327,
+"longitude": 72.8322857,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Apollo Pharmacy",
+"category": "hospital",
+"latitude": 19.0587399,
+"longitude": 72.8365291,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Belfer Bandra X-ray Clinic",
+"category": "hospital",
+"latitude": 19.0603706,
+"longitude": 72.8339362,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Apple Medical",
+"category": "pharmacy",
+"latitude": 19.0621838,
+"longitude": 72.8424938,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Agarwal Children's Hospital",
+"category": "hospital",
+"latitude": 19.0588838,
+"longitude": 72.8480068,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Generic Medicine Pharmacy",
+"category": "hospital",
+"latitude": 19.0609317,
+"longitude": 72.8492862,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Jain Clinic",
+"category": "hospital",
+"latitude": 19.0540542,
+"longitude": 72.8324965,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Wellness Forever",
+"category": "hospital",
+"latitude": 19.0562692,
+"longitude": 72.834355,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Leelavati Medical",
+"category": "hospital",
+"latitude": 19.054766,
+"longitude": 72.836488,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Mandar Nursing Home",
+"category": "hospital",
+"latitude": 19.0595031,
+"longitude": 72.8354982,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Dr.Mishra's Homoeopathy Clinic",
+"category": "hospital",
+"latitude": 19.0546488,
+"longitude": 72.8379557,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "entrance",
+"latitude": 19.0572601,
+"longitude": 72.8314876,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "entrance",
+"latitude": 19.0574428,
+"longitude": 72.8482596,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Esswell Pharma",
+"category": "hospital",
+"latitude": 19.0592086,
+"longitude": 72.8477247,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Mahatma Gandhi Seva Kendra",
+"category": "hospital",
+"latitude": 19.0596297,
+"longitude": 72.8479155,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Surabhi Clinic",
+"category": "hospital",
+"latitude": 19.0595694,
+"longitude": 72.8481953,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "resting_point",
+"latitude": 19.053519,
+"longitude": 72.8471477,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "resting_point",
+"latitude": 19.0534826,
+"longitude": 72.847173,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "resting_point",
+"latitude": 19.0534184,
+"longitude": 72.8472114,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Bhatia Clinic",
+"category": "hospital",
+"latitude": 19.0613817,
+"longitude": 72.8494938,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "hospital",
+"latitude": 19.0617292,
+"longitude": 72.8440527,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Forever Yooung",
+"category": "hospital",
+"latitude": 19.0620778,
+"longitude": 72.835048,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Shifffa Welness",
+"category": "hospital",
+"latitude": 19.0598897,
+"longitude": 72.8364907,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Teeth Time Dental Clinic",
+"category": "hospital",
+"latitude": 19.0601806,
+"longitude": 72.8426613,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Dr. Akash Dhuru - Cancer Specialist Surgeon",
+"category": "hospital",
+"latitude": 19.0462385,
+"longitude": 72.8427164,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "entrance",
+"latitude": 19.057489,
+"longitude": 72.8500739,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Noble Plus",
+"category": "hospital",
+"latitude": 19.0564283,
+"longitude": 72.8477742,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Shrivastava Clinic",
+"category": "hospital",
+"latitude": 19.0539318,
+"longitude": 72.8348971,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "resting_point",
+"latitude": 19.0549411,
+"longitude": 72.8332485,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "resting_point",
+"latitude": 19.0549436,
+"longitude": 72.8332062,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Dr. S. A. Merchant",
+"category": "hospital",
+"latitude": 19.0598778,
+"longitude": 72.8363758,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Sorriso Dental Care",
+"category": "hospital",
+"latitude": 19.0596582,
+"longitude": 72.831728,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "S.L. Raheja Hospital",
+"category": "hospital",
+"latitude": 19.046450450000002,
+"longitude": 72.84246082604497,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "K B Bhabha Municipal General Hospital",
+"category": "hospital",
+"latitude": 19.05739105,
+"longitude": 72.83344541107172,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "toilets",
+"latitude": 19.05551985,
+"longitude": 72.83689727644824,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": "Western Railway Health Unit Bandra West",
+"category": "hospital",
+"latitude": 19.0630417,
+"longitude": 72.8382434074885,
+"accessibility_status": "unknown",
+"source": "osm"
+},
+{
+"name": null,
+"category": "toilets",
+"latitude": 19.061609150000002,
+"longitude": 72.83752332840909,
+"accessibility_status": "unknown",
+"source": "osm"
+}
+]

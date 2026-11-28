@@ -34,7 +34,9 @@
 | Sharing and consent | Defaults deny sharing. Changes are audited. The backend filters each preview against current consent. Flutter displays the exact outgoing text and refreshes the packet after confirmation before opening native sharing. Previously shared copies remain with recipients. |
 | ABHA | Status is displayed in Medical ID settings. Integration is unavailable. |
 
-Phase 2A adds `users`, `medical_profiles`, `auth_sessions` and `consent_audit` using the existing engine and declarative base. Medical history, medication and allergy entries, accessibility choices and consent are structured JSON fields on one medical profile per account. The existing contacts table gains relationship, primary flag and timestamp. Its migration preserves rows and reserves legacy owner IDs when creating the account table. Existing orphan contact rows require an explicitly verified owner mapping before exposing them through authenticated APIs.
+Phase 2A uses `account_users`, `account_medical_profiles`, `auth_sessions` and `consent_audit` using the existing engine and declarative base. Medical history, medication and allergy entries, accessibility choices and consent are structured JSON fields on one medical profile per account. The existing contacts table gains relationship, primary flag and timestamp. Its migration preserves rows and reserves legacy owner IDs when creating the account table. Existing orphan contact rows require an explicitly verified owner mapping before exposing them through authenticated APIs.
+
+The GIS pilot profiles use their own IDs and tables. Existing Phase 2A SQLite account tables are renamed on startup so existing accounts and sessions remain available alongside GIS profiles.
 
 The local database is intended for fictional records. SQLite fields are unencrypted at rest. Restrict the database directory to the service account and trusted operators. Release clients require HTTPS for account requests, and the server enforces HTTPS when APP_ENV is production. The credential rate limit is per process. Production adoption requires deployment-level rate limiting, database encryption, access auditing and a security review.
 
@@ -51,3 +53,16 @@ Official API references: [Saaras STT](https://docs.sarvam.ai/api-reference/speec
 ## Awaaz AI chat
 
 The Home voice chooser opens a microphone-first chat with editable speech input, typed input, follow-up context and optional spoken replies. The assistant sends the recent conversation to the authenticated `POST /api/assistant/chat` endpoint after a first-send disclosure. This uses backend-only `GROQ_API_KEY` and GPT-OSS 20B with browser search. Groq search failures fall back to general guidance with an explicit unverified notice. Returned HTTPS citations are displayed when available, and the official resource directory is separate from per-answer citations. The application does not store the chat history or send saved personal records or GPS automatically. The assistant researches publicly available routes and accessibility information. Verified route segments, live lift status and user location need authoritative data feeds.
+
+## Member 1 backend status (branch `member1-gis-backend`)
+
+| Area | Status | Notes |
+|---|---|---|
+| OpenStreetMap network | Working | Real extraction, Bandra West station, 700 m radius. See `data_sources.md` for tag coverage |
+| Accessible routing and medical constraints | Working | Hard constraints (stairs, width, slope) then A* over adjusted cost; endpoints snap only to reachable nodes |
+| Landmarks, facilities, destinations | Working | OSM data; en/hi/mr aliases are a draft needing review |
+| Infrastructure survey | **Dummy data only** | 32 rows with `source=demo_sample`, never reported as verified. Replace with the field survey. Priority: the two staircases in `backend/data/processed/survey_priorities.csv` |
+| Public transport | Partial | Stops from OSM, accessibility unknown, no timetable. No verified Mumbai GTFS feed found. The importer reads a real feed placed in `backend/data/raw/gtfs/` |
+| Rescue packet geography | Helper ready | `services/rescue_geo.py`, not yet wired into Member 2's route |
+| Sugamya Bharat, ABDM/ABHA | Not investigated | Proposed only |
+| Docker | Working | `docker compose up --build`; first start needs no internet |

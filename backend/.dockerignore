@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+storage/*.db
+data/raw/osm_network.graphml
+data/processed/*.geojson
+data/processed/route_preview.html
+data/survey_images/
+.env

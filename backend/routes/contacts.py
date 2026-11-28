@@ -3,7 +3,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from models.emergency_contact import EmergencyContact
-from routes.profiles import contact_data, contacts_for
+from routes.account_profiles import contact_data, contacts_for
 from schemas.account import Contact
 from services.auth_service import CurrentUser, Db
 

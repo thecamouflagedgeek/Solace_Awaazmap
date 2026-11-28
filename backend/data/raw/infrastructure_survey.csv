@@ -1,0 +1,33 @@
+segment_id,osm_way_id,start_lat,start_lon,end_lat,end_lon,length_m,footpath_available,stairs_present,ramp_available,ramp_slope_percent,pathway_width_cm,surface_condition,encroachment,open_drain,waterlogging,lift_status,tactile_paving,nearest_landmark,wheelchair_accessibility,image_reference,verified_at,source
+DEMO_001,434887958,19.0556078,72.8399979,19.0554678,72.8400495,16.5,True,True,False,,,,,,,working,,Bandra Station,,,,demo_sample
+DEMO_002,427282409,19.055812,72.8406706,19.0558387,72.8407611,10.0,True,True,True,6,140,,,,,,,Bandra Station,,,,demo_sample
+DEMO_003,434887954,19.0545304,72.8406027,19.0547101,72.8405389,21.1,True,True,False,,,,,,,,,,,,,demo_sample
+DEMO_004,434887947,19.0542209,72.8407182,19.0543691,72.840668,17.3,True,True,False,,,,,,,,,,,,,demo_sample
+DEMO_005,767521126,19.0541841,72.8406049,19.0543417,72.84055,18.4,True,True,False,,,,,,,out_of_order,,,,,,demo_sample
+DEMO_006,434887960,19.0545988,72.840773,19.0547623,72.8407147,19.2,True,True,False,,,,,,,,,,,,,demo_sample
+DEMO_007,434887949,19.0542732,72.8408876,19.0544857,72.8408137,24.9,True,True,False,,,,,,,,,,,,,demo_sample
+DEMO_008,1357782236,19.0547101,72.8405389,19.0548594,72.840489,17.4,True,True,False,,,,,,,out_of_order,,,,,,demo_sample
+DEMO_009,767755655,19.0546144,72.8403393,19.0546262,72.8403682,3.3,True,True,False,,,,,,,,,,,,,demo_sample
+DEMO_010,1357782237,19.0547623,72.8407147,19.0548962,72.8406658,15.8,True,True,False,,,,,,,,,,,,,demo_sample
+DEMO_011,107295499,19.0541841,72.8406049,19.0542209,72.8407182,12.6,True,False,False,,70,good,False,False,True,,True,,,,,demo_sample
+DEMO_012,767521125,19.0546507,72.8403266,19.0546144,72.8403393,4.3,True,False,False,,70,good,False,False,False,,True,,,,,demo_sample
+DEMO_013,1201619941,19.0546507,72.8403266,19.0547101,72.8405389,23.3,True,False,True,6,95,good,False,True,True,,False,,,,,demo_sample
+DEMO_014,1155941394,19.0540801,72.8409513,19.0540261,72.8409695,6.3,True,False,False,,60,good,False,False,False,,False,,,,,demo_sample
+DEMO_015,1357782238,19.0548147,72.8408911,19.054899,72.8408591,10.0,True,False,True,10,130,good,False,False,False,,False,,,,,demo_sample
+DEMO_016,434887973,19.0547103,72.840162,19.0547246,72.8402179,6.1,True,False,False,,110,good,False,False,True,,True,,,,,demo_sample
+DEMO_017,767755656,19.0549196,72.8410073,19.0549245,72.8411,9.8,True,False,True,3,110,uneven,False,False,False,,True,,,,,demo_sample
+DEMO_018,434887975,19.0547632,72.8399682,19.0547888,72.8400945,13.6,True,False,False,,95,good,False,False,False,,False,,,,,demo_sample
+DEMO_019,427282408,19.0550681,72.8409521,19.0557694,72.8406916,82.6,True,False,True,12,130,uneven,True,False,True,,False,,,,,demo_sample
+DEMO_020,434887945,19.0549603,72.8400765,19.0550264,72.8400544,7.7,True,False,True,12,85,good,False,False,True,,False,,,,,demo_sample
+DEMO_021,434887971,19.0550264,72.8400544,19.0551845,72.8400019,18.4,True,False,False,,200,good,False,False,False,,True,,,,,demo_sample
+DEMO_022,1503546412,19.0549425,72.8414415,19.0549925,72.8416343,21.0,True,False,True,12,150,uneven,True,False,False,,True,,,,,demo_sample
+DEMO_023,1121496186,19.0549339,72.839695,19.0549623,72.8398958,21.3,True,False,False,,180,broken,False,False,False,,True,,,,,demo_sample
+DEMO_024,434887977,19.0553765,72.8398129,19.0553926,72.8398602,5.3,True,False,False,,200,uneven,False,False,False,,False,,,,,demo_sample
+DEMO_025,1357782232,19.0556671,72.8401938,19.0554924,72.8402535,20.4,True,False,True,5,200,broken,False,False,True,,True,,,,,demo_sample
+DEMO_026,404211782,19.0549396,72.8418808,19.0549638,72.8419567,8.4,True,False,False,,150,good,True,True,True,,False,,,,,demo_sample
+DEMO_027,291310459,19.0556078,72.8399979,19.0556671,72.8401938,21.6,True,False,True,6,110,good,True,False,False,,False,,,,,demo_sample
+DEMO_028,769195487,19.0545454,72.8420065,19.0545764,72.8420805,8.5,True,False,False,,150,good,True,False,True,,True,,,,,demo_sample
+DEMO_029,1357782227,19.0557267,72.8403905,19.0555513,72.8404552,20.7,True,False,False,,85,good,False,False,False,,True,,,,,demo_sample
+DEMO_030,427282410,19.0557344,72.8404159,19.0558036,72.8403909,8.1,True,False,False,,200,good,False,False,False,,False,,,,,demo_sample
+DEMO_031,1357782230,19.0557704,72.840534,19.0554177,72.8406614,41.4,True,False,True,12,110,good,True,False,False,,True,,,,,demo_sample
+DEMO_032,291310455,19.055801,72.8407724,19.0557694,72.8406916,9.2,True,False,True,5,180,good,True,True,True,,True,,,,,demo_sample

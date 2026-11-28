@@ -16,7 +16,7 @@ class EmergencyContact(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("account_users.id"), index=True)
     name: Mapped[str]
     phone: Mapped[str]
     relationship: Mapped[str] = mapped_column(default="")
