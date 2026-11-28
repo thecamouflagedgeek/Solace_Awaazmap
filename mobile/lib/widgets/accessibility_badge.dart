@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+
 import '../models/route_model.dart';
 
 class AccessibilityBadge extends StatelessWidget {
@@ -9,9 +11,15 @@ class AccessibilityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Chip(
     label: Text(switch (status) {
-      AccessibilityStatus.verifiedForProfile => 'Verified for profile',
-      AccessibilityStatus.inaccessible => 'Accessibility requirements unmet',
-      AccessibilityStatus.unknown => 'Accessibility unknown',
+      AccessibilityStatus.verifiedForProfile => AppLocalizations.of(
+        context,
+      )!.verifiedForProfile,
+      AccessibilityStatus.inaccessible => AppLocalizations.of(
+        context,
+      )!.requirementsUnmet,
+      AccessibilityStatus.unknown => AppLocalizations.of(
+        context,
+      )!.accessUnknown,
     }),
   );
 }

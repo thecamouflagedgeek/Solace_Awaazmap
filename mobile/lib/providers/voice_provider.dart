@@ -7,6 +7,16 @@ import '../services/voice_service.dart';
 
 enum VoiceState { idle, listening, processing, error }
 
+enum VoiceFeedback {
+  stopRecognition,
+  micPermission,
+  recognitionFailed,
+  recognitionUnavailable,
+  speechLocaleUnavailable,
+  startRecognition,
+  ttsUnavailable,
+}
+
 class VoiceProvider extends ChangeNotifier {
   VoiceProvider({
     VoiceService? voice,
@@ -21,14 +31,14 @@ class VoiceProvider extends ChangeNotifier {
   VoiceState state = VoiceState.idle;
   bool needsSettings = false;
   String transcript = '';
-  String? message;
+  VoiceFeedback? feedback;
   bool _disposed = false;
   int _session = 0;
 
-  void update(VoiceState value, [String? feedback]) {
+  void update(VoiceState value, [VoiceFeedback? reason]) {
     if (_disposed) return;
     state = value;
-    message = feedback;
+    feedback = reason;
     notifyListeners();
   }
 
@@ -39,7 +49,7 @@ class VoiceProvider extends ChangeNotifier {
         await voice.stopListening();
         if (state == VoiceState.processing) update(VoiceState.idle);
       } catch (_) {
-        update(VoiceState.error, 'Could not stop recognition.');
+        update(VoiceState.error, VoiceFeedback.stopRecognition);
       }
       return;
     }
@@ -54,15 +64,12 @@ class VoiceProvider extends ChangeNotifier {
       if (session != _session) return;
       if (!permission.isGranted) {
         needsSettings = permission.isPermanentlyDenied;
-        update(
-          VoiceState.error,
-          'Microphone access is required for the speech test.',
-        );
+        update(VoiceState.error, VoiceFeedback.micPermission);
         return;
       }
       final available = await voice.initialise(
         onError: (_) =>
-            update(VoiceState.error, 'Device speech recognition failed.'),
+            update(VoiceState.error, VoiceFeedback.recognitionFailed),
         onStatus: (status) {
           if (status == 'done' && state != VoiceState.error) {
             update(VoiceState.idle);
@@ -71,7 +78,7 @@ class VoiceProvider extends ChangeNotifier {
       );
       if (session != _session) return;
       if (!available) {
-        update(VoiceState.error, 'Device speech recognition is unavailable.');
+        update(VoiceState.error, VoiceFeedback.recognitionUnavailable);
         return;
       }
       await voice.startListening(language, (text) {
@@ -85,12 +92,9 @@ class VoiceProvider extends ChangeNotifier {
         update(VoiceState.listening);
       }
     } on UnsupportedError {
-      update(
-        VoiceState.error,
-        'The selected speech language is unavailable on this device.',
-      );
+      update(VoiceState.error, VoiceFeedback.speechLocaleUnavailable);
     } catch (_) {
-      update(VoiceState.error, 'Could not start the device speech test.');
+      update(VoiceState.error, VoiceFeedback.startRecognition);
     }
   }
 
@@ -98,15 +102,13 @@ class VoiceProvider extends ChangeNotifier {
     try {
       await tts.speak(text, language);
     } catch (_) {
-      update(
-        VoiceState.error,
-        'Spoken feedback is unavailable for this language.',
-      );
+      update(VoiceState.error, VoiceFeedback.ttsUnavailable);
     }
   }
 
   Future<void> stop() async {
     ++_session;
+    transcript = '';
     update(VoiceState.idle);
     try {
       await voice.cancelListening();

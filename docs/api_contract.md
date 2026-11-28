@@ -32,3 +32,13 @@ All API paths use /api. Supply and receive JSON unless the tracking page request
 - An incident includes id, user_id, created_at, optional location, test_mode and notification_status. Status values are pending, sent, delivered, failed and simulated. The rescue packet includes incident_id, location, nearest_landmark, barriers, accessible_entrances and consent-authorised medical_summary. Nullable barriers and entrances represent unavailable data.
 - A journey adds id, current_location, active or ended status, updated_at, optional share_token and optional share_expires_at to the start request. Timestamps use ISO 8601 UTC. Shared responses omit owner identity and share credentials. Future ended, expired and revoked links should become inaccessible.
 - Invalid Member 2 input returns 422 with FastAPI validation details. Unknown simulated incident IDs return 404. Deferred operations return 501 with a detail message. Member 1 endpoint formats beyond the supplied navigation example are proposals subject to review.
+
+## Phase 2A authenticated account endpoints
+
+`POST /api/auth/register` and `POST /api/auth/login` return `access_token` and `user`. Registration uses full_name, email, phone, password, date_of_birth, optional gender, city and preferred_language. Login uses identifier and password. Dates use YYYY-MM-DD, phones use + followed by the country code and digits, and language values are en, hi and mr.
+
+Send the bearer token for `GET /api/auth/me`, `POST /api/auth/logout`, GET and PUT on `/api/profiles/me`, `/api/profiles/me/medical`, `/api/profiles/me/accessibility`, and `/api/consent/me`. Save resumable onboarding with `POST /api/profiles/me/onboarding/progress/{step}` and finish with `POST /api/profiles/me/onboarding/complete`.
+
+Contacts support `GET /api/contacts/me`, `POST /api/contacts`, and PUT or DELETE on `/api/contacts/{id}`. Send contact_name, relationship, phone_number and is_primary on writes. Legacy contact listing requires authentication and matching ownership.
+
+`GET /api/medical-id/me` aggregates own identity, medical and accessibility data, contacts and consent. `POST /api/medical-id/share-preview` returns the account name, self_reported marker and only the currently authorized and populated fields. It returns 403 when there is nothing authorized to disclose. Protected requests return 401 for invalid, expired or revoked sessions. Owner-scoped contact lookups return 404 for other accounts. Account responses are marked no-store.

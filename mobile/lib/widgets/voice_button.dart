@@ -6,8 +6,43 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../providers/voice_provider.dart';
 
-class VoiceButton extends StatelessWidget {
+final voiceRouteObserver = RouteObserver<ModalRoute<dynamic>>();
+
+class VoiceButton extends StatefulWidget {
   const VoiceButton({super.key});
+
+  @override
+  State<VoiceButton> createState() => _VoiceButtonState();
+}
+
+class _VoiceButtonState extends State<VoiceButton> with RouteAware {
+  late VoiceProvider _voice;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _voice = context.read<VoiceProvider>();
+    final route = ModalRoute.of(context);
+    if (route != null) voiceRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPushNext() => _stop();
+
+  @override
+  void didPop() => _stop();
+
+  void _stop() {
+    final voice = _voice;
+    // Let modal callers read the confirmed transcript before clearing it.
+    WidgetsBinding.instance.addPostFrameCallback((_) => voice.stop());
+  }
+
+  @override
+  void dispose() {
+    voiceRouteObserver.unsubscribe(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +55,11 @@ class VoiceButton extends StatelessWidget {
       children: [
         const SizedBox(height: 16),
         FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(88, 88)),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(76, 76),
+            backgroundColor: const Color(0xffffc323),
+            foregroundColor: const Color(0xff151619),
+          ),
           onPressed: voice.state == VoiceState.processing
               ? null
               : () {
@@ -30,19 +69,31 @@ class VoiceButton extends StatelessWidget {
           child: Icon(
             listening ? Icons.stop : Icons.mic,
             size: 36,
-            semanticLabel: listening ? 'Stop microphone test' : strings.voice,
+            semanticLabel: listening
+                ? AppLocalizations.of(context)!.stopMicrophone
+                : strings.voice,
           ),
         ),
         Semantics(
           liveRegion: true,
-          child: Text(
-            voice.message ??
-                switch (voice.state) {
-                  VoiceState.listening => 'Listening…',
-                  VoiceState.processing => 'Preparing speech test…',
-                  _ => 'Microphone test',
-                },
-          ),
+          child: Text(switch (voice.feedback) {
+            VoiceFeedback.stopRecognition => strings.stopRecognition,
+            VoiceFeedback.micPermission => strings.micPermission,
+            VoiceFeedback.recognitionFailed => strings.recognitionFailed,
+            VoiceFeedback.recognitionUnavailable =>
+              strings.recognitionUnavailable,
+            VoiceFeedback.speechLocaleUnavailable =>
+              strings.speechLocaleUnavailable,
+            VoiceFeedback.startRecognition => strings.startRecognition,
+            VoiceFeedback.ttsUnavailable => strings.ttsUnavailable,
+            null => switch (voice.state) {
+              VoiceState.listening => AppLocalizations.of(context)!.listening,
+              VoiceState.processing => AppLocalizations.of(
+                context,
+              )!.preparingSpeech,
+              _ => strings.microphoneTest,
+            },
+          }),
         ),
         if (voice.transcript.isNotEmpty) SelectableText(voice.transcript),
         if (voice.needsSettings)

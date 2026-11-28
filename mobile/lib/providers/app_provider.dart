@@ -12,6 +12,8 @@ class AppProvider extends ChangeNotifier {
   final ApiService api;
   final StorageService storage;
   Locale locale;
+  bool preferStepFree = false;
+  bool journeySharingConsent = false;
   ConnectionStatus connection = ConnectionStatus.checking;
 
   Future<void> setLanguage(String code) async {

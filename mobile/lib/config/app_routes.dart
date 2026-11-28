@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../screens/home_screen.dart';
+import '../screens/landing_screen.dart';
+import '../screens/auth_screen.dart';
+import '../screens/assistant_screen.dart';
 import '../screens/sos_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/medical_profile_screen.dart';
@@ -15,7 +18,10 @@ import '../screens/journey_sharing_screen.dart';
 import '../screens/settings_screen.dart';
 
 Map<String, WidgetBuilder> appRoutes({required bool checkBackend}) => {
-  '/': (_) => HomeScreen(checkBackend: checkBackend),
+  '/': (_) => const LandingScreen(),
+  '/landing': (_) => const LandingScreen(),
+  '/auth': (_) => const AuthScreen(),
+  '/assistant': (_) => const AssistantScreen(),
   '/home': (_) => HomeScreen(checkBackend: checkBackend),
   '/sos': (_) => const SosScreen(),
   '/onboarding': (_) => const OnboardingScreen(),

@@ -6,7 +6,8 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 
 class LanguageSelector extends StatelessWidget {
-  const LanguageSelector({super.key});
+  const LanguageSelector({super.key, this.persist});
+  final Future<void> Function(String)? persist;
 
   @override
   Widget build(BuildContext context) {
@@ -23,11 +24,14 @@ class LanguageSelector extends StatelessWidget {
             if (code == null) return;
             try {
               await app.setLanguage(code);
+              await persist?.call(code);
             } on Exception {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Language preference could not be saved.'),
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(context)!.languageSaveError,
+                    ),
                   ),
                 );
               }
