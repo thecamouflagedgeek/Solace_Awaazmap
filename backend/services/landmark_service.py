@@ -101,8 +101,13 @@ def search_landmarks(query: str, landmarks: list, limit: int = 5) -> list:
         best = 0.0
         for n in names:
             n = n.lower()
-            if q == n or q in n or n in q:
-                score = 1.0 if q == n else 0.9
+            if q == n:
+                score = 1.0
+            elif q in n:                     # typing a prefix or part of a name
+                score = 0.9
+            elif len(n) >= 4 and len(n) >= 0.2 * len(q) and n in q:
+                score = 0.85                 # a name inside a longer phrase ("take me to bandra station");
+                                             # a tiny name like "W" inside gibberish must never match
             else:
                 score = difflib.SequenceMatcher(None, q, n).ratio()
             best = max(best, score)

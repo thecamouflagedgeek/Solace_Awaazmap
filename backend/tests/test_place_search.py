@@ -65,3 +65,16 @@ def test_unrelated_text_returns_no_wrong_place(db):
     lm = place_search.search_candidates(db, "hakka mama", 19.0, 72.84)
     r = ds.resolve("hakka mama", 19.0, 72.84, [], lm, None, 3)
     assert r["candidates"] == []
+
+
+def test_a_tiny_name_inside_gibberish_does_not_match(db):
+    """'qqxzqw' once matched a place called 'W' because the name was contained in the text."""
+    from services import landmark_service
+    tiny = [{"landmark_id": "w", "name": "W", "aliases": [], "category": "shop", "latitude": 19.0, "longitude": 72.8,
+             "accessibility_status": "unknown"}]
+    assert landmark_service.search_landmarks("qqxzqw", tiny) == []
+    assert landmark_service.search_landmarks("qqxzqwzz", tiny) == []
+    phrase = [{"landmark_id": "b", "name": "Bandra", "aliases": [], "category": "station", "latitude": 19.0,
+               "longitude": 72.8, "accessibility_status": "unknown"}]
+    assert landmark_service.search_landmarks("take me to bandra station", phrase)      # long names still match phrases
+    assert landmark_service.search_landmarks("band", phrase)                           # prefixes still match
