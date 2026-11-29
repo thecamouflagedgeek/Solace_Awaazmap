@@ -34,6 +34,7 @@ class ApiService {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? receiveTimeout,
   }) async {
     try {
       final token = await accessToken?.call();
@@ -43,6 +44,7 @@ class ApiService {
         queryParameters: query,
         options: Options(
           method: method,
+          receiveTimeout: receiveTimeout,
           headers: {if (token != null) 'Authorization': 'Bearer $token'},
         ),
       );
@@ -59,7 +61,14 @@ class ApiService {
         {'detail': {'code': final String code}} => code,
         _ => null,
       };
-      throw ApiException(status, code: detail);
+      throw ApiException(
+        status,
+        code:
+            detail ??
+            (error.type == DioExceptionType.receiveTimeout
+                ? 'receive_timeout'
+                : null),
+      );
     }
   }
 

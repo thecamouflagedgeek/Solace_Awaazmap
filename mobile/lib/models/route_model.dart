@@ -57,6 +57,9 @@ class RouteInstruction {
     required this.instruction,
     required this.distanceM,
     this.landmark,
+    this.action,
+    this.maneuver,
+    this.endsAtDestination = false,
   });
 
   factory RouteInstruction.fromJson(Map<String, dynamic> json) =>
@@ -64,16 +67,42 @@ class RouteInstruction {
         instruction: json['instruction'] as String,
         distanceM: json['distance_m'] as num,
         landmark: json['landmark'] as String?,
+        action: json['action'] as String?,
+        maneuver: json['maneuver'] as String?,
+        endsAtDestination: json['leg_ends_at_destination'] == true,
       );
 
   final String instruction;
   final num distanceM;
-  final String? landmark;
+  final String? landmark, action, maneuver;
+  final bool endsAtDestination;
 
   Map<String, dynamic> toJson() => {
     'instruction': instruction,
     'distance_m': distanceM,
     'landmark': landmark,
+    if (action != null) 'action': action,
+    if (maneuver != null) 'maneuver': maneuver,
+    if (endsAtDestination) 'leg_ends_at_destination': true,
+  };
+}
+
+class RouteSection {
+  const RouteSection(this.status, this.geometry, this.feature);
+  factory RouteSection.fromJson(Map<String, dynamic> json) => RouteSection(
+    json['status'] as String,
+    decodeLineString(json['geometry'] as Map<String, dynamic>),
+    json['feature'] as String?,
+  );
+
+  final String status;
+  final List<LatLng> geometry;
+  final String? feature;
+
+  Map<String, dynamic> toJson() => {
+    'status': status,
+    'feature': feature,
+    'geometry': _lineString(geometry),
   };
 }
 
@@ -89,6 +118,8 @@ class RouteModel {
     required this.geometry,
     required this.instructions,
     this.shortest = const [],
+    this.sections = const [],
+    this.verifiedSegments,
     this.shortestDistanceM,
     this.shortestHasStairs,
     this.accessibilityDetail,
@@ -109,6 +140,10 @@ class RouteModel {
     stairsPresent: json['stairs_present'] as bool?,
     rampsAvailable: json['ramps_available'] as int?,
     unknownSegments: json['unknown_segments'] as int?,
+    verifiedSegments: json['verified_segments'] as int?,
+    sections: (json['accessibility_sections'] as List<dynamic>? ?? const [])
+        .map((item) => RouteSection.fromJson(item as Map<String, dynamic>))
+        .toList(),
     geometry: decodeLineString(json['geometry'] as Map<String, dynamic>),
     shortest: switch (json['comparison']) {
       {'shortest': {'geometry': final Map<String, dynamic> line}} =>
@@ -143,7 +178,8 @@ class RouteModel {
   final AccessibilityStatus accessibilityStatus;
   final bool? stairsPresent;
   final int? rampsAvailable;
-  final int? unknownSegments;
+  final int? unknownSegments, verifiedSegments;
+  final List<RouteSection> sections;
   final List<LatLng> geometry;
   final List<LatLng> shortest;
   final num? shortestDistanceM;
@@ -162,6 +198,9 @@ class RouteModel {
     'stairs_present': stairsPresent,
     'ramps_available': rampsAvailable,
     'unknown_segments': unknownSegments,
+    if (verifiedSegments != null) 'verified_segments': verifiedSegments,
+    if (sections.isNotEmpty)
+      'accessibility_sections': sections.map((item) => item.toJson()).toList(),
     if (accessibilityDetail != null)
       'accessibility_detail': accessibilityDetail,
     if (shortest.isNotEmpty)

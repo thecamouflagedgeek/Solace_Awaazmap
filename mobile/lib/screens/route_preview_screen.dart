@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 
 import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/route_model.dart';
-import '../widgets/accessibility_badge.dart';
 import '../widgets/design.dart';
-import '../widgets/directions_layout.dart';
-import '../widgets/navigation_instruction.dart';
-import '../widgets/osm_route_map.dart';
+import '../widgets/navigation_map_shell.dart';
+import '../widgets/navigation_maneuver.dart';
 
 class RoutePreviewScreen extends StatefulWidget {
   const RoutePreviewScreen({super.key});
@@ -17,173 +16,142 @@ class RoutePreviewScreen extends StatefulWidget {
 }
 
 class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
+  final _map = MapController();
   bool _compare = false;
+
+  @override
+  void dispose() {
+    _map.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final plan = ModalRoute.of(context)?.settings.arguments;
-    if (plan is! PlannedRoute) return MissingRoute(title: l.routePreview);
+    if (plan is! PlannedRoute || plan.route.geometry.isEmpty) {
+      return MissingRoute(title: l.routePreview);
+    }
     final route = plan.route;
-    return DirectionsLayout(
-      title: l.navDirectionsTitle,
-      map: OsmRouteMap(
-        key: ValueKey(_compare),
-        start: route.geometry.first,
-        end: route.geometry.last,
-        route: route.geometry,
-        alternate: _compare ? route.shortest : const [],
+    return NavigationMapShell(
+      remainingDistanceM: route.distanceM,
+      plan: plan,
+      controller: _map,
+      compare: _compare,
+      banner: Align(
+        alignment: Alignment.centerLeft,
+        child: _RouteDestination(
+          title: plan.destination.name,
+          subtitle: l.navOverview,
+        ),
       ),
-      action: Row(
+      summary: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: NavigationMetric(
-              Icons.schedule,
-              l.arrivalEstimate,
-              '${route.estimatedDurationMin} min',
-            ),
-          ),
-          const SizedBox(width: 12),
-          DirectionAction(
-            label: l.navStart,
-            icon: Icons.navigation_outlined,
-            onPressed: () =>
-                Navigator.pushNamed(context, '/navigation', arguments: plan),
+          Row(
+            children: [
+              Expanded(
+                child: NavigationMetric(
+                  Icons.schedule,
+                  l.arrivalEstimate,
+                  '${route.estimatedDurationMin} min',
+                ),
+              ),
+              Expanded(
+                child: NavigationMetric(
+                  Icons.alt_route,
+                  l.navPrimary,
+                  '${route.distanceM} m',
+                ),
+              ),
+            ],
           ),
         ],
       ),
-      children: [
-        DirectionCard(
-          color: honey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l.navOverview,
-                style: const TextStyle(color: ink, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                plan.destination.name,
-                style: const TextStyle(
-                  color: ink,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 25,
-                ),
-              ),
-              const SizedBox(height: 18),
-              NavigationMetric(
-                Icons.alt_route,
-                l.navPrimary,
-                '${route.distanceM} m',
-              ),
-            ],
-          ),
+      primaryAction: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: gold,
+          foregroundColor: ink,
         ),
+        onPressed: () =>
+            Navigator.pushNamed(context, '/navigation', arguments: plan),
+        icon: const Icon(Icons.navigation_outlined),
+        label: Text(l.navStart),
+      ),
+      details: [
         if (route.shortest.length > 1)
-          DirectionCard(
-            child: Column(
-              children: [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.navCompare),
-                  value: _compare,
-                  onChanged: (value) => setState(() => _compare = value),
-                ),
-                if (_compare)
-                  Wrap(
-                    spacing: 16,
-                    children: [
-                      Text(
-                        '●  ${l.navPrimary}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        [
-                          '···  ${l.navShortest}',
-                          if (route.shortestDistanceM != null)
-                            '${route.shortestDistanceM} m',
-                          if (route.shortestHasStairs == true) l.navStairs,
-                        ].join(' · '),
-                        style: const TextStyle(color: Color(0xff625a72)),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.navCompare),
+            value: _compare,
+            subtitle: _compare
+                ? Text(
+                    l.navShortest +
+                        (route.shortestDistanceM == null
+                            ? ''
+                            : ' · ${route.shortestDistanceM} m') +
+                        (route.shortestHasStairs == true
+                            ? ' · ${l.navStairs}'
+                            : ''),
+                  )
+                : null,
+            onChanged: (value) => setState(() => _compare = value),
           ),
-        DirectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AccessibilityBadge(status: route.accessibilityStatus),
-              if (route.accessibilityStatus == AccessibilityStatus.unknown)
-                Text(l.verifyRoute),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 12,
-                runSpacing: 4,
-                children: [
-                  if (route.stairsPresent != null)
-                    Text(
-                      route.stairsPresent! ? l.navStairs : l.navNoKnownStairs,
-                    ),
-                  if (route.rampsAvailable != null)
-                    Text('${l.navRamps} · ${route.rampsAvailable}'),
-                  if (route.unknownSegments != null)
-                    Text('${l.navUnknownSegments} · ${route.unknownSegments}'),
-                ],
+        RouteAccessDetails(route: route),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text(l.navSteps),
+          children: [
+            if (route.instructions.isEmpty) ListTile(title: Text(l.navNoSteps)),
+            for (final instruction in route.instructions)
+              ListTile(
+                leading: Icon(instruction.icon, color: ink),
+                title: Text(instruction.display(l)),
               ),
-              if (route.maxSlopePercent != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  route.slopeEstimated
-                      ? l.routeSlopeEstimated(
-                          route.maxSlopePercent!.toStringAsFixed(1),
-                        )
-                      : l.routeSlopeMax(
-                          route.maxSlopePercent!.toStringAsFixed(1),
-                        ),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                if ((route.steepM ?? 0) > 0)
-                  Text(l.routeSlopeSteep(route.steepM.toString())),
-                if (route.shortestMaxSlopePercent != null &&
-                    route.shortestMaxSlopePercent! - route.maxSlopePercent! >=
-                        3)
-                  Text(
-                    l.routeSlopeAvoided(
-                      route.shortestMaxSlopePercent!.toStringAsFixed(0),
-                    ),
-                  ),
-              ],
-              if ((route.roughM ?? 0) > 0)
-                Text(l.routeRough(route.roughM.toString())),
-            ],
-          ),
+          ],
         ),
-        DirectionCard(
-          child: ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: Text(
-              l.navSteps,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            children: [
-              if (route.instructions.isEmpty)
-                Text(l.navNoSteps)
-              else ...[
-                if (Localizations.localeOf(context).languageCode != 'en')
-                  Text(l.navDirectionsEnglish),
-                for (final instruction in route.instructions)
-                  NavigationInstruction(instruction: instruction),
-              ],
-            ],
-          ),
+        TextButton.icon(
+          onPressed: () => Navigator.pushNamed(context, '/journey-sharing'),
+          icon: const Icon(Icons.share_outlined),
+          label: Text(l.journeySharing),
         ),
       ],
     );
   }
+}
+
+class _RouteDestination extends StatelessWidget {
+  const _RouteDestination({required this.title, required this.subtitle});
+  final String title, subtitle;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    elevation: 4,
+    color: ink,
+    borderRadius: BorderRadius.circular(18),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            subtitle,
+            style: const TextStyle(fontWeight: FontWeight.w700, color: gold),
+          ),
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class MissingRoute extends StatelessWidget {

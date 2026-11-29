@@ -71,12 +71,16 @@ def build_instructions(graph, node_path: list, hop_edges: list, landmarks: list)
         end_lat, end_lon = pts[leg["end"]]
         lm = nearest_landmark(end_lat, end_lon, landmarks)
         dist = round(leg["dist"])
+        action = "walk"
         text = f"Walk {dist} metres" if idx == 0 else f"Continue {dist} metres"
         if leg["stairs"]:
+            action = "stairs"
             text = f"Use the stairs for {dist} metres"
         elif leg["lift"]:
+            action = "lift"
             text = f"Use the lift ({dist} metres)"
         elif leg["ramp"]:
+            action = "ramp"
             text = f"Use the ramp for {dist} metres"
         turn = leg.get("next_turn")
         if turn and lm:
@@ -88,7 +92,9 @@ def build_instructions(graph, node_path: list, hop_edges: list, landmarks: list)
         if leg["end"] == len(hop_edges):
             text += ", you have arrived" + (f" near {lm['name']}" if lm else "")
         instructions.append({"instruction": text, "distance_m": round(leg["dist"]),
-                             "landmark": lm["name"] if lm else None})
+                             "landmark": lm["name"] if lm else None,
+                             "action": action, "maneuver": turn,
+                             "leg_ends_at_destination": leg["end"] == len(hop_edges)})
     return instructions
 
 

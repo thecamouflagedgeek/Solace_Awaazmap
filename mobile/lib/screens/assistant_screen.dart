@@ -13,7 +13,6 @@ import '../providers/auth_provider.dart';
 import '../providers/voice_provider.dart';
 import '../services/api_service.dart';
 import '../widgets/voice_button.dart';
-import '../widgets/voice_consent.dart';
 
 typedef _Message = ({
   String role,
@@ -35,9 +34,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   final _messages = <_Message>[];
   List<Map<String, dynamic>> _resources = [];
   ApiService? _ownedApi;
-  bool _consented = false;
   bool _pending = false;
-  bool _askedForVoice = false;
   String? _speechError;
   String? _error;
 
@@ -68,7 +65,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final auth = context.read<AuthProvider>();
     final app = context.read<AppProvider>();
     final account = auth.token;
-    if (account == null) return;
+    if (account == null || !auth.voiceConsent) return;
     setState(() {
       _pending = true;
       _error = null;
@@ -76,34 +73,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     });
     String? spokenReply;
     try {
-      if (!_consented) {
-        final allowed = await showDialog<bool>(
-          context: context,
-          builder: (dialog) => AlertDialog(
-            title: const Text('Awaaz AI'),
-            content: Text(l.chatPrivacy),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialog, false),
-                child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(dialog, true),
-                child: Text(l.voiceContinue),
-              ),
-            ],
-          ),
-        );
-        if (allowed != true || !mounted || auth.token != account) return;
-        _consented = true;
-      }
       if (!mounted || auth.token != account) return;
-      final voice = context.read<VoiceProvider>();
-      if (!_askedForVoice && !voice.cloudEnabled) {
-        _askedForVoice = true;
-        await authorizeVoice(context);
-        if (!mounted || auth.token != account) return;
-      }
       _composer.clear();
       setState(
         () => _messages.add((role: 'user', content: question, sources: [])),
@@ -120,7 +90,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           Uri.parse(ApiConfig.baseUrl).scheme != 'https') {
         throw const ApiException(null);
       }
-      final reply = await api.request<Map<String, dynamic>>(
+      final response = api.request<Map<String, dynamic>>(
         'POST',
         '/assistant/chat',
         data: {
@@ -139,7 +109,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
           'consent': true,
         },
       );
-      if (!mounted || auth.token != account) return;
+      unawaited(context.read<VoiceProvider>().signalSent());
+      final reply = await response;
+      if (!mounted || auth.token != account || !auth.voiceConsent) return;
       final answer = (reply['answer'] as String)
           .replaceAllMapped(
             RegExp(r'^([ 	]*)\*+[ 	]+', multiLine: true),
@@ -176,28 +148,22 @@ class _AssistantScreenState extends State<AssistantScreen> {
       if (mounted) setState(() => _pending = false);
     }
     final response = spokenReply;
-    if (response != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted &&
-            auth.token == account &&
-            ModalRoute.of(context)?.isCurrent == true) {
-          unawaited(_readReply(response, automatic: true));
-        }
-      });
+    if (response != null &&
+        mounted &&
+        auth.token == account &&
+        auth.voiceConsent &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      unawaited(_readReply(response));
     }
   }
 
-  Future<void> _readReply(String text, {bool automatic = false}) async {
+  Future<void> _readReply(String text) async {
     final voice = context.read<VoiceProvider>();
     final language = context.read<AppProvider>().locale.toLanguageTag();
     final owner = context.read<AuthProvider>().token;
     final auth = context.read<AuthProvider>();
     final message = AppLocalizations.of(context)!.chatAudioUnavailable;
-    if (!voice.cloudEnabled && !automatic) {
-      await authorizeVoice(context);
-    }
-    if (!mounted || owner != auth.token) return;
-    final played = await voice.speakCloud(text, language);
+    final played = await voice.speak(text, language);
     if (mounted && owner == auth.token) {
       setState(() => _speechError = played ? null : message);
     }
@@ -212,6 +178,17 @@ class _AssistantScreenState extends State<AssistantScreen> {
     );
     context.read<VoiceProvider>().enterText('');
     unawaited(_send());
+  }
+
+  Future<void> _enableAndRecord() async {
+    final auth = context.read<AuthProvider>();
+    final account = auth.token;
+    await Navigator.pushNamed(context, '/settings');
+    if (!mounted || account != auth.token || !auth.voiceConsent || _pending) {
+      return;
+    }
+    final language = context.read<AppProvider>().locale.toLanguageTag();
+    await context.read<VoiceProvider>().toggle(language);
   }
 
   Widget _source(Map<String, dynamic> source) {
@@ -232,6 +209,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final voice = context.watch<VoiceProvider>();
+    final consent = context.select((AuthProvider auth) => auth.voiceConsent);
     final recording =
         voice.state == VoiceState.listening ||
         voice.state == VoiceState.processing;
@@ -338,15 +316,19 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       if (_pending)
                         Semantics(
                           liveRegion: true,
-                          child: Text(l.chatThinking),
+                          child: Text(l.voiceMessageSent),
                         ),
                       if (_error != null)
                         Semantics(liveRegion: true, child: Text(_error!)),
                     ],
                   ),
                 ),
-                if (!_pending)
-                  VoiceButton(compact: true, onTranscript: _transcript),
+                VoiceButton(
+                  compact: true,
+                  enabled: !_pending,
+                  onEnable: consent ? null : _enableAndRecord,
+                  onTranscript: _transcript,
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                   child: Row(
@@ -354,7 +336,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       Expanded(
                         child: TextField(
                           controller: _composer,
-                          enabled: !_pending && !recording,
+                          enabled: consent && !_pending && !recording,
                           maxLength: 1000,
                           textInputAction: TextInputAction.send,
                           onSubmitted: (_) => _send(),
@@ -368,7 +350,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       ),
                       IconButton(
                         tooltip: l.chatSend,
-                        onPressed: _pending || recording ? null : _send,
+                        onPressed: !consent || _pending || recording
+                            ? null
+                            : _send,
                         icon: const Icon(Icons.send),
                       ),
                     ],

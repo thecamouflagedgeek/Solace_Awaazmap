@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from models.account import ConsentAudit, MedicalProfile, utc_now
 from models.emergency_contact import EmergencyContact
 from routes.auth import identity
-from schemas.account import Accessibility, Consent, LanguagePreference, Medical, ProfileInput
+from schemas.account import Accessibility, Consent, Input, LanguagePreference, Medical, ProfileInput
 from services.auth_service import CurrentUser, Db
 
 router = APIRouter(tags=["medical identity"])
@@ -149,3 +149,30 @@ def share_preview(user: CurrentUser, db: Db):
     if not fields:
         raise HTTPException(403, "No information is authorised for sharing")
     return {"self_reported": True, "full_name": user.full_name, "fields": fields}
+
+
+
+class _VoiceConsentUpdate(Input):
+    voice_processing: bool
+
+
+@router.put("/consent/me/voice")
+def edit_voice_consent(payload: _VoiceConsentUpdate, user: CurrentUser, db: Db):
+    """Update voice_processing consent without touching other consent fields."""
+    data = profile(db, user)
+    current = data.consent or {}
+    if bool(current.get("voice_processing")) == payload.voice_processing:
+        return {"voice_processing": payload.voice_processing}
+    new = {**current, "voice_processing": payload.voice_processing}
+    result = db.execute(
+        update(MedicalProfile)
+        .where(MedicalProfile.user_id == user.id, MedicalProfile.consent_version == data.consent_version)
+        .values(consent=new, consent_version=data.consent_version + 1, consent_updated_at=utc_now())
+    )
+    if result.rowcount != 1:
+        raise HTTPException(409, "Consent changed. Reload and try again")
+    db.add(ConsentAudit(user_id=user.id, consent_type="voice_processing",
+                        previous_value=bool(current.get("voice_processing")),
+                        new_value=payload.voice_processing))
+    db.commit()
+    return {"voice_processing": payload.voice_processing}

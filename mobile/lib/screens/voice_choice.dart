@@ -1,39 +1,20 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 
 import 'package:provider/provider.dart';
 
-import '../providers/app_provider.dart';
 import '../providers/voice_provider.dart';
-import '../widgets/voice_consent.dart';
 import '../widgets/design.dart';
 import '../widgets/voice_button.dart';
-import '../widgets/voice_commands.dart';
-import '../models/voice_intent.dart';
 
 Future<void> showVoiceChoice(BuildContext context) async {
-  final voice = context.read<VoiceProvider>();
-  final route = await showModalBottomSheet<Object>(
+  final route = await showModalBottomSheet<String>(
     context: context,
-    isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => const _VoiceChoice(),
   );
-  unawaited(voice.stop());
-  if (!context.mounted) return;
-  if (route is VoiceIntent) {
-    if (route.intent == IntentType.repeatInstruction) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) runVoiceCommand(context, route);
-      });
-    } else {
-      runVoiceCommand(context, route);
-    }
-  }
-  if (route is String) Navigator.pushNamed(context, route);
+  if (context.mounted && route != null) Navigator.pushNamed(context, route);
 }
 
 class _VoiceChoice extends StatelessWidget {
@@ -41,7 +22,6 @@ class _VoiceChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final language = context.watch<AppProvider>().locale.toLanguageTag();
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -72,19 +52,6 @@ class _VoiceChoice extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.pop(context, option.$3),
               ),
-            TextButton.icon(
-              onPressed: () => speakWithConsent(
-                context,
-                AppLocalizations.of(context)!.spokenChoices,
-                language,
-              ),
-              icon: const Icon(Icons.volume_up_outlined),
-              label: Text(AppLocalizations.of(context)!.readOptions),
-            ),
-            const VoiceButton(allowText: true),
-            VoiceCommandButton(
-              onCommand: (command) => Navigator.pop(context, command),
-            ),
           ],
         ),
       ),

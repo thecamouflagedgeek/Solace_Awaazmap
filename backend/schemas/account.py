@@ -101,6 +101,9 @@ class Consent(Input):
     allergies: bool = False
     accessibility_requirements: bool = False
     emergency_contacts: bool = False
+    # Voice processing consent is kept separate from medical-sharing consent.
+    # It controls whether the account may send audio to external STT/TTS providers.
+    voice_processing: bool = False
 
 
 class LanguagePreference(Input):

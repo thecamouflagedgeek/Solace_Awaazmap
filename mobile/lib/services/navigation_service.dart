@@ -8,6 +8,7 @@ import 'api_service.dart';
 class NavigationService {
   const NavigationService(this.api);
   final ApiService api;
+  static const _routingTimeout = Duration(seconds: 25);
 
   Future<List<NavigationPlace>> findPlaces(String query, LatLng origin) async {
     final json = await api.request<Map<String, dynamic>>(
@@ -33,6 +34,7 @@ class NavigationService {
       'POST',
       '/transit/journeys',
       data: request.toJson(),
+      receiveTimeout: _routingTimeout,
     );
     return (json['journeys'] as List<dynamic>)
         .map((item) => TransitJourney.fromJson(item as Map<String, dynamic>))
@@ -45,6 +47,7 @@ class NavigationService {
           'POST',
           '/navigation/route',
           data: request.toJson(),
+          receiveTimeout: _routingTimeout,
         ),
       );
 }
@@ -57,6 +60,7 @@ String routeFailure(
   'destination_outside_coverage' => strings.navDestinationOutside,
   'accessibility_constraints' || 'unreachable' => strings.navNoRoute,
   'routing_not_ready' => strings.navGraphMissing,
+  'receive_timeout' => strings.navRoutingTimeout,
   'too_far' => strings.navTooFar,
   'no_transit_route' => strings.transitNoRoute,
   'transit_not_ready' => strings.transitNotReady,

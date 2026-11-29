@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 BACKEND_ROOT = Path(__file__).resolve().parent
 BASE_DIR = BACKEND_ROOT  # alias used by the GIS code
 load_dotenv(BACKEND_ROOT.parent / ".env")
+load_dotenv(BACKEND_ROOT / ".env")
 
 APP_NAME = os.getenv("APP_NAME", "AwaazMap")
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./storage/awaazmap.db")

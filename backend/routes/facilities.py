@@ -26,6 +26,7 @@ async def live_nearby(
     lon: Optional[float] = Query(None, ge=-180, le=180),
     category: Optional[str] = None,
     step_free: bool = False,
+    per_category: Optional[int] = Query(None, ge=1, le=10),
     radius_m: int = Query(1500, ge=100, le=3000),
     limit: int = Query(20, ge=1, le=50),
 ):
@@ -45,7 +46,18 @@ async def live_nearby(
         if (category is None or facility["category"] == category)
         and (not step_free or facility["accessibility_status"] in {"yes", "designated"})
     ]
-    results = facility_service.nearby(matching, lat, lon, radius_m=radius_m, limit=limit)
+    ranked = facility_service.nearby(matching, lat, lon, radius_m=radius_m,
+                                     limit=len(matching) if per_category else limit)
+    results = []
+    counts = {}
+    for item in ranked:
+        key = item["category"]
+        if per_category and counts.get(key, 0) >= per_category:
+            continue
+        results.append(item)
+        counts[key] = counts.get(key, 0) + 1
+        if len(results) == limit:
+            break
     return {
         "source": "openstreetmap",
         "location_source": "configured" if configured else "device",

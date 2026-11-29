@@ -16,6 +16,29 @@ class AppProvider extends ChangeNotifier {
   bool journeySharingConsent = false;
   ConnectionStatus connection = ConnectionStatus.checking;
 
+  /// Whether notification sounds play during voice interactions.
+  /// Defaults to true; enabled by default for users who select visual assistance.
+  bool voiceInteractionSounds = true;
+
+  Future<void> loadPreferences() async {
+    try {
+      voiceInteractionSounds = await storage.readVoiceInteractionSounds();
+    } on Exception {
+      voiceInteractionSounds = true;
+    }
+    notifyListeners();
+  }
+
+  Future<void> setVoiceInteractionSounds(bool enabled) async {
+    voiceInteractionSounds = enabled;
+    notifyListeners();
+    try {
+      await storage.saveVoiceInteractionSounds(enabled);
+    } on Exception {
+      // Best-effort persistence; in-memory value is already updated.
+    }
+  }
+
   Future<void> setLanguage(String code) async {
     locale = supportedLocales.firstWhere(
       (locale) => locale.languageCode == code,

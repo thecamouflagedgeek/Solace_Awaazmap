@@ -45,6 +45,12 @@ def test_route_outside_pilot_is_404_and_inside_works():
         assert body["comparison"]["shortest"]["stairs_present"] is True
         assert len(body["geometry"]["coordinates"]) > 2
         assert body["instructions"]
+        assert all(step["action"] in {"walk", "stairs", "ramp", "lift"} for step in body["instructions"])
+        assert body["instructions"][-1]["leg_ends_at_destination"] is True
+        sections = body["accessibility_sections"]
+        assert sections[0]["geometry"]["coordinates"][0] == body["geometry"]["coordinates"][0]
+        assert sections[-1]["geometry"]["coordinates"][-1] == body["geometry"]["coordinates"][-1]
+        assert all(section["status"] in {"barrier", "verified", "unknown", "mapped"} for section in sections)
         far_destination = {**ok, "destination": far["destination"]}
         failure = c.post("/api/navigation/route", json=far_destination)
         assert failure.status_code == 404
@@ -96,6 +102,8 @@ def test_live_facilities_use_configured_location_and_rank_nearest(monkeypatch):
         assert [row["id"] for row in result["results"]] == ["F-way-2", "F-way-3", "F-way-1"]
         assert result["results"][0]["osm_url"] == "https://www.openstreetmap.org/way/2"
         assert result["results"][0]["features"] == ["ramp"]
+        grouped = c.get("/api/facilities/live-nearby", params={"per_category": 1}).json()
+        assert [row["id"] for row in grouped["results"]] == ["F-way-2"]
         params = {"lat": 18.5, "lon": 73.8, "category": "pharmacy", "step_free": True}
         filtered = c.get("/api/facilities/live-nearby", params=params).json()
         assert filtered["location_source"] == "device"

@@ -110,6 +110,28 @@ def _geometry(graph, hops) -> dict:
     return {"type": "LineString", "coordinates": coords}
 
 
+
+def _accessibility_sections(graph, hops, classified, requirements):
+    sections = []
+    wheelchair_requirements = {**requirements, "wheelchair_accessible": True}
+    for hop in hops:
+        edge = classified[hop]
+        feature = next((name for name in ("stairs", "lift", "ramp") if edge.get(name)), None)
+        # Elevation estimates remain in the route summary. They are not surveyed barriers.
+        tagged = {**edge, "slope_pct": None} if edge["slope_source"] == "dem" else edge
+        barrier = (not acc.is_allowed(tagged, wheelchair_requirements)
+                   or tagged["surface"] in acc.POOR_SURFACES
+                   or tagged["smoothness"] in acc.ROUGH_SMOOTHNESS)
+        status = "barrier" if barrier else "verified" if edge["verified"] else "unknown"
+        coords = _geometry(graph, [hop])["coordinates"]
+        if sections and sections[-1]["status"] == status and sections[-1]["feature"] == feature:
+            sections[-1]["geometry"]["coordinates"].extend(coords[1:])
+        else:
+            sections.append({"status": status, "feature": feature,
+                             "geometry": {"type": "LineString", "coordinates": coords}})
+    return sections
+
+
 def _summarise(graph, classified, hops, req, node_path, landmarks, speed_mps):
     cs = [classified[h] for h in hops]
     distance = sum(c["length"] for c in cs)
@@ -194,6 +216,7 @@ def compute_route(graph, source: tuple, destination: tuple, req: Optional[dict] 
     path = _astar(graph, s_node, d_node, _weight_fn(graph, classified, req, weights, True), 0.8 * weights["alpha"])
     hops = _pick_hop_edges(graph, classified, path, req, True, weights)
     result = _summarise(graph, classified, hops, req, path, landmarks, speed)
+    result["accessibility_sections"] = _accessibility_sections(graph, hops, classified, req)
     result["snapped"] = {"source_m": round(s_snap), "destination_m": round(d_snap)}
     result["comparison"] = {"shortest": {k: shortest[k] for k in
                             ("distance_m", "estimated_duration_min", "stairs_present", "geometry",

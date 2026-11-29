@@ -5,7 +5,13 @@ import 'package:latlong2/latlong.dart';
 import '../models/route_model.dart';
 
 class RouteProgress {
-  const RouteProgress(this.remainingM, this.step, this.offRoute, this.arrived);
+  const RouteProgress(
+    this.remainingM,
+    this.step,
+    this.offRoute,
+    this.arrived, {
+    this.stepRemainingM,
+  });
 
   static RouteProgress measure(
     RouteModel route,
@@ -56,9 +62,9 @@ class RouteProgress {
     final covered = total == 0 ? 0 : legTotal * travelled / total;
     num boundary = 0;
     var step = 0;
-    while (step < steps.length - 1) {
+    while (step < steps.length - 1 &&
+        covered >= boundary + steps[step].distanceM) {
       boundary += steps[step].distanceM;
-      if (covered < boundary) break;
       step++;
     }
     return RouteProgress(
@@ -66,10 +72,14 @@ class RouteProgress {
       step,
       offRoute,
       arrived,
+      stepRemainingM: steps.isEmpty || offRoute || arrived
+          ? null
+          : math.max(0, boundary + steps[step].distanceM - covered).toDouble(),
     );
   }
 
   final double remainingM;
+  final double? stepRemainingM;
   final int step;
   final bool offRoute, arrived;
 }

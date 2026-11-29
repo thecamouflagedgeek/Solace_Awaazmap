@@ -24,7 +24,9 @@ import '../widgets/osm_route_map.dart';
 import 'voice_choice.dart';
 
 class DestinationScreen extends StatefulWidget {
-  const DestinationScreen({super.key});
+  const DestinationScreen({super.key, this.location = const LocationService()});
+
+  final LocationService location;
 
   @override
   State<DestinationScreen> createState() => _DestinationScreenState();
@@ -42,8 +44,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
   Widget? _mapCache;
   NavigationPlace? _start, _end;
   List<NavigationPlace> _results = const [];
-  bool _pinEnd = false,
-      _loading = false,
+  bool _loading = false,
       _searching = false,
       _resultsForStart = false,
       _initialized = false,
@@ -71,8 +72,6 @@ class _DestinationScreenState extends State<DestinationScreen> {
   void _focusChanged() {
     if (!mounted) return;
     setState(() {
-      if (_fromFocus.hasFocus) _pinEnd = false;
-      if (_toFocus.hasFocus) _pinEnd = true;
       _results = const [];
     });
   }
@@ -146,7 +145,6 @@ class _DestinationScreenState extends State<DestinationScreen> {
       } else {
         _start = place;
         _from.text = place.name;
-        _pinEnd = true;
       }
     });
   }
@@ -184,7 +182,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
       _hint = null;
     });
     try {
-      final fix = await const LocationService().current();
+      final fix = await widget.location.current();
       if (!mounted) return;
       if (fix == null ||
           !fix.accuracy.isFinite ||
@@ -370,25 +368,6 @@ class _DestinationScreenState extends State<DestinationScreen> {
     }
   }
 
-  void _pilot() {
-    const origin = LatLng(19.0563348, 72.8440499);
-    const destination = LatLng(19.0561304, 72.840691);
-    _select(NavigationPlace(l10n.navPilotOrigin, origin), destination: false);
-    _select(
-      NavigationPlace(l10n.navPilotDestination, destination),
-      destination: true,
-    );
-    if (_mapReady) {
-      _map.fitCamera(
-        CameraFit.bounds(
-          bounds: LatLngBounds.fromPoints([origin, destination]),
-          padding: const EdgeInsets.all(55),
-          maxZoom: 18,
-        ),
-      );
-    }
-  }
-
   /// The same map instance is reused while the markers are unchanged, so typing
   /// in the boxes does not rebuild the (expensive) map on every keystroke.
   Widget _mapWidget() {
@@ -401,14 +380,6 @@ class _DestinationScreenState extends State<DestinationScreen> {
         end: _end?.point,
         onReady: () {
           if (mounted) setState(() => _mapReady = true);
-        },
-        onTap: (point) {
-          if (!_loading) {
-            _select(
-              NavigationPlace(l10n.navAtMapPoint, point),
-              destination: _pinEnd,
-            );
-          }
         },
       );
     }
@@ -553,8 +524,11 @@ class _DestinationScreenState extends State<DestinationScreen> {
                                 );
                                 if (!mounted || !changed) return;
                                 setState(() => _end = null);
-                                _toFocus.requestFocus();
-                                await _search();
+                                _debounce?.cancel();
+                                await _suggest(
+                                  _query.text.trim(),
+                                  forStart: false,
+                                );
                               },
                         icon: const Icon(Icons.mic_none),
                       ),
@@ -652,39 +626,6 @@ class _DestinationScreenState extends State<DestinationScreen> {
             ],
           ),
         ),
-      TextButton.icon(
-        onPressed: _loading ? null : _pilot,
-        icon: const Icon(Icons.map_outlined),
-        label: Text(l10n.navPilotRoute),
-      ),
-      Text(_pinEnd ? l10n.navPickEnd : l10n.navPickOrigin),
-      Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        children: [
-          ChoiceChip(
-            label: Text(l10n.navPinStart),
-            selected: !_pinEnd,
-            onSelected: _loading
-                ? null
-                : (_) => setState(() => _pinEnd = false),
-          ),
-          ChoiceChip(
-            label: Text(l10n.navPinEnd),
-            selected: _pinEnd,
-            onSelected: _loading ? null : (_) => setState(() => _pinEnd = true),
-          ),
-          ActionChip(
-            label: Text(l10n.navUseCenter),
-            onPressed: _loading || !_mapReady
-                ? null
-                : () => _select(
-                    NavigationPlace(l10n.navAtMapPoint, _map.camera.center),
-                    destination: _pinEnd,
-                  ),
-          ),
-        ],
-      ),
       DirectionCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -749,6 +690,7 @@ Future<bool> showVoiceEntry(
   unawaited(voice.stop());
   if (context.mounted && accepted == true && transcript.isNotEmpty) {
     destination.text = transcript;
+    unawaited(voice.signalSent());
     return true;
   }
   return false;

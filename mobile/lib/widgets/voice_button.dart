@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -5,7 +7,6 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../providers/voice_provider.dart';
-import 'voice_consent.dart';
 
 final voiceRouteObserver = RouteObserver<ModalRoute<dynamic>>();
 
@@ -15,9 +16,13 @@ class VoiceButton extends StatefulWidget {
     this.allowText = false,
     this.compact = false,
     this.onTranscript,
+    this.enabled = true,
+    this.onEnable,
   });
   final bool allowText, compact;
+  final bool enabled;
   final ValueChanged<String>? onTranscript;
+  final VoidCallback? onEnable;
 
   @override
   State<VoiceButton> createState() => _VoiceButtonState();
@@ -44,7 +49,9 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
   void _deliver() {
     final voice = _subscribed!;
     if (voice.transcript.isEmpty) _delivered = '';
-    if (voice.state == VoiceState.idle &&
+    if (widget.enabled &&
+        widget.onEnable == null &&
+        voice.state == VoiceState.idle &&
         voice.transcript.isNotEmpty &&
         voice.transcript != _delivered &&
         widget.onTranscript != null) {
@@ -57,12 +64,8 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
     if (_starting) return;
     _starting = true;
     try {
-      if (voice.state == VoiceState.listening ||
-          await authorizeVoice(context)) {
-        if (!mounted) return;
-        HapticFeedback.selectionClick();
-        await voice.toggle(language);
-      }
+      unawaited(HapticFeedback.selectionClick());
+      await voice.toggle(language);
     } finally {
       _starting = false;
     }
@@ -92,8 +95,10 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
     final strings = AppLocalizations.of(context)!;
     final voice = context.watch<VoiceProvider>();
     final language = context.watch<AppProvider>().locale.toLanguageTag();
-    final listening = voice.state == VoiceState.listening;
-    final idle = voice.state != VoiceState.processing && !listening;
+    final locked = widget.onEnable != null;
+    final listening = !locked && voice.state == VoiceState.listening;
+    final processing = !locked && voice.state == VoiceState.processing;
+    final idle = !processing && !listening;
     return Column(
       children: [
         const SizedBox(height: 16),
@@ -103,41 +108,49 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
             backgroundColor: const Color(0xffffc323),
             foregroundColor: const Color(0xff151619),
           ),
-          onPressed: voice.state == VoiceState.processing
+          onPressed: !widget.enabled || processing
               ? null
-              : () => _toggle(voice, language),
+              : widget.onEnable ?? () => _toggle(voice, language),
           child: Icon(
             listening ? Icons.stop : Icons.mic,
             size: 36,
-            semanticLabel: listening
+            semanticLabel: locked
+                ? strings.voiceConsentSettings
+                : listening
                 ? AppLocalizations.of(context)!.stopMicrophone
                 : strings.voice,
           ),
         ),
         Semantics(
           liveRegion: true,
-          child: Text(switch (voice.feedback) {
-            VoiceFeedback.stopRecognition => strings.stopRecognition,
-            VoiceFeedback.micPermission => strings.micPermission,
-            VoiceFeedback.recognitionFailed => strings.recognitionFailed,
-            VoiceFeedback.recognitionUnavailable =>
-              strings.recognitionUnavailable,
-            VoiceFeedback.speechLocaleUnavailable =>
-              strings.speechLocaleUnavailable,
-            VoiceFeedback.startRecognition => strings.startRecognition,
-            VoiceFeedback.ttsUnavailable => strings.ttsUnavailable,
-            VoiceFeedback.cloudFallback => strings.voiceCloudFallback,
-            null => switch (voice.state) {
-              VoiceState.listening => AppLocalizations.of(context)!.listening,
-              VoiceState.processing => AppLocalizations.of(
-                context,
-              )!.preparingSpeech,
-              _ =>
-                widget.compact ? strings.voiceChatMic : strings.microphoneTest,
-            },
-          }),
+          child: Text(
+            locked
+                ? strings.voiceConsentSettings
+                : switch (voice.feedback) {
+                    VoiceFeedback.stopRecognition => strings.stopRecognition,
+                    VoiceFeedback.micPermission => strings.micPermission,
+                    VoiceFeedback.recognitionFailed =>
+                      strings.recognitionFailed,
+                    VoiceFeedback.recognitionUnavailable =>
+                      strings.recognitionUnavailable,
+                    VoiceFeedback.speechLocaleUnavailable =>
+                      strings.speechLocaleUnavailable,
+                    VoiceFeedback.startRecognition => strings.startRecognition,
+                    VoiceFeedback.ttsUnavailable => strings.ttsUnavailable,
+                    VoiceFeedback.cloudFallback => strings.voiceCloudFallback,
+                    null => switch (voice.state) {
+                      VoiceState.listening => AppLocalizations.of(
+                        context,
+                      )!.listening,
+                      VoiceState.processing => AppLocalizations.of(
+                        context,
+                      )!.preparingSpeech,
+                      _ => strings.voiceChatMic,
+                    },
+                  },
+          ),
         ),
-        if (listening || voice.state == VoiceState.processing)
+        if (listening || processing)
           TextButton(
             onPressed: voice.stop,
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
@@ -168,13 +181,6 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
           TextButton(
             onPressed: voice.permissions.openSettings,
             child: Text(strings.settings),
-          ),
-        if (!widget.compact)
-          TextButton(
-            onPressed: idle
-                ? () => speakWithConsent(context, strings.tagline, language)
-                : null,
-            child: Text(strings.speak),
           ),
       ],
     );

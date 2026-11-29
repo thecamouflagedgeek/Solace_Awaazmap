@@ -31,7 +31,9 @@ class _VoiceCommandButtonState extends State<VoiceCommandButton> {
       clarificationNotice = null;
     });
     try {
-      final command = await voice.interpret(language);
+      final pending = voice.interpret(language);
+      unawaited(voice.signalSent());
+      final command = await pending;
       if (!mounted || transcript != voice.transcript) return;
       if (command.intent == IntentType.unknown) {
         clarificationNotice = command.clarification == 'facility'

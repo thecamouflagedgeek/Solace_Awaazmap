@@ -4,11 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../models/voice_intent.dart';
+import '../services/audio_notification_service.dart';
 import '../services/cloud_voice_service.dart';
 import '../services/intent_service.dart';
 import '../services/permission_service.dart';
 import '../services/tts_service.dart';
 import '../services/voice_service.dart';
+
+export '../services/audio_notification_service.dart' show VoiceNotification;
 
 enum VoiceState { idle, listening, processing, error }
 
@@ -30,6 +33,8 @@ class VoiceProvider extends ChangeNotifier {
     this.permissions = const PermissionService(),
     this.cloud,
     this.intents,
+    this.savedCloudConsent,
+    this._notifications,
   }) : voice = voice ?? DeviceVoiceService(),
        tts = tts ?? DeviceTtsService();
 
@@ -38,12 +43,22 @@ class VoiceProvider extends ChangeNotifier {
   final PermissionService permissions;
   final CloudVoiceService? cloud;
   final IntentService? intents;
+  final bool Function()? savedCloudConsent;
+
+  /// Centralised audio notification service. Created lazily if not injected.
+  AudioNotificationService get notifications =>
+      _notifications ??= AudioNotificationService();
+  AudioNotificationService? _notifications;
+
   VoiceState state = VoiceState.idle;
   VoiceFeedback? feedback;
   bool needsSettings = false;
-  String? _consentToken;
   bool get cloudEnabled =>
-      _consentToken != null && _consentToken == cloud?.token();
+      cloud?.token() != null && savedCloudConsent?.call() == true;
+
+  Future<void> signalSent() =>
+      _ignore(() => notifications.play(VoiceNotification.submitted));
+
   String transcript = '';
   bool _disposed = false;
   bool _cloudRecording = false;
@@ -56,28 +71,25 @@ class VoiceProvider extends ChangeNotifier {
   Uint8List? _lastAudio;
   String? _instructionOwner;
   String? _cloudSpeechOwner;
-  bool _lastCloudOnly = false;
 
   bool get canReplay => _lastSpeech != null;
 
   void update(VoiceState value, [VoiceFeedback? reason]) {
     if (_disposed) return;
+    final wasError = state == VoiceState.error;
     state = value;
     feedback = reason;
+    // Fire audible notifications on state transitions.
+    if (value == VoiceState.listening && !wasError) {
+      _notifications?.recordingActive = true;
+      _ignoreAsync(() => notifications.play(VoiceNotification.micStart));
+    } else if (value == VoiceState.error) {
+      _notifications?.recordingActive = false;
+      _ignoreAsync(() => notifications.play(VoiceNotification.error));
+    } else if (value == VoiceState.idle || value == VoiceState.processing) {
+      _notifications?.recordingActive = false;
+    }
     notifyListeners();
-  }
-
-  bool authorizeCloud() {
-    _consentToken = cloud?.token();
-    _deviceNext = false;
-    notifyListeners();
-    return cloudEnabled;
-  }
-
-  void useCloud(bool value) {
-    _consentToken = value ? cloud?.token() : null;
-    if (!cloudEnabled) _lastAudio = null;
-    unawaited(stop());
   }
 
   void enterText(String text) {
@@ -101,7 +113,7 @@ class VoiceProvider extends ChangeNotifier {
     needsSettings = false;
     transcript = '';
     update(VoiceState.processing);
-    await stopSpeaking();
+    unawaited(stopSpeaking());
     if (session != _session) return;
 
     final tryCloud = cloudEnabled && !_deviceNext;
@@ -117,6 +129,14 @@ class VoiceProvider extends ChangeNotifier {
             () => unawaited(_finish()),
           );
           update(VoiceState.listening);
+          final ended = cloud!.recordingEnded;
+          if (ended != null) {
+            unawaited(
+              ended.then((_) async {
+                if (session == _session) await _finish();
+              }),
+            );
+          }
           return;
         }
         _cloudRecording = false;
@@ -124,13 +144,9 @@ class VoiceProvider extends ChangeNotifier {
         return;
       } catch (_) {
         if (session != _session) return;
-        _deviceNext = true;
         _cloudRecording = false;
         await _ignore(cloud!.cancelRecording);
-        if (session == _session) {
-          update(VoiceState.error, VoiceFeedback.cloudFallback);
-        }
-        return;
+        if (session != _session) return;
       }
     }
 
@@ -192,6 +208,10 @@ class VoiceProvider extends ChangeNotifier {
     update(VoiceState.processing);
     try {
       if (cloudRecording) {
+        if (!cloudEnabled) {
+          await stop();
+          return;
+        }
         final result = await cloud!.finish();
         if (session != _session) return;
         transcript = result;
@@ -218,91 +238,87 @@ class VoiceProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> speak(
+  Future<bool> speak(
     String text,
     String language, {
     bool instruction = false,
   }) async {
-    if (state == VoiceState.listening || state == VoiceState.processing) return;
+    if (state == VoiceState.listening || state == VoiceState.processing) {
+      return false;
+    }
     final speech = (text: text, language: language);
     if (instruction) {
       _instruction = speech;
       _instructionOwner = cloud?.token();
     }
+    if (_lastSpeech != speech) _lastAudio = null;
     _lastSpeech = speech;
-    _lastCloudOnly = false;
-    _lastAudio = null;
     if (!_disposed) notifyListeners();
-    await _play(speech);
+    return _play(speech);
   }
 
-  Future<bool> speakCloud(String text, String language) async {
-    if (!cloudEnabled ||
-        state == VoiceState.listening ||
-        state == VoiceState.processing) {
-      return false;
-    }
-    final speech = (text: text, language: language);
-    final owner = cloud?.token();
-    final cached = _lastSpeech == speech && _cloudSpeechOwner == owner
-        ? _lastAudio
-        : null;
-    _lastSpeech = speech;
-    _lastCloudOnly = true;
-    _lastAudio = null;
-    if (!_disposed) notifyListeners();
-    return _play(speech, cached: cached, cloudOnly: true);
-  }
-
-  Future<bool> _play(
-    ({String text, String language}) speech, {
-    Uint8List? cached,
-    bool cloudOnly = false,
-  }) async {
+  Future<bool> _play(({String text, String language}) speech) async {
     final playback = ++_playback;
     final owner = cloud?.token();
     await _stopOutput();
     if (playback != _playback || _disposed) return true;
-    if (cloudEnabled && cloud != null && owner == cloud?.token()) {
+
+    // Signal that a response is ready to play. Non-blocking: does not delay TTS.
+    _notifications?.playbackActive = false;
+    _ignoreAsync(() => notifications.play(VoiceNotification.responseReady));
+    if (playback != _playback || _disposed) return true;
+
+    _notifications?.playbackActive = true;
+    try {
       try {
-        final audio =
-            cached ?? await cloud!.synthesize(speech.text, speech.language);
-        if (playback != _playback || _disposed || owner != cloud?.token()) {
-          return true;
+        await tts.speak(speech.text, speech.language);
+        if (playback == _playback) {
+          _notifications?.playbackActive = false;
+          _ignoreAsync(
+            () => notifications.play(VoiceNotification.speakComplete),
+          );
         }
-        _lastAudio = audio;
-        _cloudSpeechOwner = owner;
-        await cloud!.play(audio);
         return true;
       } catch (_) {
         if (playback != _playback || _disposed) return true;
       }
-    }
-    if (cloudOnly) return false;
-    try {
-      if (!_disposed && playback == _playback) {
-        await tts.speak(speech.text, speech.language);
+      if (cloudEnabled && cloud != null && owner == cloud?.token()) {
+        try {
+          final cached = _cloudSpeechOwner == owner ? _lastAudio : null;
+          final audio =
+              cached ?? await cloud!.synthesize(speech.text, speech.language);
+          if (playback != _playback ||
+              _disposed ||
+              owner != cloud?.token() ||
+              !cloudEnabled) {
+            return true;
+          }
+          await cloud!.play(audio);
+          if (playback == _playback &&
+              cloudEnabled &&
+              owner == cloud?.token()) {
+            _lastAudio = audio;
+            _cloudSpeechOwner = owner;
+            _notifications?.playbackActive = false;
+            _ignoreAsync(
+              () => notifications.play(VoiceNotification.speakComplete),
+            );
+          }
+          return true;
+        } catch (_) {
+          if (playback != _playback || _disposed) return true;
+        }
       }
-    } catch (_) {
-      if (playback == _playback) {
-        update(VoiceState.error, VoiceFeedback.ttsUnavailable);
-      }
-      return false;
+    } finally {
+      if (playback == _playback) _notifications?.playbackActive = false;
     }
-    return true;
+    update(VoiceState.error, VoiceFeedback.ttsUnavailable);
+    return false;
   }
 
   Future<void> replay() async {
     final speech = _lastSpeech;
-    if (speech == null) return;
-    if (_lastCloudOnly) {
-      await speakCloud(speech.text, speech.language);
-    } else {
-      await _play(
-        speech,
-        cached: _cloudSpeechOwner == cloud?.token() ? _lastAudio : null,
-      );
-    }
+    if (speech != null) await _play(speech);
   }
 
   Future<bool> repeatInstruction() async {
@@ -316,6 +332,7 @@ class VoiceProvider extends ChangeNotifier {
 
   Future<void> stopSpeaking() async {
     ++_playback;
+    _notifications?.playbackActive = false;
     await _stopOutput();
   }
 
@@ -331,8 +348,11 @@ class VoiceProvider extends ChangeNotifier {
     _limit?.cancel();
     transcript = '';
     _cloudRecording = false;
+    _deviceNext = false;
     _lastAudio = null;
     _lastSpeech = null;
+    _notifications?.recordingActive = false;
+    _notifications?.playbackActive = false;
     update(VoiceState.idle);
     await Future.wait([
       _ignore(voice.cancelListening),
@@ -349,11 +369,16 @@ class VoiceProvider extends ChangeNotifier {
     }
   }
 
+  void _ignoreAsync(Future<void> Function() action) {
+    unawaited(_ignore(action));
+  }
+
   @override
   void dispose() {
     _disposed = true;
     unawaited(
       stop().then((_) async {
+        if (_notifications != null) await _ignore(_notifications!.dispose);
         if (cloud != null) await _ignore(cloud!.dispose);
       }),
     );

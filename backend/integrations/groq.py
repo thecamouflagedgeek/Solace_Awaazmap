@@ -1,5 +1,6 @@
 import os
 import re
+import time
 import unicodedata
 from urllib.parse import urlsplit
 
@@ -7,6 +8,60 @@ import httpx
 from fastapi import HTTPException
 
 MODEL = "openai/gpt-oss-20b"
+# Allow deployment-time override; default to the recommended multilingual model.
+STT_MODEL = os.getenv("GROQ_STT_MODEL", "whisper-large-v3-turbo")
+STT_PROMPT = (
+    "Indian navigation speech. Transcribe in the speaker's language. "
+    "Use Devanagari for Hindi and Marathi, and preserve spoken English words in English. "
+    "अस्पताल, रुग्णालय, wheelchair accessible, step-free route, station lift."
+)
+_stt_retry_at = 0.0
+_LANGUAGE_CODES = dict(
+    english="en", hindi="hi", marathi="mr", tamil="ta", telugu="te",
+    kannada="kn", malayalam="ml", bengali="bn", gujarati="gu",
+    punjabi="pa", urdu="ur", assamese="as", nepali="ne", sanskrit="sa",
+    odia="or", oriya="or", sindhi="sd",
+)
+
+
+async def transcribe(wav: bytes) -> dict:
+    global _stt_retry_at
+    key = os.getenv("GROQ_API_KEY")
+    if not key:
+        raise HTTPException(503, "Cloud transcription unavailable")
+    if time.monotonic() < _stt_retry_at:
+        raise HTTPException(429, "Cloud transcription temporarily busy")
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(12, connect=4)) as client:
+            response = await client.post(
+                "https://api.groq.com/openai/v1/audio/transcriptions",
+                headers={"Authorization": f"Bearer {key}"},
+                files={"file": ("command.wav", wav, "audio/wav")},
+                data={"model": STT_MODEL, "response_format": "verbose_json",
+                      "temperature": "0", "prompt": STT_PROMPT},
+            )
+        if response.status_code == 429:
+            try:
+                seconds = float(response.headers.get("Retry-After", "10"))
+            except ValueError:
+                seconds = 10
+            _stt_retry_at = time.monotonic() + max(1, min(120, seconds))
+            raise HTTPException(429, "Cloud transcription temporarily busy")
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("text"), str):
+            raise ValueError("Invalid transcription")
+    except (httpx.HTTPError, ValueError):
+        raise HTTPException(502, "Cloud transcription request failed") from None
+    language = payload.get("language")
+    if isinstance(language, str):
+        language = language.lower().strip()
+        language = _LANGUAGE_CODES.get(language, language if re.fullmatch(r"[a-z]{2,3}", language) else None)
+    else:
+        language = None
+    return {"transcript": payload["text"].strip(), "language_code": language}
+
+
 OFFICIAL_SOURCES = (
     ("DEPwD schemes and UDID", "https://depwd.gov.in/en/divyang-corner/"),
     ("Accessible India Campaign", "https://depwd.gov.in/en/accessible-india-campaign/"),

@@ -34,7 +34,7 @@ async def _request(endpoint, **payload):
         raise HTTPException(502, "Cloud voice request failed") from None
 
 
-async def transcribe(pcm: bytes) -> dict:
+def pcm_wav(pcm: bytes) -> bytes:
     if not pcm or len(pcm) % 2:
         raise HTTPException(422, "Expected 16-bit mono PCM audio")
     if len(pcm) > MAX_PCM_BYTES:
@@ -43,11 +43,15 @@ async def transcribe(pcm: bytes) -> dict:
         with wave.open(buffer, "wb") as audio:
             audio.setparams((1, 2, SAMPLE_RATE, 0, "NONE", "not compressed"))
             audio.writeframes(pcm)
-        payload = await _request(
-            "speech-to-text",
-            files={"file": ("command.wav", buffer.getvalue(), "audio/wav")},
-            data={"model": STT_MODEL, "mode": "codemix", "language_code": "unknown"},
-        )
+        return buffer.getvalue()
+
+
+async def transcribe(pcm: bytes) -> dict:
+    payload = await _request(
+        "speech-to-text",
+        files={"file": ("command.wav", pcm_wav(pcm), "audio/wav")},
+        data={"model": STT_MODEL, "mode": "codemix", "language_code": "unknown"},
+    )
     transcript = payload.get("transcript")
     if not isinstance(transcript, str):
         raise HTTPException(502, "Invalid cloud voice response")

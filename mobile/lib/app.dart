@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +15,7 @@ import 'providers/voice_provider.dart';
 import 'services/emergency_service.dart';
 import 'services/cloud_voice_service.dart';
 import 'services/intent_service.dart';
+import 'services/audio_notification_service.dart';
 import 'widgets/voice_button.dart';
 
 class AwaazMap extends StatefulWidget {
@@ -32,10 +35,14 @@ class AwaazMap extends StatefulWidget {
 
 class _AwaazMapState extends State<AwaazMap> {
   final _navigator = GlobalKey<NavigatorState>();
+  String? _voiceToken;
+  bool _hadVoiceConsent = false;
 
   @override
   void initState() {
     super.initState();
+    _voiceToken = widget.auth.token;
+    _hadVoiceConsent = widget.auth.voiceConsent;
     widget.auth.addListener(_sessionChanged);
   }
 
@@ -49,6 +56,13 @@ class _AwaazMapState extends State<AwaazMap> {
   }
 
   void _sessionChanged() {
+    final auth = widget.auth;
+    if (_voiceToken != auth.token || (_hadVoiceConsent && !auth.voiceConsent)) {
+      final context = _navigator.currentState?.context;
+      if (context != null) unawaited(context.read<VoiceProvider>().stop());
+    }
+    _voiceToken = auth.token;
+    _hadVoiceConsent = auth.voiceConsent;
     if (widget.auth.state != AuthState.expired) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && widget.auth.state == AuthState.expired) {
@@ -72,6 +86,10 @@ class _AwaazMapState extends State<AwaazMap> {
         create: (_) => VoiceProvider(
           cloud: CloudVoiceService(() => widget.auth.token),
           intents: IntentService(widget.state.api),
+          savedCloudConsent: () => widget.auth.voiceConsent,
+          notifications: AudioNotificationService(
+            soundsEnabled: () => widget.state.voiceInteractionSounds,
+          ),
         ),
       ),
       Provider(create: (_) => EmergencyService(widget.state.api)),

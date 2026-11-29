@@ -25,8 +25,24 @@ class AuthProvider extends ChangeNotifier {
   AccountIdentity? user;
   MedicalCard? card;
   int _generation = 0;
+  int? _voiceConsentAccount;
+  bool _voiceConsent = false;
+  bool get voiceConsent =>
+      token != null && _voiceConsentAccount == user?.id && _voiceConsent;
 
-  void _setUser(AccountIdentity identity) {
+  Future<void> _setUser(AccountIdentity identity) async {
+    if (_voiceConsentAccount != identity.id) {
+      final generation = _generation;
+      var consent = false;
+      try {
+        consent = await storage.readVoiceConsent(identity.id);
+      } on Exception {
+        // Deny cloud access when the local setting cannot be restored.
+      }
+      if (generation != _generation) return;
+      _voiceConsentAccount = identity.id;
+      _voiceConsent = consent;
+    }
     if (card?.user.id != identity.id) card = null;
     user = identity;
     state = identity.onboarded
@@ -44,7 +60,7 @@ class AuthProvider extends ChangeNotifier {
         state = AuthState.unauthenticated;
         notifyListeners();
       } else {
-        _setUser(await service.identity());
+        await _setUser(await service.identity());
       }
     } on ApiException catch (error) {
       if (error.statusCode == 401) {
@@ -70,7 +86,7 @@ class AuthProvider extends ChangeNotifier {
       _token = result.token;
       card = null;
       ++_generation;
-      _setUser(result.user);
+      await _setUser(result.user);
     } catch (_) {
       state = user == null ? AuthState.unauthenticated : previous;
       notifyListeners();
@@ -83,6 +99,8 @@ class AuthProvider extends ChangeNotifier {
     _token = null;
     user = null;
     card = null;
+    _voiceConsentAccount = null;
+    _voiceConsent = false;
     state = next;
     notifyListeners();
     try {
@@ -118,7 +136,31 @@ class AuthProvider extends ChangeNotifier {
   Future<void> loadCard() async {
     final result = await _authenticated(service.readCard);
     card = result;
-    _setUser(result.user);
+    await _setUser(result.user);
+  }
+
+  Future<void> setVoiceConsent(bool enabled) async {
+    final account = user;
+    if (account == null || token == null) return;
+    final generation = _generation;
+    // Persist locally first so the UI responds immediately.
+    await storage.saveVoiceConsent(account.id, enabled);
+    if (generation != _generation || user?.id != account.id) return;
+    _voiceConsentAccount = account.id;
+    _voiceConsent = enabled;
+    notifyListeners();
+    // Sync to the backend so the server can enforce the preference.
+    // Uses the dedicated voice-consent endpoint to avoid overwriting medical sharing consent.
+    // Errors are non-fatal: local preference is authoritative.
+    try {
+      await _authenticated(() => service.request(
+        'PUT',
+        '/consent/me/voice',
+        {'voice_processing': enabled},
+      ));
+    } catch (_) {
+      // Local preference is authoritative; backend sync failures are non-fatal.
+    }
   }
 
   Future<void> save(String method, String path, [Json? data]) async {

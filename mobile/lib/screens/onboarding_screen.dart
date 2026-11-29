@@ -8,6 +8,7 @@ import '../widgets/account_editors.dart';
 import '../widgets/account_forms.dart';
 import '../widgets/design.dart';
 import '../widgets/language_selector.dart';
+import '../widgets/voice_consent.dart';
 import 'emergency_contacts_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -20,12 +21,14 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   late int step;
   bool busy = false;
+  late bool voiceConsent;
   String? error;
 
   @override
   void initState() {
     super.initState();
     step = context.read<AuthProvider>().user!.onboardingStep;
+    voiceConsent = context.read<AuthProvider>().voiceConsent;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) load();
     });
@@ -57,6 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         fields.dispose();
         await auth.save('PUT', '/profiles/me', payload);
       }
+      if (step == 2) await auth.setVoiceConsent(voiceConsent);
       await auth.save(
         'POST',
         step == 2
@@ -121,6 +125,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ],
         if (step == 2) ...[
+          Surface(
+            child: VoiceConsentTile(
+              enabled: voiceConsent,
+              onChanged: busy
+                  ? null
+                  : (value) => setState(() => voiceConsent = value),
+            ),
+          ),
           _entry(
             l.accessRequirements,
             Icons.accessible_forward,

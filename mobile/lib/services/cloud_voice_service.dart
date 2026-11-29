@@ -17,12 +17,14 @@ class CloudVoiceService {
     BaseOptions(
       baseUrl: ApiConfig.baseUrl,
       connectTimeout: const Duration(seconds: 5),
-      receiveTimeout: const Duration(seconds: 22),
+      receiveTimeout: const Duration(seconds: 38),
     ),
   );
   AudioRecorder? _recorder;
   AudioPlayer? _player;
   StreamSubscription<Uint8List>? _stream;
+  Completer<void>? _recordingEnd;
+  Future<void>? get recordingEnded => _recordingEnd?.future;
   BytesBuilder? _audio;
   CancelToken? _transcriptRequest, _speechRequest;
   int _recording = 0;
@@ -63,24 +65,34 @@ class CloudVoiceService {
     }
     _audio = BytesBuilder(copy: true);
     _streamError = false;
-    _stream = stream.listen((chunk) {
-      final audio = _audio;
-      if (audio == null) return;
-      final remaining = _maxBytes - audio.length;
-      if (remaining > 0) {
-        audio.add(
-          chunk.length <= remaining ? chunk : chunk.sublist(0, remaining),
-        );
-      }
-    }, onError: (Object _) => _streamError = true);
+    final ended = _recordingEnd = Completer<void>();
+    _stream = stream.listen(
+      (chunk) {
+        final audio = _audio;
+        if (audio == null) return;
+        final remaining = _maxBytes - audio.length;
+        if (remaining > 0) {
+          audio.add(
+            chunk.length <= remaining ? chunk : chunk.sublist(0, remaining),
+          );
+        }
+      },
+      onError: (Object _) {
+        _streamError = true;
+      },
+      onDone: () {
+        if (!ended.isCompleted) ended.complete();
+      },
+    );
     return true;
   }
 
   Future<String> finish() async {
     final generation = _recording;
+    final ended = recordingEnded;
     try {
       await _recorder?.stop();
-      await _stream?.cancel();
+      await ended;
       if (generation != _recording || _recordingOwner != token()) return '';
       final bytes = _audio?.takeBytes();
       if (_streamError) throw StateError('Recording failed');
@@ -95,10 +107,13 @@ class CloudVoiceService {
       return response.data?['transcript'] as String? ?? '';
     } finally {
       if (generation == _recording) {
+        final subscription = _stream;
         _audio = null;
         _stream = null;
+        _recordingEnd = null;
         _transcriptRequest = null;
         _recordingOwner = null;
+        await subscription?.cancel();
       }
     }
   }
@@ -108,6 +123,9 @@ class CloudVoiceService {
     _recordingOwner = null;
     _transcriptRequest?.cancel();
     _audio = null;
+    final ended = _recordingEnd;
+    _recordingEnd = null;
+    if (ended != null && !ended.isCompleted) ended.complete();
     final subscription = _stream;
     _stream = null;
     try {
