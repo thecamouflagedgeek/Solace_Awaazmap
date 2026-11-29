@@ -50,7 +50,13 @@ class _DestinationScreenState extends State<DestinationScreen> {
       _mapReady = false;
   bool _stepFree = false, _wheelchair = false, _avoidSteep = false;
   bool _transit = false;
+
+  /// Plan errors: a banner ABOVE the boxes. It is never changed while the user types, because a
+  /// layout shift above a focused box closes the keyboard.
   String? _message;
+
+  /// Search feedback (no match, lookup failed): shown BELOW the boxes so typing never shifts them.
+  String? _hint;
   AppLocalizations get l10n => AppLocalizations.of(context)!;
   NavigationService get service =>
       NavigationService(context.read<AppProvider>().api);
@@ -132,7 +138,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
 
   void _select(NavigationPlace place, {required bool destination}) {
     setState(() {
-      _message = null;
+      _hint = null;
       _results = const [];
       if (destination) {
         _end = place;
@@ -155,6 +161,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
       _query.text = from;
       _results = const [];
       _message = null;
+      _hint = null;
     });
   }
 
@@ -165,6 +172,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
       _toFocus.requestFocus();
     } else {
       FocusScope.of(context).unfocus();
+      if (_message != null) setState(() => _message = null);
     }
   }
 
@@ -173,7 +181,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
     final failure = l10n.navGpsUnavailable;
     setState(() {
       _loading = true;
-      _message = null;
+      _hint = null;
     });
     try {
       final fix = await const LocationService().current();
@@ -182,14 +190,14 @@ class _DestinationScreenState extends State<DestinationScreen> {
           !fix.accuracy.isFinite ||
           fix.accuracy < 0 ||
           fix.accuracy > 60) {
-        setState(() => _message = failure);
+        setState(() => _hint = failure);
         return;
       }
       final point = LatLng(fix.latitude, fix.longitude);
       _select(NavigationPlace(label, point), destination: false);
       if (_mapReady) _map.move(point, 17);
     } on Exception {
-      if (mounted) setState(() => _message = failure);
+      if (mounted) setState(() => _hint = failure);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -197,13 +205,13 @@ class _DestinationScreenState extends State<DestinationScreen> {
 
   void _onTyped({required bool start}) {
     // Typing must stay cheap: rebuild only when something visible changes.
-    final stale = (start ? _start : _end) != null || _message != null;
+    final stale = (start ? _start : _end) != null || _hint != null;
     if (start) {
       _start = null;
     } else {
       _end = null;
     }
-    _message = null;
+    _hint = null;
     _debounce?.cancel();
     final text = (start ? _from : _query).text.trim();
     if (text.length < 2) {
@@ -243,10 +251,10 @@ class _DestinationScreenState extends State<DestinationScreen> {
       setState(() {
         _results = matches;
         _resultsForStart = forStart;
-        _message = matches.isEmpty ? noResults : null;
+        _hint = matches.isEmpty ? noResults : null;
       });
     } on Exception {
-      if (mounted) setState(() => _message = failure);
+      if (mounted) setState(() => _hint = failure);
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -587,7 +595,10 @@ class _DestinationScreenState extends State<DestinationScreen> {
             ? null
             : (value) => setState(() => _transit = value.first),
       ),
-      if (_fromFocus.hasFocus || _toFocus.hasFocus || _results.isNotEmpty)
+      if (_fromFocus.hasFocus ||
+          _toFocus.hasFocus ||
+          _results.isNotEmpty ||
+          _hint != null)
         DirectionCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -623,6 +634,20 @@ class _DestinationScreenState extends State<DestinationScreen> {
                     if (_mapReady) _map.move(place.point, 17);
                     _afterPick(wasStart: wasStart);
                   },
+                ),
+              if (_hint != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.search_off),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(_hint!)),
+                      ],
+                    ),
+                  ),
                 ),
             ],
           ),

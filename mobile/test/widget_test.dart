@@ -398,6 +398,23 @@ class SlowNavigationApi extends NavigationApi {
   }
 }
 
+/// Search that finds nothing, after a delay like a real network.
+class NoMatchApi extends NavigationApi {
+  @override
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+  }) async {
+    if (path == '/destinations/resolve') {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      return {'candidates': <Object>[]} as T;
+    }
+    return super.request<T>(method, path, data: data, query: query);
+  }
+}
+
 class StationApi extends ApiService {
   StationApi({this.level = 'demo'});
   final String level;
@@ -1691,4 +1708,53 @@ void main() {
       ); // so a step-free walk to the station is offered
     },
   );
+
+  testWidgets('the keyboard stays open while "no match" messages come and go', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      AwaazMap(
+        state: AppProvider(NoMatchApi(), MemoryStorage()),
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(Scaffold).first))
+        .pushNamed('/destination');
+    await tester.pumpAndSettle();
+    final box = find.widgetWithText(TextField, 'Destination');
+    await tester.tap(box);
+    await tester.pump();
+    var typed = '';
+    for (final ch in 'bandtstan'.split('')) {
+      typed += ch;
+      await tester.enterText(box, typed);
+      expect(
+        tester.testTextInput.isVisible,
+        isTrue,
+        reason: 'closed after typing "$typed"',
+      );
+      // let the debounced search start, run, and finish between keystrokes
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(
+        tester.testTextInput.isVisible,
+        isTrue,
+        reason: 'closed during search for "$typed"',
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.testTextInput.isVisible,
+        isTrue,
+        reason: 'closed when result arrived for "$typed"',
+      );
+    }
+    expect(find.textContaining('No matching place'), findsOneWidget);
+    expect(tester.widget<TextField>(box).focusNode?.hasFocus, isTrue);
+  });
 }
