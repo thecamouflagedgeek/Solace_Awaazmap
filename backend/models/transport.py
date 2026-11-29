@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float
+from sqlalchemy import JSON, Column, Float, Integer, String
 from database import Base
 
 
@@ -11,3 +11,5 @@ class TransportStop(Base):
     longitude = Column(Float, nullable=False)
     accessibility_status = Column(String, default="unknown")
     source = Column(String, default="gtfs")
+    mode = Column(String, default="bus", index=True)   # train | metro | monorail | bus | ferry | tram
+    tags = Column(JSON, default=dict)                  # OSM accessibility tags (wheelchair, tactile_paving, ...)

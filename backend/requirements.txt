@@ -19,3 +19,4 @@ pandas
 numpy
 requests
 folium
+osmium          # only needed to build the Mumbai data (scripts/build_mumbai.py)

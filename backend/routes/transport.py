@@ -1,25 +1,78 @@
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models.transport import TransportStop
-from routes.navigation import landmark_dicts, requirements_for
+from routes.navigation import requirements_for
 from schemas.transport import TransportRequest
-from services import routing_service, transport_service
+from services import place_search, routing_service, station_service, transport_service
 
 router = APIRouter(prefix="/api/transport", tags=["transport"])
+
+MODES = ("train", "metro", "monorail", "bus", "ferry", "tram")
 
 
 @router.post("/route")
 def transport_route(body: TransportRequest, request: Request, db: Session = Depends(get_db)):
-    stops = [{"stop_id": s.stop_id, "name": s.name, "latitude": s.latitude, "longitude": s.longitude,
-              "accessibility_status": s.accessibility_status, "source": s.source} for s in db.query(TransportStop)]
+    store = request.app.state.graph_store
+    if not store.ready:
+        raise HTTPException(503, {"code": "routing_not_ready"})
+    source = (body.source.latitude, body.source.longitude)
+    destination = (body.destination.latitude, body.destination.longitude)
+    stops = (place_search.stops_near(db, *source, 2500) + place_search.stops_near(db, *destination, 2500))
     if not stops:
-        raise HTTPException(503, "No transport stops loaded. Run scripts/import_gtfs.py")
+        raise HTTPException(404, {"code": "no_stops", "message": "No transport stops near these points"})
     req = requirements_for(db, body.user_id, body.requirements.model_dump(exclude_none=True))
     try:
-        return transport_service.plan(request.app.state.graph, stops,
-                                      (body.source.latitude, body.source.longitude),
-                                      (body.destination.latitude, body.destination.longitude), req, landmark_dicts(db))
+        return transport_service.plan(store, stops, source, destination, req,
+                                      place_search.landmarks_between(db, source, destination))
     except routing_service.NoRouteError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, {"code": e.code, "message": str(e)}) from e
+
+
+@router.get("/stops")
+def nearby_stops(lat: float, lon: float, radius_m: float = 2500, limit: int = 8, mode: Optional[str] = None,
+                 db: Session = Depends(get_db)):
+    """Transport stops near a point, nearest first (mode: train, metro, monorail, bus, ferry)."""
+    if mode is not None and mode not in MODES:
+        raise HTTPException(422, "Unknown mode")
+    modes = (mode,) if mode else ()
+    stops = station_service.nearby_stops(place_search.stops_near(db, lat, lon, radius_m, modes or None),
+                                         lat, lon, radius_m, limit, modes)
+    return {"results": stops, "stops": stops}
+
+
+@router.get("/stops/{stop_id}/accessibility")
+def stop_accessibility(stop_id: str, request: Request, user_id: Optional[int] = None,
+                       from_lat: Optional[float] = None, from_lon: Optional[float] = None,
+                       db: Session = Depends(get_db)):
+    """Step-free features around a stop (where they are), a step-free walking route from the
+    caller's position, and alternatives when the stop has no recorded step-free access."""
+    store = request.app.state.graph_store
+    if not store.ready:
+        raise HTTPException(503, {"code": "routing_not_ready"})
+    stop = place_search.stop_by_id(db, stop_id)
+    if stop is None:
+        raise HTTPException(404, {"code": "stop_not_found", "message": f"No transport stop {stop_id}"})
+    here = (stop["latitude"], stop["longitude"])
+    stops = place_search.stops_near(db, *here, 3000)
+    facilities = place_search.facilities_near(db, *here, 600)
+    req = requirements_for(db, user_id, {}) if user_id is not None else {}
+    origin = (from_lat, from_lon) if from_lat is not None and from_lon is not None else None
+    origin_error = None
+    try:
+        graph = store.graph_for([here] + ([origin] if origin else []), margin_m=2800)
+    except routing_service.NoRouteError as e:
+        if origin is None:
+            raise HTTPException(404, {"code": e.code, "message": str(e)}) from e
+        origin_error = {"code": e.code, "message": str(e)}   # origin too far / outside the map: still show the station
+        origin = None
+        try:
+            graph = store.graph_for([here], margin_m=2800)
+        except routing_service.NoRouteError as e2:
+            raise HTTPException(404, {"code": e2.code, "message": str(e2)}) from e2
+    info = station_service.access_info(graph, stops, facilities, stop_id, req, origin, stop=stop)
+    if origin_error:
+        info["access_route_error"] = origin_error
+    return info

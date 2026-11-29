@@ -11,7 +11,12 @@ import config
 
 TRUE_VALUES = {"true", "yes", "1", "y", "t"}
 FALSE_VALUES = {"false", "no", "0", "n", "f"}
-POOR_SURFACES = {"unpaved", "dirt", "sand", "gravel", "grass", "mud", "uneven", "poor", "cobblestone", "sett"}
+POOR_SURFACES = {"unpaved", "dirt", "sand", "gravel", "grass", "mud", "uneven", "poor", "cobblestone", "sett",
+                 "broken", "ground", "earth", "pebblestone", "fine_gravel", "unhewn_cobblestone", "rock"}
+SOFT_SURFACES = {"sand", "mud", "grass", "snow", "ice", "woodchips", "rock"}     # a wheelchair cannot use these
+ROUGH_SMOOTHNESS = {"bad", "very_bad", "horrible", "very_horrible", "impassable"}
+BLOCKING_SMOOTHNESS = {"horrible", "very_horrible", "impassable"}               # not usable on wheels
+STEEP_NOTICE_PERCENT = 6.0     # reported as "steep" in route summaries
 
 
 def parse_bool(value: Any) -> Optional[bool]:
@@ -81,8 +86,9 @@ def classify_edge(data: dict) -> dict:
     # A survey saying "no stairs" corrects OSM. Otherwise highway=steps (or survey=True) means stairs.
     if survey_stairs is False:
         stairs = False
-    elif on_steps and (lift_status == "working" or ramp_survey_early is True):
-        stairs = False
+    elif on_steps and (lift_status == "working" or ramp_survey_early is True
+                       or parse_bool(data.get("ramp:wheelchair")) is True):
+        stairs = False   # a lift, or a (surveyed / OSM-tagged) wheelchair ramp beside the steps
     else:
         stairs = on_steps or survey_stairs is True
 
@@ -90,9 +96,15 @@ def classify_edge(data: dict) -> dict:
     ramp = ramp_survey if ramp_survey is not None else (
         True if parse_bool(data.get("ramp")) or parse_bool(data.get("ramp:wheelchair")) else None)
 
-    slope = parse_float(data.get("survey_ramp_slope_percent"))
+    slope, slope_source = parse_float(data.get("survey_ramp_slope_percent")), "survey"
     if slope is None:
-        slope = parse_incline_percent(_first(data.get("incline")))
+        slope, slope_source = parse_incline_percent(_first(data.get("incline"))), "osm"
+    if slope is None:
+        # estimated from 30 m elevation data over ~150 m; never as reliable as a tag or a survey
+        slope, slope_source = parse_float(data.get("grade")), "dem"
+    if slope is None:
+        slope_source = None
+    smoothness = (str(_first(data.get("smoothness")) or "")).strip().lower() or None
 
     width = parse_float(data.get("survey_width_cm"))
     if width is None:
@@ -106,6 +118,8 @@ def classify_edge(data: dict) -> dict:
         "stairs": stairs,
         "ramp": ramp,
         "slope_pct": slope,
+        "slope_source": slope_source,
+        "smoothness": smoothness,
         "width_cm": width,
         "surface": surface,
         "wheelchair": wheelchair,
@@ -144,7 +158,14 @@ def is_allowed(c: dict, req: dict) -> bool:
         if c["lift_status"] in ("out_of_order", "not_working", "broken"):
             return False
     if (req.get("avoid_steep_slopes") or req.get("wheelchair_accessible")) and c["slope_pct"] is not None:
-        if c["slope_pct"] > req.get("max_slope_percent", config.DEFAULT_MAX_SLOPE_PERCENT):
+        limit = req.get("max_slope_percent", config.DEFAULT_MAX_SLOPE_PERCENT)
+        if c["slope_source"] == "dem":
+            # an elevation-model estimate is noisy: only exclude clearly steep stretches
+            limit = max(limit, config.DEM_HARD_MIN_PERCENT)
+        if c["slope_pct"] > limit:
+            return False
+    if req.get("wheelchair_accessible"):
+        if c["smoothness"] in BLOCKING_SMOOTHNESS or c["surface"] in SOFT_SURFACES:
             return False
     return True
 
@@ -179,10 +200,17 @@ def edge_cost(c: dict, req: dict, weights: Optional[dict] = None) -> float:
         barrier += 0.5 * d
     if c["surface"] in POOR_SURFACES:
         barrier += 0.3 * d
+    if c["smoothness"] in ROUGH_SMOOTHNESS:
+        barrier += 0.5 * d
 
     effort = 0.0
     if c["slope_pct"]:
-        effort += d * c["slope_pct"] / 10.0
+        slope = c["slope_pct"]
+        if c["slope_source"] == "dem":
+            slope = max(0.0, slope - 3.0)       # ignore the noise floor of the elevation estimate
+        # people who asked to avoid slopes get flatter routes even below the hard limit
+        weight = 2.0 if (req.get("avoid_steep_slopes") or req.get("wheelchair_accessible")) else 1.0
+        effort += weight * d * slope / 10.0
     if req.get("limited_walking"):
         effort += 0.2 * d
 

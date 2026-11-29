@@ -7,4 +7,5 @@ data/raw/osm_network.graphml
 data/processed/*.geojson
 data/processed/route_preview.html
 data/survey_images/
+data/mumbai/
 .env

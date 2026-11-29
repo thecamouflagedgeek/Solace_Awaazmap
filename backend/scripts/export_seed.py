@@ -17,13 +17,23 @@ TABLES = {"landmarks": Landmark, "facilities": Facility, "transport_stops": Tran
 SEED_DIR = config.BASE_DIR / "data" / "seed"
 
 
+def near_pilot(row) -> bool:
+    """The committed seed covers the Bandra pilot only; the city data is built by build_mumbai.py."""
+    from services.gis_service import haversine_m
+    if "latitude" not in row:
+        return True
+    return haversine_m(config.PILOT_LATITUDE, config.PILOT_LONGITUDE, row["latitude"], row["longitude"]) <= (
+        config.PILOT_RADIUS_M + 800)
+
+
 def main():
     init_db()
     SEED_DIR.mkdir(parents=True, exist_ok=True)
     db = SessionLocal()
     for name, model in TABLES.items():
         cols = [c.name for c in model.__table__.columns if c.name != "id"]
-        rows = [{c: getattr(r, c) for c in cols} for r in db.query(model).order_by(model.id)]
+        rows = [row for row in ({c: getattr(r, c) for c in cols} for r in db.query(model).order_by(model.id))
+                if near_pilot(row)]
         (SEED_DIR / f"{name}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=0), encoding="utf-8")
         print(f"{name}: {len(rows)} rows")
     db.close()

@@ -106,7 +106,7 @@ def search_landmarks(query: str, landmarks: list, limit: int = 5) -> list:
             else:
                 score = difflib.SequenceMatcher(None, q, n).ratio()
             best = max(best, score)
-        if best >= 0.55:
+        if best >= 0.72:   # misspellings only; a loose match is worse than no match
             scored.append((best, lm))
     scored.sort(key=lambda t: -t[0])
     return [dict(lm, score=round(s, 2)) for s, lm in scored[:limit]]

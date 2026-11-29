@@ -123,7 +123,17 @@ def _summarise(graph, classified, hops, req, node_path, landmarks, speed_mps):
         status = "partially_verified"
     else:
         status = "unverified"
+    known = [c for c in cs if c["slope_pct"] is not None]
+    steepest = max(known, key=lambda c: c["slope_pct"], default=None)
+    hazards = {
+        "max_slope_percent": steepest["slope_pct"] if steepest else None,
+        "max_slope_source": steepest["slope_source"] if steepest else None,
+        "steep_m": round(sum(c["length"] for c in known if c["slope_pct"] >= acc.STEEP_NOTICE_PERCENT)),
+        "rough_surface_m": round(sum(c["length"] for c in cs if c["surface"] in acc.POOR_SURFACES
+                                     or c["smoothness"] in acc.ROUGH_SMOOTHNESS)),
+    }
     return {
+        **hazards,
         "distance_m": round(distance),
         "estimated_duration_min": max(1, round(distance / speed_mps / 60)),
         # Contract values are verified_for_profile | inaccessible | unknown; the finer level is in the detail field.
@@ -186,5 +196,6 @@ def compute_route(graph, source: tuple, destination: tuple, req: Optional[dict] 
     result = _summarise(graph, classified, hops, req, path, landmarks, speed)
     result["snapped"] = {"source_m": round(s_snap), "destination_m": round(d_snap)}
     result["comparison"] = {"shortest": {k: shortest[k] for k in
-                            ("distance_m", "estimated_duration_min", "stairs_present", "geometry")}}
+                            ("distance_m", "estimated_duration_min", "stairs_present", "geometry",
+                             "max_slope_percent", "steep_m", "rough_surface_m")}}
     return result

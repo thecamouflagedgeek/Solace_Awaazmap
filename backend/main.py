@@ -12,7 +12,8 @@ import config
 from config import APP_NAME
 from database import init_db
 from routes import account_profiles, assistant, auth, contacts, emergency, journeys, voice
-from services import gis_service, routing_service
+from services.graph_store import GraphStore
+from services.transit_planner import TransitNetwork
 from scripts.bootstrap import seed_bundled_reference_data
 
 
@@ -20,13 +21,9 @@ from scripts.bootstrap import seed_bundled_reference_data
 async def lifespan(app: FastAPI):
     init_db()
     seed_bundled_reference_data()
-    try:
-        app.state.graph = gis_service.load_graph()
-        routing_service.get_classified(app.state.graph)
-        app.state.graph_ready = True
-    except FileNotFoundError:
-        app.state.graph = None
-        app.state.graph_ready = False
+    app.state.graph_store = GraphStore()
+    app.state.graph_ready = app.state.graph_store.ready
+    app.state.transit = TransitNetwork.load()
     yield
 
 
@@ -60,7 +57,7 @@ for module in (
 
 
 # Member 1 routers already carry the full /api/... prefix.
-for name in ("profiles", "navigation", "landmarks", "destinations", "facilities", "infrastructure", "transport"):
+for name in ("profiles", "navigation", "landmarks", "destinations", "facilities", "infrastructure", "transport", "transit"):
     app.include_router(importlib.import_module(f"routes.{name}").router)
 
 
@@ -142,5 +139,6 @@ def health() -> dict[str, str]:
 def health_details() -> dict:
     return {"status": "ok", "service": "awaazmap",
             "graph_loaded": getattr(app.state, "graph_ready", False),
+            "coverage": getattr(getattr(app.state, "graph_store", None), "mode", "none"),
             "pilot": {"latitude": config.PILOT_LATITUDE, "longitude": config.PILOT_LONGITUDE,
                       "radius_m": config.PILOT_RADIUS_M}}

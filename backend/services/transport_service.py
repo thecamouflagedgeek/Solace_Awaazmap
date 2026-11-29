@@ -41,10 +41,17 @@ def _scheduled_trips(src_id: str, dst_id: str, limit: int = 3) -> list:
             for r in pick.itertuples()]
 
 
-def plan(graph, stops: list, source: tuple, destination: tuple, req: dict, landmarks: list) -> dict:
+def _best_stop(stops: list, lat: float, lon: float) -> Optional[dict]:
+    """Prefer a train/metro/monorail station within 2 km, otherwise the nearest stop of any mode."""
+    rail = [s for s in stops if s.get("mode") in ("train", "metro", "monorail")]
+    return _nearest_stop(rail, lat, lon, 2000) or _nearest_stop(stops, lat, lon)
+
+
+def plan(store, stops: list, source: tuple, destination: tuple, req: dict, landmarks: list) -> dict:
+    """store: GraphStore (or any object with graph_for(points))."""
     limitations = []
-    s_stop = _nearest_stop(stops, *source)
-    d_stop = _nearest_stop(stops, *destination)
+    s_stop = _best_stop(stops, *source)
+    d_stop = _best_stop(stops, *destination)
     if not s_stop or not d_stop:
         raise routing_service.NoRouteError("No transport stop within 1.5 km of the source or destination")
     if s_stop["stop_id"] == d_stop["stop_id"]:
@@ -55,7 +62,7 @@ def plan(graph, stops: list, source: tuple, destination: tuple, req: dict, landm
             ("walk_to_stop", source, (s_stop["latitude"], s_stop["longitude"]), "Your location", s_stop["name"]),
             ("walk_from_stop", (d_stop["latitude"], d_stop["longitude"]), destination, d_stop["name"], "Destination")):
         try:
-            r = routing_service.compute_route(graph, a, b, req, landmarks)
+            r = routing_service.compute_route(store.graph_for([a, b]), a, b, req, landmarks)
             legs.append({"mode": "walk", "leg": label, "from": frm, "to": to,
                          "accessible": True if r["accessibility_status"] == "verified_for_profile" else None,
                          **{k: r[k] for k in ("distance_m", "estimated_duration_min", "accessibility_status",
@@ -75,7 +82,8 @@ def plan(graph, stops: list, source: tuple, destination: tuple, req: dict, landm
     board = {"yes": True, "no": False}.get(s_stop["accessibility_status"])
     alight = {"yes": True, "no": False}.get(d_stop["accessibility_status"])
     accessible = False if (board is False or alight is False) else (True if (board and alight) else None)
-    legs.insert(1, {"mode": "transit", "from": s_stop["name"], "to": d_stop["name"], "accessible": accessible,
+    legs.insert(1, {"mode": "transit", "transit_mode": s_stop.get("mode"), "from": s_stop["name"],
+                    "to": d_stop["name"], "accessible": accessible,
                     "from_stop": s_stop, "to_stop": d_stop, "upcoming_trips": trips})
     return {"legs": legs, "limitations": limitations,
             "fully_verified": not limitations}

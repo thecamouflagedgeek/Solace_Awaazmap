@@ -1,35 +1,15 @@
 [
 {
-"stop_id": "OSM_n347138797",
-"name": "Khar Road",
-"latitude": 19.0682411,
-"longitude": 72.8400412,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
 "stop_id": "OSM_n1392005679",
 "name": "Bandra Terminus",
 "latitude": 19.0629493,
 "longitude": 72.8415372,
 "accessibility_status": "yes",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n1641769633",
-"name": "Sherli Gaon",
-"latitude": 19.0708221,
-"longitude": 72.8229438,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n2128596711",
-"name": "Linking Road Khar",
-"latitude": 19.0722176,
-"longitude": 72.8341466,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "yes"
+}
 },
 {
 "stop_id": "OSM_n2128599353",
@@ -37,7 +17,9 @@
 "latitude": 19.0610627,
 "longitude": 72.8362964,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n2128607195",
@@ -45,15 +27,13 @@
 "latitude": 19.0412534,
 "longitude": 72.8409951,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n2128607198",
-"name": "Mahim",
-"latitude": 19.0398372,
-"longitude": 72.8416791,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"shelter": "yes",
+"operator": "BEST",
+"ref": "19168"
+}
 },
 {
 "stop_id": "OSM_n2171398748",
@@ -61,15 +41,13 @@
 "latitude": 19.0620676,
 "longitude": 72.8295332,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n2449757353",
-"name": "Mount Mary Steps",
-"latitude": 19.0481917,
-"longitude": 72.8250874,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n2630075000",
@@ -77,39 +55,16 @@
 "latitude": 19.0549792,
 "longitude": 72.8402203,
 "accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n2630075005",
-"name": "Mahim Junction",
-"latitude": 19.0406634,
-"longitude": 72.8466038,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n2841960948",
-"name": "Hill Road Garden",
-"latitude": 19.0526477,
-"longitude": 72.8241777,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n2841960949",
-"name": "Hill Road Garden",
-"latitude": 19.0518136,
-"longitude": 72.8241777,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n2851477516",
-"name": "St. Baptist House",
-"latitude": 19.0480965,
-"longitude": 72.8258507,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "train",
+"tags": {
+"wheelchair": "no",
+"operator": "WR",
+"network": "Mumbai Suburban Railway",
+"ref": "BA",
+"name:hi": "बांद्रा",
+"name:mr": "वांद्रे"
+}
 },
 {
 "stop_id": "OSM_n3467500468",
@@ -117,7 +72,14 @@
 "latitude": 19.0535401,
 "longitude": 72.8380674,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"covered": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n3467500590",
@@ -125,7 +87,14 @@
 "latitude": 19.0514594,
 "longitude": 72.8383231,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"covered": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n3467500693",
@@ -133,7 +102,14 @@
 "latitude": 19.0545381,
 "longitude": 72.8376574,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"covered": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n3467501927",
@@ -141,7 +117,14 @@
 "latitude": 19.0576069,
 "longitude": 72.8367365,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"covered": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n3926507483",
@@ -149,7 +132,17 @@
 "latitude": 19.0534895,
 "longitude": 72.8470962,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"covered": "yes",
+"ref": "18080",
+"name:hi": "कलानगर",
+"name:mr": "कलानगर"
+}
 },
 {
 "stop_id": "OSM_n4014542566",
@@ -157,7 +150,12 @@
 "latitude": 19.0603076,
 "longitude": 72.8295088,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes"
+}
 },
 {
 "stop_id": "OSM_n4305515638",
@@ -165,7 +163,14 @@
 "latitude": 19.0595311,
 "longitude": 72.832103,
 "accessibility_status": "no",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n4305525330",
@@ -173,7 +178,14 @@
 "latitude": 19.0594059,
 "longitude": 72.832545,
 "accessibility_status": "no",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n4305526331",
@@ -181,7 +193,9 @@
 "latitude": 19.0605962,
 "longitude": 72.8343053,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n4305528197",
@@ -189,7 +203,9 @@
 "latitude": 19.0602239,
 "longitude": 72.8343003,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n4375303347",
@@ -197,15 +213,13 @@
 "latitude": 19.0549428,
 "longitude": 72.8295354,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5221297179",
-"name": "Bandra Kurla Complex",
-"latitude": 19.0606629,
-"longitude": 72.8546797,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "no"
+}
 },
 {
 "stop_id": "OSM_n5223169622",
@@ -213,7 +227,14 @@
 "latitude": 19.0511192,
 "longitude": 72.830252,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST",
+"ref": "19284"
+}
 },
 {
 "stop_id": "OSM_n5238216602",
@@ -221,7 +242,14 @@
 "latitude": 19.0515428,
 "longitude": 72.828892,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5246972023",
@@ -229,7 +257,13 @@
 "latitude": 19.0501094,
 "longitude": 72.8285201,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"shelter": "yes",
+"operator": "BEST",
+"ref": "19360"
+}
 },
 {
 "stop_id": "OSM_n5246972024",
@@ -237,47 +271,12 @@
 "latitude": 19.0498093,
 "longitude": 72.8283994,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5258276330",
-"name": "Prarthnalaya",
-"latitude": 19.0507712,
-"longitude": 72.821807,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5258276331",
-"name": "Prarthnalaya",
-"latitude": 19.0517004,
-"longitude": 72.821692,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5258276333",
-"name": "Galaxy Apartments",
-"latitude": 19.0542349,
-"longitude": 72.8231,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5258276336",
-"name": "Hill Road Garden",
-"latitude": 19.0528633,
-"longitude": 72.8239857,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5270177962",
-"name": "St. Andrew's Church",
-"latitude": 19.0547676,
-"longitude": 72.8258007,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5273978254",
@@ -285,7 +284,14 @@
 "latitude": 19.0596878,
 "longitude": 72.8277485,
 "accessibility_status": "no",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5332861141",
@@ -293,15 +299,15 @@
 "latitude": 19.0548058,
 "longitude": 72.839862,
 "accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5332861142",
-"name": "Bandra Bus Station West",
-"latitude": 19.054849,
-"longitude": 72.8398864,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "no",
+"shelter": "yes",
+"lit": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5332861143",
@@ -309,7 +315,14 @@
 "latitude": 19.0585751,
 "longitude": 72.8377522,
 "accessibility_status": "no",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5332861144",
@@ -317,7 +330,14 @@
 "latitude": 19.0590218,
 "longitude": 72.837626,
 "accessibility_status": "no",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5332861145",
@@ -325,7 +345,14 @@
 "latitude": 19.0593817,
 "longitude": 72.8359147,
 "accessibility_status": "no",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5332861146",
@@ -333,7 +360,14 @@
 "latitude": 19.059452,
 "longitude": 72.8356851,
 "accessibility_status": "no",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5332861147",
@@ -341,71 +375,14 @@
 "latitude": 19.0595864,
 "longitude": 72.8297485,
 "accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5332861148",
-"name": "D'Monte Park",
-"latitude": 19.0596961,
-"longitude": 72.82622,
-"accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5332861149",
-"name": "D'Monte Park",
-"latitude": 19.059652,
-"longitude": 72.8260794,
-"accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5332861150",
-"name": "Perry Cross Rd",
-"latitude": 19.0598893,
-"longitude": 72.8239685,
-"accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5332861151",
-"name": "Perry Cross Rd",
-"latitude": 19.0599285,
-"longitude": 72.8237263,
-"accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5332861152",
-"name": "Additional Commissioner of Police",
-"latitude": 19.0636621,
-"longitude": 72.8228376,
-"accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5332861153",
-"name": "Additional Commisioner of Police",
-"latitude": 19.0625391,
-"longitude": 72.8222696,
-"accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5332918332",
-"name": "Rizvi Complex",
-"latitude": 19.0661453,
-"longitude": 72.8231354,
-"accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5332918333",
-"name": "Rizvi Complex",
-"latitude": 19.0662286,
-"longitude": 72.822963,
-"accessibility_status": "no",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5349080208",
@@ -413,15 +390,14 @@
 "latitude": 19.0594575,
 "longitude": 72.8309751,
 "accessibility_status": "no",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5494560190",
-"name": "John Baptist Road",
-"latitude": 19.0477052,
-"longitude": 72.8255723,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "no",
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n5506317375",
@@ -429,39 +405,16 @@
 "latitude": 19.0576673,
 "longitude": 72.8532337,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5506320553",
-"name": "Bharat Nagar",
-"latitude": 19.0617294,
-"longitude": 72.8594941,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5506320554",
-"name": "Income Tax Office",
-"latitude": 19.0589931,
-"longitude": 72.8547228,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5506320777",
-"name": "HP Officers Apartments",
-"latitude": 19.0661365,
-"longitude": 72.8578584,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n5506320972",
-"name": "Tata Colony",
-"latitude": 19.0602846,
-"longitude": 72.8578319,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"ref": "18165",
+"name:mr": "भारतीय रिझर्व बँक",
+"departures_board": "no"
+}
 },
 {
 "stop_id": "OSM_n5506320974",
@@ -469,7 +422,14 @@
 "latitude": 19.0560324,
 "longitude": 72.851465,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"ref": "18146",
+"name:mr": "एमएमआरडीए/कौटुंबिक न्यायालय"
+}
 },
 {
 "stop_id": "OSM_n7320270194",
@@ -477,7 +437,13 @@
 "latitude": 19.0547078,
 "longitude": 72.8274306,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes"
+}
 },
 {
 "stop_id": "OSM_n9408652351",
@@ -485,7 +451,13 @@
 "latitude": 19.0522555,
 "longitude": 72.8324317,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"ref": "19013"
+}
 },
 {
 "stop_id": "OSM_n9739478784",
@@ -493,7 +465,9 @@
 "latitude": 19.0523219,
 "longitude": 72.8341252,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n9739478785",
@@ -501,7 +475,9 @@
 "latitude": 19.051223,
 "longitude": 72.8362582,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n9739478786",
@@ -509,7 +485,15 @@
 "latitude": 19.0463816,
 "longitude": 72.8385776,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"ref": "19195",
+"name:hi": "माहीम कोलीवाडा",
+"name:mr": "माहीम कोळीवाडा"
+}
 },
 {
 "stop_id": "OSM_n9739478787",
@@ -517,15 +501,16 @@
 "latitude": 19.0458942,
 "longitude": 72.8383615,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n9739478789",
-"name": "Mahim",
-"latitude": 19.0392108,
-"longitude": 72.8417225,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"ref": "19198",
+"name:hi": "माहीम कोलीवाडा",
+"name:mr": "माहीम कोळीवाडा"
+}
 },
 {
 "stop_id": "OSM_n9739950327",
@@ -533,7 +518,15 @@
 "latitude": 19.0531775,
 "longitude": 72.8469019,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"name:hi": "कलानगर",
+"name:mr": "कलानगर"
+}
 },
 {
 "stop_id": "OSM_n9739950367",
@@ -541,15 +534,9 @@
 "latitude": 19.0673934,
 "longitude": 72.8374135,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n9739950368",
-"name": "Khar Station (W)",
-"latitude": 19.0680234,
-"longitude": 72.837148,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n9739950369",
@@ -557,7 +544,9 @@
 "latitude": 19.0589692,
 "longitude": 72.8369522,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n9739950370",
@@ -565,7 +554,9 @@
 "latitude": 19.0602672,
 "longitude": 72.8370273,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n9739950383",
@@ -573,31 +564,9 @@
 "latitude": 19.0513287,
 "longitude": 72.8363128,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n9739950386",
-"name": "Mahim",
-"latitude": 19.0387601,
-"longitude": 72.8420967,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n9741193218",
-"name": "Cardinal Gracias School",
-"latitude": 19.0682274,
-"longitude": 72.8469045,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n9741193219",
-"name": "Cardinal Gracias School",
-"latitude": 19.0673148,
-"longitude": 72.8464311,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n9741193220",
@@ -605,7 +574,12 @@
 "latitude": 19.0607618,
 "longitude": 72.8469223,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes"
+}
 },
 {
 "stop_id": "OSM_n9741193221",
@@ -613,7 +587,13 @@
 "latitude": 19.0611976,
 "longitude": 72.8463426,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes"
+}
 },
 {
 "stop_id": "OSM_n9769880922",
@@ -621,7 +601,9 @@
 "latitude": 19.0637556,
 "longitude": 72.8374028,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n9788429253",
@@ -629,7 +611,9 @@
 "latitude": 19.0642094,
 "longitude": 72.8372017,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n10242737052",
@@ -637,7 +621,14 @@
 "latitude": 19.054837,
 "longitude": 72.8278942,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n10247412249",
@@ -645,15 +636,15 @@
 "latitude": 19.0579304,
 "longitude": 72.8530618,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n10247412252",
-"name": "Bharat Nagar",
-"latitude": 19.0617066,
-"longitude": 72.8590797,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"ref": "18164",
+"name:mr": "भारतीय रिझर्व बँक"
+}
 },
 {
 "stop_id": "OSM_n10247412255",
@@ -661,7 +652,15 @@
 "latitude": 19.0560668,
 "longitude": 72.8510093,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"ref": "18145",
+"name:mr": "एमएमआरडीए/कौटुंबिक न्यायालय"
+}
 },
 {
 "stop_id": "OSM_n10608361192",
@@ -669,7 +668,9 @@
 "latitude": 19.0574736,
 "longitude": 72.8338627,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n10678500280",
@@ -677,7 +678,12 @@
 "latitude": 19.0562206,
 "longitude": 72.8349676,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n10678500285",
@@ -685,7 +691,13 @@
 "latitude": 19.0555205,
 "longitude": 72.8357281,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n10678500294",
@@ -693,7 +705,12 @@
 "latitude": 19.0556392,
 "longitude": 72.8330042,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "no",
+"shelter": "no"
+}
 },
 {
 "stop_id": "OSM_n10678500297",
@@ -701,31 +718,13 @@
 "latitude": 19.055227,
 "longitude": 72.8311915,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n11298645286",
-"name": "LIC Colony",
-"latitude": 19.0661647,
-"longitude": 72.8298069,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n11298645287",
-"name": "LIC Colony",
-"latitude": 19.0661664,
-"longitude": 72.8299627,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n11339568149",
-"name": "Mount Mary Steps",
-"latitude": 19.048188,
-"longitude": 72.8249936,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n11339596973",
@@ -733,7 +732,13 @@
 "latitude": 19.050955,
 "longitude": 72.8302978,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n11339596976",
@@ -741,7 +746,12 @@
 "latitude": 19.0515266,
 "longitude": 72.8313768,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes"
+}
 },
 {
 "stop_id": "OSM_n11364283706",
@@ -749,7 +759,9 @@
 "latitude": 19.0640115,
 "longitude": 72.834808,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n11381490888",
@@ -757,31 +769,12 @@
 "latitude": 19.0553099,
 "longitude": 72.830619,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n11482202299",
-"name": "Dr. B.R. Ambedkar Road",
-"latitude": 19.0701677,
-"longitude": 72.8290966,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n11482202300",
-"name": "Dr. B.R. Ambedkar Road",
-"latitude": 19.070073,
-"longitude": 72.8290745,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n11483837675",
-"name": "Rizvi College",
-"latitude": 19.0687139,
-"longitude": 72.8229416,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes"
+}
 },
 {
 "stop_id": "OSM_n11895592384",
@@ -789,31 +782,12 @@
 "latitude": 19.0556291,
 "longitude": 72.8323013,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n12074909129",
-"name": "Bandra Colony",
-"latitude": 19.0699627,
-"longitude": 72.8493601,
-"accessibility_status": "yes",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n12334116837",
-"name": "Khar Telephone Exchange",
-"latitude": 19.0687894,
-"longitude": 72.8334142,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n12334116838",
-"name": "Khar Telephone Exchange",
-"latitude": 19.0693157,
-"longitude": 72.8337918,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes"
+}
 },
 {
 "stop_id": "OSM_n12346531487",
@@ -821,7 +795,12 @@
 "latitude": 19.0561051,
 "longitude": 72.8368814,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes"
+}
 },
 {
 "stop_id": "OSM_n12346531488",
@@ -829,39 +808,12 @@
 "latitude": 19.0559936,
 "longitude": 72.8369718,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n12668986250",
-"name": "St. Andrew's Church",
-"latitude": 19.0546492,
-"longitude": 72.825898,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n12788008141",
-"name": "Mahim",
-"latitude": 19.0404874,
-"longitude": 72.841137,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n12788008144",
-"name": "Mahim",
-"latitude": 19.0402201,
-"longitude": 72.8412529,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n12788008145",
-"name": "Mahim",
-"latitude": 19.0401041,
-"longitude": 72.8412937,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes"
+}
 },
 {
 "stop_id": "OSM_n12805914590",
@@ -869,23 +821,17 @@
 "latitude": 19.0533323,
 "longitude": 72.8472128,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n12843082730",
-"name": "Pali Mala",
-"latitude": 19.0620662,
-"longitude": 72.8294564,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n12855459846",
-"name": "Shitala Devi Mandir",
-"latitude": 19.0384641,
-"longitude": 72.8419646,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"covered": "yes",
+"ref": "18081",
+"name:hi": "कलानगर",
+"name:mr": "कलानगर"
+}
 },
 {
 "stop_id": "OSM_n12855459847",
@@ -893,7 +839,14 @@
 "latitude": 19.0462612,
 "longitude": 72.849741,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "metro",
+"tags": {
+"operator": "Mumbai Metro Rail Corporation Ltd",
+"network": "Mumbai Metro",
+"name:hi": "धारावी",
+"name:mr": "धारावी"
+}
 },
 {
 "stop_id": "OSM_n12855850008",
@@ -901,7 +854,9 @@
 "latitude": 19.0630759,
 "longitude": 72.8345407,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n12855850039",
@@ -909,7 +864,9 @@
 "latitude": 19.0622697,
 "longitude": 72.8355532,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n13063238675",
@@ -917,7 +874,9 @@
 "latitude": 19.0541719,
 "longitude": 72.8391858,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n13109066384",
@@ -925,7 +884,14 @@
 "latitude": 19.0509959,
 "longitude": 72.8296561,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_n13109066385",
@@ -933,47 +899,12 @@
 "latitude": 19.0509207,
 "longitude": 72.8275308,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n13109066386",
-"name": "Hill Road Garden",
-"latitude": 19.0529554,
-"longitude": 72.8240232,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n13116555305",
-"name": "Carmel Church",
-"latitude": 19.0508979,
-"longitude": 72.8274962,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n13116555306",
-"name": "Tobacco Company",
-"latitude": 19.0497115,
-"longitude": 72.8264406,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n13235113777",
-"name": "Mahim",
-"latitude": 19.0396495,
-"longitude": 72.8417784,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n13238145679",
-"name": "Khar Linking Road",
-"latitude": 19.071062,
-"longitude": 72.8339116,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "no",
+"shelter": "no"
+}
 },
 {
 "stop_id": "OSM_n13431216266",
@@ -981,7 +912,9 @@
 "latitude": 19.0566052,
 "longitude": 72.8462769,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_n13667662948",
@@ -989,15 +922,15 @@
 "latitude": 19.0409852,
 "longitude": 72.8411306,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n13978447153",
-"name": "Bandra Reclamation Bus Station",
-"latitude": 19.0481487,
-"longitude": 72.82691,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"operator": "BEST",
+"name:hi": "माहीम",
+"name:mr": "माहीम"
+}
 },
 {
 "stop_id": "OSM_n13978699989",
@@ -1005,15 +938,12 @@
 "latitude": 19.0523117,
 "longitude": 72.8343116,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n14005692691",
-"name": "Income Tax Office",
-"latitude": 19.0592002,
-"longitude": 72.8545595,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes"
+}
 },
 {
 "stop_id": "OSM_n14006259816",
@@ -1021,7 +951,17 @@
 "latitude": 19.0553385,
 "longitude": 72.8479483,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"ref": "18083",
+"name:hi": "कलानगर",
+"name:mr": "कलानगर",
+"departures_board": "no"
+}
 },
 {
 "stop_id": "OSM_n14006259827",
@@ -1029,7 +969,16 @@
 "latitude": 19.0562669,
 "longitude": 72.8477361,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"ref": "18141",
+"name:mr": "एमआयजी वहासात",
+"departures_board": "no"
+}
 },
 {
 "stop_id": "OSM_n14006259828",
@@ -1037,7 +986,16 @@
 "latitude": 19.0564029,
 "longitude": 72.8477353,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"ref": "18140",
+"name:mr": "एमआयजी वहासात",
+"departures_board": "no"
+}
 },
 {
 "stop_id": "OSM_n14006259829",
@@ -1045,7 +1003,16 @@
 "latitude": 19.0565005,
 "longitude": 72.847593,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "no",
+"shelter": "no",
+"lit": "yes",
+"ref": "18140",
+"name:mr": "एमआयजी वहासात",
+"departures_board": "no"
+}
 },
 {
 "stop_id": "OSM_n14006259838",
@@ -1053,7 +1020,15 @@
 "latitude": 19.0603205,
 "longitude": 72.8477381,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"name:mr": "चेतना महाविद्यालय",
+"departures_board": "no"
+}
 },
 {
 "stop_id": "OSM_n14006259839",
@@ -1061,7 +1036,15 @@
 "latitude": 19.0600947,
 "longitude": 72.8477331,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"name:mr": "चेतना महाविद्यालय",
+"departures_board": "no"
+}
 },
 {
 "stop_id": "OSM_n14006259840",
@@ -1069,102 +1052,84 @@
 "latitude": 19.0599804,
 "longitude": 72.8477331,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n14026395773",
-"name": "Vidyanagari Canteen",
-"latitude": 19.070953,
-"longitude": 72.8593974,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n14026395774",
-"name": "A D Modi Institute",
-"latitude": 19.0695192,
-"longitude": 72.8594038,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n14026395775",
-"name": "Mahatma Phule Bhavan",
-"latitude": 19.0692211,
-"longitude": 72.8569228,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n14026395776",
-"name": "Dr. Ambedkar Bhavan",
-"latitude": 19.0723016,
-"longitude": 72.8545281,
-"accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_n14380653710",
-"name": "Paradise Cinema",
-"latitude": 19.0373181,
-"longitude": 72.8423452,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"bench": "yes",
+"shelter": "yes",
+"lit": "yes",
+"name:mr": "चेतना महाविद्यालय",
+"departures_board": "no"
+}
 },
 {
 "stop_id": "OSM_w107303404",
 "name": "Bandra Terminus",
-"latitude": 19.062388300000002,
-"longitude": 72.8409178311586,
+"latitude": 19.062837755,
+"longitude": 72.84122767,
 "accessibility_status": "unknown",
-"source": "osm"
-},
-{
-"stop_id": "OSM_w237027559",
-"name": "Bandra Reclamation Bus Station",
-"latitude": 19.04799775,
-"longitude": 72.82671121231894,
-"accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "train",
+"tags": {
+"operator": "WR",
+"network": "IR",
+"ref": "BDTS",
+"name:hi": "बांद्रा टर्मिनस"
+}
 },
 {
 "stop_id": "OSM_w339531325",
 "name": "Bandra East",
-"latitude": 19.0559213,
-"longitude": 72.84507720541248,
+"latitude": 19.05596735,
+"longitude": 72.84502745,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_w434887902",
 "name": "Bandra Bus Station (W)",
-"latitude": 19.05398005,
-"longitude": 72.83972574647743,
+"latitude": 19.054041344444446,
+"longitude": 72.83968434444445,
 "accessibility_status": "yes",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {
+"wheelchair": "yes",
+"operator": "BEST"
+}
 },
 {
 "stop_id": "OSM_w1149824741",
 "name": "Bandra Colony",
-"latitude": 19.0615344,
-"longitude": 72.8506771944025,
+"latitude": 19.061521133333333,
+"longitude": 72.85065215,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_w1299175077",
 "name": "Mahim Bus Depot",
-"latitude": 19.04309225,
-"longitude": 72.8405390423481,
+"latitude": 19.04309934,
+"longitude": 72.84050818,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 },
 {
 "stop_id": "OSM_w1394097474",
 "name": "Dharavi T-junction",
-"latitude": 19.04754775,
-"longitude": 72.85278014841623,
+"latitude": 19.0475429,
+"longitude": 72.8527663,
 "accessibility_status": "unknown",
-"source": "osm"
+"source": "osm",
+"mode": "bus",
+"tags": {}
 }
 ]
