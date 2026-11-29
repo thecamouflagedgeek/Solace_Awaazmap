@@ -23,6 +23,7 @@ mobile/lib/l10n/app_localizations*.dart
 
 # Member 1 backend
 backend/cache/
+backend/data/mumbai/
 backend/data/raw/osm_network.graphml
 backend/data/raw/gtfs/*
 !backend/data/raw/gtfs/.gitkeep

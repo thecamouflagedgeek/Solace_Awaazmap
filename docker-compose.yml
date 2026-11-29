@@ -11,6 +11,7 @@ services:
       SEED_DEMO_USER: "1"        # fictional demo profile only; set to 0 for a clean database
     volumes:
       - awaaz_storage:/app/storage                          # SQLite database persists across restarts
+      - ./backend/data/mumbai:/app/data/mumbai              # city walking tiles (build with scripts/build_mumbai.py)
       - ./backend/data/raw/gtfs:/app/data/raw/gtfs:ro       # drop a real GTFS feed here, then run import_gtfs
     restart: unless-stopped
 

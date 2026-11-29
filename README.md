@@ -15,6 +15,15 @@ docker compose down                            # stop; add -v to also delete the
 ```
 The first start needs no internet: the routing graph and reference data ship in `backend/data/` and load into a fresh SQLite database (`backend/scripts/bootstrap.py`). Set `SEED_DEMO_USER=0` in `docker-compose.yml` for an empty user table. From a phone on the same network use `http://<your-computer-ip>:8000`.
 
+## Mumbai city data
+The app covers Greater Mumbai and nearby using an OpenStreetMap extract. The generated data (15 MB of walking tiles, a 30 MB elevation download, the transport network and about 35,000 places, facilities and stops in the database) is not committed. Build it once:
+```
+cd backend && .venv/bin/python scripts/build_mumbai.py      # downloads a 27 MB extract and builds in about 20 seconds
+# in Docker (tiles are stored in backend/data/mumbai on your computer):
+docker compose run --rm api python scripts/build_mumbai.py
+```
+Without it the app falls back to the small Bandra pilot. Most Mumbai stops have no accessibility tag in OpenStreetMap, so many show "unknown".
+
 ## Run the backend locally
 ```
 cd backend && python -m venv .venv && .venv/bin/pip install -r requirements.txt

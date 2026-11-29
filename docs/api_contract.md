@@ -56,3 +56,28 @@ Formats follow the Flutter models in `mobile/lib/models`. Extra fields are addit
 - **Destinations** (`GET /destinations/resolve?q&lat&lon&user_id&limit`): for the `navigate` voice intent. Returns `interpreted_category`, `candidates` (name, type, latitude, longitude, distance_m, accessibility_status) and `needs_confirmation`. Reads category words in en/hi/mr from `backend/data/aliases.json` (draft; needs native-speaker review).
 - **Transport** (`POST /transport/route`): `legs` where each leg has `mode`, `from`, `to`, `accessible` (true, false or null for unknown) plus richer fields; `limitations[]` to read aloud when boarding accessibility or timetables are unknown; `fully_verified`.
 - **Rescue packet helper**: `services.rescue_geo.rescue_geo_context(graph, landmarks, facilities, lat, lon)` returns `nearest_landmark`, `nearby_barriers`, `nearby_accessible_access`, `nearest_hospital` and a `data_note`. Member 2's rescue-packet route can call it with `app.state.graph`; map it onto `barriers` and `accessible_entrances`.
+
+## City-wide update (Mumbai)
+
+- **Coverage:** walking routes and search cover Greater Mumbai and nearby (OSM extract, see `data_sources.md`). `/api/health/details` reports `coverage: "tiles"` (city) or `"legacy"` (Bandra fallback).
+- **Route errors** (404, `detail.code`): `origin_outside_coverage`, `destination_outside_coverage`, `too_far` (more than about 14 km on foot), plus the existing `accessibility_constraints` / `unreachable` / `routing_not_ready`.
+- `GET /landmarks/search` and `GET /destinations/resolve` accept the user's `lat`/`lon` and rank by distance; unrelated text returns no candidates.
+- `GET /destinations/resolve` understands transport words (`station`, `metro`, `bus stop`, `monorail`, `ferry`) and uses extra words as a name filter ("Dadar station" finds the stop named Dadar). Candidates for stops carry `stop_id` and `mode`.
+- `GET /transport/stops?lat&lon&mode=train|metro|monorail|bus|ferry&limit&radius_m`: each stop has `mode`, `accessibility_status` (OSM wheelchair tag mapped to yes/limited/no/unknown) and `distance_m`.
+- `GET /transport/stops/{stop_id}/accessibility`: `stop.mode`; feature `type` now also includes `shelter`, `information_display`, `audio_announcements`, `tactile_map`. A lift that is mapped counts as `available` unless tagged wheelchair=no. Only features within 150 m of the stop count toward `summary.step_free`. If the caller's `from_lat/from_lon` is outside the map or too far, the station is still returned with `access_route_error`.
+- `GET /infrastructure` takes `lat`, `lon`, `radius_m` (default Bandra, 600 m).
+- `POST /transport/route` prefers a train, metro or monorail station within 2 km of each end, otherwise the nearest stop; the transit leg has `transit_mode`.
+
+## Public transport and slope updates
+
+- `POST /api/transit/journeys` (same body as `/navigation/route`): `{"journeys": [...], "limitations": [...], "requirements_applied": {...}}`.
+  Each journey has `id` (`best`, `fastest`, `no_train`, `no_bus`, `fewest_changes`), `minutes`, `changes`, `walk_m`, `relaxed_access`,
+  `accessibility` (`level`, `step_free_requested`, `issues[]` with `code` limited|unknown|not_accessible, `roles` board|alight|change, `station`, `stop_id`),
+  `legs[]` and a combined `geometry`. A **walk** leg has `role` access|transfer|egress, `distance_m`, `minutes`, `stairs_present`, `instructions`, `geometry`
+  (`error` and `estimated` when no walking route exists). A **ride** leg has `mode`, `line`, `ref`, `operator`, `towards`, `from`, `to`, `stops`, `intermediate`,
+  `minutes`, `wait_minutes`. Stations carry `level` (reported|limited|unknown|not_accessible), `features` and `stop_id` (use it with `/transport/stops/{id}/accessibility`).
+  For step-free users stations tagged not accessible are not used to board, alight or change unless nothing else exists (`relaxed_access: true`).
+  There are **no timetables**: times are estimates (`limitations` contains `no_timetable`, `times_estimated`).
+  Errors: `404 no_transit_route`, `503 transit_not_ready`.
+- Walking routes now also return `max_slope_percent`, `max_slope_source` (`survey` | `osm` | `dem`; `dem` means estimated from elevation data),
+  `steep_m` (metres at 6% or more), `rough_surface_m`, and the same for the shortest route under `comparison.shortest`.

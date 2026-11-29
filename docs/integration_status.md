@@ -66,3 +66,19 @@ The Home voice chooser opens a microphone-first chat with editable speech input,
 | Rescue packet geography | Helper ready | `services/rescue_geo.py`, not yet wired into Member 2's route |
 | Sugamya Bharat, ABDM/ABHA | Not investigated | Proposed only |
 | Docker | Working | `docker compose up --build`; first start needs no internet |
+
+### Update: city-wide Mumbai coverage
+| Area | Status | Notes |
+|---|---|---|
+| Walking routes | **Greater Mumbai and nearby** | Tiles built by `scripts/build_mumbai.py`; routes up to about 14 km; Bandra fallback graph if tiles are absent |
+| Place search and destinations | Mumbai-wide | OSM names and aliases (en/hi/mr aliases are a draft); see `data_sources.md` for what OSM lacks |
+| Train, metro, monorail, bus, ferry stops | Mumbai-wide | Accessibility features come from OSM tags; most stops are `unknown` |
+| Station features (lifts, ramps, tactile paving, entrances, toilets, stairs, benches, shelters) | Mumbai-wide where OSM has them | Each feature has distance and direction; survey rows marked demo are flagged |
+| Timetables | Not available | No Mumbai GTFS feed found |
+
+### Update: public transport journeys and slopes
+| Area | Status | Notes |
+|---|---|---|
+| Journey planning (train, metro, bus, ferry) | Working, estimates only | Lines come from OSM route relations: 31 suburban train lines, 15 metro lines, 87 bus routes (of 886 bus relations, only 87 have usable stop data). No timetables, so no live or scheduled times |
+| Accessibility in journeys | Working | From OSM wheelchair tags and nearby lifts or entrances; most stations are `unknown` and the app says so |
+| Slope avoidance | Working, estimated | 30 m elevation data; cannot see short steep sections; see `data_sources.md` |
