@@ -92,6 +92,11 @@ class RouteModel {
     this.shortestDistanceM,
     this.shortestHasStairs,
     this.accessibilityDetail,
+    this.maxSlopePercent,
+    this.slopeEstimated = false,
+    this.steepM,
+    this.roughM,
+    this.shortestMaxSlopePercent,
   });
 
   factory RouteModel.fromJson(Map<String, dynamic> json) => RouteModel(
@@ -119,6 +124,14 @@ class RouteModel {
       _ => null,
     },
     accessibilityDetail: json['accessibility_detail'] as String?,
+    maxSlopePercent: json['max_slope_percent'] as num?,
+    slopeEstimated: json['max_slope_source'] == 'dem',
+    steepM: (json['steep_m'] as num?)?.round(),
+    roughM: (json['rough_surface_m'] as num?)?.round(),
+    shortestMaxSlopePercent: switch (json['comparison']) {
+      {'shortest': {'max_slope_percent': final num slope}} => slope,
+      _ => null,
+    },
     instructions: (json['instructions'] as List<dynamic>)
         .map((item) => RouteInstruction.fromJson(item as Map<String, dynamic>))
         .toList(),
@@ -136,6 +149,9 @@ class RouteModel {
   final num? shortestDistanceM;
   final bool? shortestHasStairs;
   final String? accessibilityDetail;
+  final num? maxSlopePercent, shortestMaxSlopePercent;
+  final bool slopeEstimated;
+  final int? steepM, roughM;
   final List<RouteInstruction> instructions;
 
   Map<String, dynamic> toJson() => {

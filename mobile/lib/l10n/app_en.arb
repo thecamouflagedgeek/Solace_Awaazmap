@@ -238,11 +238,11 @@
   "accountUnavailable": "The request could not be completed. Check your connection and try again.",
   "accountFullName": "Full name",
   "accountEmail": "Email address",
-  "accountMobile": "Mobile number with country code",
-  "accountBirth": "Date of birth (YYYY-MM-DD)",
+  "accountMobile": "Mobile number",
+  "accountBirth": "Date of birth",
   "accountGender": "Gender (optional)",
   "accountCity": "City",
-  "accountPhoneRule": "Enter a phone number starting with + and the country code.",
+  "accountPhoneRule": "Choose a country and enter a valid mobile number.",
   "accountEmailRule": "Enter a valid email address.",
   "accountEditProfile": "Edit profile",
   "accountEditContact": "Edit emergency contact",
@@ -334,7 +334,7 @@
   "chatListen": "Read answer aloud",
   "chatResources": "Official resources",
   "chatUnverified": "Live sources could not be checked. Treat this as general guidance.",
-  "navPilot": "Bandra West routing pilot",
+  "navPilot": "Mumbai step-free walking routes",
   "navPickOrigin": "Tap the map to set your start.",
   "navPickEnd": "Tap the map to set your destination.",
   "navPinStart": "Pin start",
@@ -343,9 +343,9 @@
   "navGpsUnavailable": "Location unavailable. Check permissions or choose a pin.",
   "navGpsWaiting": "Waiting for an accurate GPS fix",
   "navSearch": "Find a place",
-  "navNoPlaces": "No matches in the pilot. Try another name or choose a pin.",
+  "navNoPlaces": "No matching place found in the Mumbai map data. Try another name, or tap a point on the map.",
   "navFailure": "Could not reach the routing service. Try again.",
-  "navNoRoute": "No route matches these points and requirements in the pilot.",
+  "navNoRoute": "No route matches these points and requirements.",
   "navFindRoute": "Find my route",
   "navCompare": "Compare shortest path",
   "navStart": "Start guidance",
@@ -376,8 +376,8 @@
   "navPilotRoute": "Try a Bandra pilot route",
   "navPilotOrigin": "Bandra pilot start",
   "navPilotDestination": "Bandra pilot destination",
-  "navOriginOutside": "Your start is outside the mapped area. Pick a start near Bandra West station.",
-  "navDestinationOutside": "That destination is outside the mapped area. Pick a place near Bandra West station.",
+  "navOriginOutside": "Your start is outside the mapped area (Greater Mumbai and nearby). Choose a start inside it, or try the Bandra example route.",
+  "navDestinationOutside": "That destination is outside the mapped area (Greater Mumbai and nearby). Choose a place inside it.",
   "navBackendMissing": "The connected server has no navigation endpoint. Start the current AwaazMap backend.",
   "navGraphMissing": "Walking map data is unavailable on the server.",
   "navRetryGps": "Retry GPS",
@@ -400,5 +400,272 @@
   "sosSirenPlaying": "Test siren playing",
   "sosSirenStop": "Stop siren",
   "sosSirenPlay": "Play test siren",
-  "sosSirenUnavailable": "The test siren could not play. Tap Play test siren to retry."
+  "sosSirenUnavailable": "The test siren could not play. Tap Play test siren to retry.",
+  "accountCountryCode": "Country",
+  "accountSearchCountry": "Search country or code",
+  "accountBirthRequired": "Choose your date of birth from the calendar.",
+  "navFromHint": "Starting point",
+  "navToHint": "Destination",
+  "navYourLocation": "Your location",
+  "navSwap": "Swap start and destination",
+  "transportChooseStop": "Choose a station or stop",
+  "transportNoStops": "No stations or stops found near this location in the Mumbai data.",
+  "transportLoadError": "Could not load station access information. Try again.",
+  "transportReload": "Try again",
+  "transportStatusVerified": "Step-free access verified on site",
+  "transportStatusReported": "Reported step-free in map data, not verified on site",
+  "transportStatusDemo": "Demonstration data only, not verified",
+  "transportStatusUnknown": "Step-free access unknown. Ask station staff before you travel.",
+  "transportStatusLimited": "Limited step-free access reported",
+  "transportStatusNone": "Map data says this stop is not step-free",
+  "transportFeaturesTitle": "Accessibility features at this stop",
+  "transportFeaturesNone": "No accessibility features are recorded near this stop.",
+  "featLift": "Lift",
+  "featLiftBroken": "Lift (out of order)",
+  "featLiftUnknown": "Lift (status unknown)",
+  "featRamp": "Ramp",
+  "featRampSteep": "Ramp (steeper than 1:12)",
+  "featEntrance": "Accessible entrance",
+  "featEntranceUnknown": "Entrance (accessibility unknown)",
+  "featEntranceNo": "Entrance (not accessible)",
+  "featToilet": "Accessible toilet",
+  "featToiletUnknown": "Toilet (accessibility unknown)",
+  "featRest": "Resting place",
+  "featTactile": "Tactile paving",
+  "featStairs": "Stairs (avoid)",
+  "dirN": "north",
+  "dirNE": "north-east",
+  "dirE": "east",
+  "dirSE": "south-east",
+  "dirS": "south",
+  "dirSW": "south-west",
+  "dirW": "west",
+  "dirNW": "north-west",
+  "transportWhere": "{metres} m {direction} of the stop",
+  "@transportWhere": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "transportBadgeDemo": "Demo data",
+  "transportBadgeUnverified": "Not verified on site",
+  "transportBadgeVerified": "Verified on site",
+  "transportAvoidTitle": "Getting there without steps",
+  "transportAvoidAdvice": "Avoid the stairs marked above. Use a lift or ramp where one is recorded, and ask station staff for help.",
+  "transportAlternativesTitle": "Nearest stops with recorded step-free access",
+  "transportNoAlternatives": "No stop with recorded step-free access was found nearby.",
+  "transportWalk": "{metres} m step-free walk, about {minutes} min",
+  "@transportWalk": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "transportNoWalkRoute": "No step-free walking route recorded",
+  "transportRouteTitle": "Step-free route from your location",
+  "transportStairsWarning": "The shortest walk ({metres} m) uses stairs. This route avoids them.",
+  "@transportStairsWarning": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "transportHelpTitle": "Need help?",
+  "transportHelpNote": "Ask about wheelchair assistance and accessible facilities. Availability varies by station.",
+  "transportCall": "Call 139 (Indian Railways helpline)",
+  "transportDataNote": "Based on map data and the survey. Demo entries are for demonstration only. Confirm at the station.",
+  "navTooFar": "That is too far to walk. Plan part of the journey by train, metro or bus.",
+  "modeAll": "All",
+  "modeTrain": "Train",
+  "modeMetro": "Metro",
+  "modeMonorail": "Monorail",
+  "modeBus": "Bus",
+  "modeFerry": "Ferry",
+  "featShelter": "Shelter",
+  "featInfoDisplay": "Information display",
+  "featAudio": "Audio announcements",
+  "featTactileMap": "Tactile map",
+  "navModeWalk": "Walk",
+  "navModeTransit": "Public transport",
+  "transitTitle": "Public transport journey",
+  "transitNoRoute": "No public transport journey found between these points.",
+  "transitNotReady": "Public transport data is not available on this server yet.",
+  "transitBest": "Best for you",
+  "transitBestStepFree": "Best step-free option",
+  "transitFastest": "Fastest (may not be step-free)",
+  "transitNoTrain": "Without trains",
+  "transitNoBus": "Without buses",
+  "transitFewest": "Fewest changes",
+  "transitMinutes": "{minutes} min",
+  "@transitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "transitWalkTotal": "walk {metres} m",
+  "@transitWalkTotal": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "transitChanges": "{count, plural, =0{no changes} =1{1 change} other{{count} changes}}",
+  "transitStops": "{count, plural, =1{1 stop} other{{count} stops}} · {minutes} min",
+  "transitWalkTo": "Walk {metres} m to {place}",
+  "@transitWalkTo": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "transitWalkFromStation": "Walk {metres} m from {place} to your destination",
+  "@transitWalkFromStation": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "transitChange": "Change: walk {metres} m to {place}",
+  "@transitChange": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "transitTowards": "towards {place}",
+  "@transitTowards": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "transitStairsWalk": "Stairs on this walk",
+  "transitStepFreeWalk": "Step-free walk",
+  "transitWalkEstimate": "No walking route found here; straight-line estimate",
+  "transitLevelReported": "Step-free access reported",
+  "transitLevelLimited": "Limited step-free access",
+  "transitLevelUnknown": "Step-free access unknown",
+  "transitLevelNone": "Not step-free",
+  "transitIssuesTitle": "Check before you travel",
+  "transitIssueNone": "{station}: not step-free in map data",
+  "@transitIssueNone": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "transitIssueUnknown": "{station}: no step-free information",
+  "@transitIssueUnknown": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "transitIssueLimited": "{station}: limited step-free access",
+  "@transitIssueLimited": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "transitRelaxed": "Every option uses a station that is not step-free. Ask station staff for help or call 139.",
+  "transitEstimate": "Times are estimates. No timetables are available, so train, metro and bus times are not live. Accessibility comes from map data and may be incomplete.",
+  "transitStationDetails": "Station details",
+  "transitOptions": "Ways to go",
+  "transitBoard": "Board",
+  "transitGetOff": "Get off",
+  "transitVia": "via {stations}",
+  "@transitVia": {
+    "placeholders": {
+      "stations": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@transitStops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "routeSlopeMax": "Steepest section: about {percent}%",
+  "@routeSlopeMax": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "routeSlopeEstimated": "Steepest section: about {percent}% (estimated from elevation data)",
+  "@routeSlopeEstimated": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "routeSlopeSteep": "{metres} m of this route is steep (6% or more)",
+  "@routeSlopeSteep": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "routeSlopeAvoided": "The shortest route would climb up to {percent}%. This route avoids that.",
+  "@routeSlopeAvoided": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "routeRough": "{metres} m of rough or unpaved surface",
+  "@routeRough": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  }
 }

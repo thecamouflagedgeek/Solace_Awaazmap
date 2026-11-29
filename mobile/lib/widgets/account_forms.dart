@@ -5,6 +5,8 @@ import '../l10n/app_localizations.dart';
 import '../models/account.dart';
 import '../providers/app_provider.dart';
 import '../services/api_service.dart';
+import 'birth_date_field.dart';
+import 'country_phone_field.dart';
 
 Future<void> applyAccountLanguage(AppProvider app, String language) async {
   try {
@@ -82,29 +84,12 @@ class PersonalFields {
             ? null
             : l.accountEmailRule,
       ),
-      accountField(
-        phone,
-        l.accountMobile,
-        l,
-        keyboard: TextInputType.phone,
+      CountryPhoneField(
+        controller: phone,
+        label: l.accountMobile,
         validate: (value) => phoneError(value, l),
       ),
-      accountField(
-        birth,
-        l.accountBirth,
-        l,
-        keyboard: TextInputType.datetime,
-        validate: (value) {
-          try {
-            final date = DateFormat('yyyy-MM-dd')
-                .parseStrict(value?.trim() ?? '');
-            if (date.year >= 1900 && !date.isAfter(DateTime.now())) return null;
-          } on FormatException {
-            // Show the same hint for malformed or out-of-range dates.
-          }
-          return l.accountBirth;
-        },
-      ),
+      BirthDateField(controller: birth, label: l.accountBirth),
       accountField(gender, l.accountGender, l, required: false),
       accountField(city, l.accountCity, l),
     ];

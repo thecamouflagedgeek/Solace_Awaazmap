@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/route_model.dart';
+import '../models/transit_model.dart';
 import '../models/user_profile.dart';
 import '../models/voice_intent.dart';
 import '../providers/app_provider.dart';
@@ -30,19 +31,45 @@ class DestinationScreen extends StatefulWidget {
 }
 
 class _DestinationScreenState extends State<DestinationScreen> {
+  final _from = TextEditingController();
   final _query = TextEditingController();
+  final _fromFocus = FocusNode(), _toFocus = FocusNode();
   final _map = MapController();
+  Timer? _debounce;
+  final _bannerKey = GlobalKey();
+  String? _shownMessage;
+  (LatLng?, LatLng?)? _mapKey;
+  Widget? _mapCache;
   NavigationPlace? _start, _end;
   List<NavigationPlace> _results = const [];
   bool _pinEnd = false,
       _loading = false,
+      _searching = false,
+      _resultsForStart = false,
       _initialized = false,
       _mapReady = false;
   bool _stepFree = false, _wheelchair = false, _avoidSteep = false;
+  bool _transit = false;
   String? _message;
   AppLocalizations get l10n => AppLocalizations.of(context)!;
   NavigationService get service =>
       NavigationService(context.read<AppProvider>().api);
+
+  @override
+  void initState() {
+    super.initState();
+    _fromFocus.addListener(_focusChanged);
+    _toFocus.addListener(_focusChanged);
+  }
+
+  void _focusChanged() {
+    if (!mounted) return;
+    setState(() {
+      if (_fromFocus.hasFocus) _pinEnd = false;
+      if (_toFocus.hasFocus) _pinEnd = true;
+      _results = const [];
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -94,6 +121,10 @@ class _DestinationScreenState extends State<DestinationScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
+    _fromFocus.dispose();
+    _toFocus.dispose();
+    _from.dispose();
     _query.dispose();
     _map.dispose();
     super.dispose();
@@ -102,19 +133,43 @@ class _DestinationScreenState extends State<DestinationScreen> {
   void _select(NavigationPlace place, {required bool destination}) {
     setState(() {
       _message = null;
+      _results = const [];
       if (destination) {
         _end = place;
         _query.text = place.name;
-        _results = const [];
       } else {
         _start = place;
+        _from.text = place.name;
         _pinEnd = true;
       }
     });
   }
 
+  void _swap() {
+    _debounce?.cancel();
+    setState(() {
+      final start = _start, from = _from.text;
+      _start = _end;
+      _end = start;
+      _from.text = _query.text;
+      _query.text = from;
+      _results = const [];
+      _message = null;
+    });
+  }
+
+  /// After choosing a suggestion: jump to the destination box if it is empty,
+  /// otherwise close the keyboard so the map is visible.
+  void _afterPick({required bool wasStart}) {
+    if (wasStart && _end == null && _query.text.trim().isEmpty) {
+      _toFocus.requestFocus();
+    } else {
+      FocusScope.of(context).unfocus();
+    }
+  }
+
   Future<void> _gps() async {
-    final label = l10n.navGps;
+    final label = l10n.navYourLocation;
     final failure = l10n.navGpsUnavailable;
     setState(() {
       _loading = true;
@@ -140,41 +195,109 @@ class _DestinationScreenState extends State<DestinationScreen> {
     }
   }
 
-  Future<void> _search() async {
-    final query = _query.text.trim();
-    if (_loading || query.isEmpty) return;
+  void _onTyped({required bool start}) {
+    // Typing must stay cheap: rebuild only when something visible changes.
+    final stale = (start ? _start : _end) != null || _message != null;
+    if (start) {
+      _start = null;
+    } else {
+      _end = null;
+    }
+    _message = null;
+    _debounce?.cancel();
+    final text = (start ? _from : _query).text.trim();
+    if (text.length < 2) {
+      if (stale || _results.isNotEmpty) {
+        setState(() => _results = const []);
+      }
+      return;
+    }
+    if (stale) setState(() {});
+    _debounce = Timer(
+      const Duration(milliseconds: 450),
+      () => _suggest(text, forStart: start),
+    );
+  }
+
+  /// Search for whichever box is active (used by the keyboard search key).
+  Future<void> _search() {
+    _debounce?.cancel();
+    final forStart = _fromFocus.hasFocus;
+    return _suggest(
+      (forStart ? _from : _query).text.trim(),
+      forStart: forStart,
+    );
+  }
+
+  Future<void> _suggest(String query, {required bool forStart}) async {
+    if (query.isEmpty) return;
     final failure = l10n.navFailure;
     final noResults = l10n.navNoPlaces;
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _loading = true;
-      _message = null;
-      _results = const [];
-    });
+    setState(() => _searching = true);
     try {
       final matches = await service.findPlaces(
         query,
         _start?.point ?? bandraPilot,
       );
-      if (!mounted || _query.text.trim() != query) return;
+      if (!mounted || (forStart ? _from : _query).text.trim() != query) return;
       setState(() {
         _results = matches;
+        _resultsForStart = forStart;
         _message = matches.isEmpty ? noResults : null;
       });
     } on Exception {
       if (mounted) setState(() => _message = failure);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() => _searching = false);
     }
   }
 
+  /// A typed place the user never tapped from the list: use the best match.
+  Future<NavigationPlace?> _resolveTyped(
+    TextEditingController box,
+    LatLng origin,
+  ) async {
+    final text = box.text.trim();
+    if (text.isEmpty) return null;
+    final matches = await service.findPlaces(text, origin);
+    if (matches.isEmpty) return null;
+    box.text = matches.first.name;
+    return matches.first;
+  }
+
   Future<void> _plan() async {
-    final start = _start, end = _end;
-    if (start == null || end == null) {
-      setState(() => _message = l10n.navSelectPoints);
+    if (_loading) return;
+    FocusScope.of(context).unfocus();
+    _debounce?.cancel();
+    final strings = l10n;
+    setState(() {
+      _loading = true;
+      _message = null;
+      _results = const [];
+    });
+    NavigationPlace? start, end;
+    try {
+      start = _start ??= await _resolveTyped(_from, bandraPilot);
+      end = _end ??= await _resolveTyped(_query, start?.point ?? bandraPilot);
+    } on Exception {
+      if (mounted) {
+        setState(() {
+          _message = strings.navFailure;
+          _loading = false;
+        });
+      }
       return;
     }
-    final strings = l10n;
+    if (!mounted) return;
+    if (start == null || end == null) {
+      setState(() {
+        _loading = false;
+        _message = _from.text.trim().isEmpty || _query.text.trim().isEmpty
+            ? strings.navSelectPoints
+            : strings.navNoPlaces;
+      });
+      return;
+    }
     final failure = strings.navFailure, noRoute = strings.navNoRoute;
     final request = NavigationRequest(
       source: GeoPoint(
@@ -192,10 +315,28 @@ class _DestinationScreenState extends State<DestinationScreen> {
         avoidSteepSlopes: _avoidSteep,
       ),
     );
-    setState(() {
-      _loading = true;
-      _message = null;
-    });
+    if (_transit) {
+      try {
+        final journeys = await service.requestJourneys(request);
+        if (!mounted) return;
+        unawaited(
+          Navigator.pushNamed(
+            context,
+            '/transit-journeys',
+            arguments: TransitPlan(journeys, start, end),
+          ),
+        );
+      } on ApiException catch (error) {
+        if (mounted) {
+          setState(() => _message = routeFailure(error, strings));
+        }
+      } on Exception {
+        if (mounted) setState(() => _message = failure);
+      } finally {
+        if (mounted) setState(() => _loading = false);
+      }
+      return;
+    }
     try {
       final route = await service.requestRoute(request);
       if (!mounted) return;
@@ -240,26 +381,62 @@ class _DestinationScreenState extends State<DestinationScreen> {
     }
   }
 
+  /// The same map instance is reused while the markers are unchanged, so typing
+  /// in the boxes does not rebuild the (expensive) map on every keystroke.
+  Widget _mapWidget() {
+    final key = (_start?.point, _end?.point);
+    if (_mapCache == null || _mapKey != key) {
+      _mapKey = key;
+      _mapCache = OsmRouteMap(
+        controller: _map,
+        start: _start?.point,
+        end: _end?.point,
+        onReady: () {
+          if (mounted) setState(() => _mapReady = true);
+        },
+        onTap: (point) {
+          if (!_loading) {
+            _select(
+              NavigationPlace(l10n.navAtMapPoint, point),
+              destination: _pinEnd,
+            );
+          }
+        },
+      );
+    }
+    return RepaintBoundary(child: _mapCache);
+  }
+
+  /// A new message scrolls into view; otherwise it can sit behind the pinned button and the
+  /// user sees nothing happen.
+  void _revealMessage() {
+    if (_message == _shownMessage) return;
+    _shownMessage = _message;
+    if (_message == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _bannerKey.currentContext;
+      if (mounted && context != null) {
+        unawaited(
+          Scrollable.ensureVisible(
+            context,
+            duration: const Duration(milliseconds: 250),
+            alignment: 0.2,
+          ),
+        );
+      }
+    });
+  }
+
   @override
-  Widget build(BuildContext context) => DirectionsLayout(
+  Widget build(BuildContext context) {
+    _revealMessage();
+    return _layout();
+  }
+
+  Widget _layout() => DirectionsLayout(
     title: l10n.navDirectionsTitle,
     bottom: const MainTabs(selected: 1),
-    map: OsmRouteMap(
-      controller: _map,
-      start: _start?.point,
-      end: _end?.point,
-      onReady: () {
-        if (mounted) setState(() => _mapReady = true);
-      },
-      onTap: (point) {
-        if (!_loading) {
-          _select(
-            NavigationPlace(l10n.navAtMapPoint, point),
-            destination: _pinEnd,
-          );
-        }
-      },
-    ),
+    map: _mapWidget(),
     action: DirectionAction(
       label: l10n.navFindRoute,
       icon: Icons.alt_route,
@@ -278,78 +455,182 @@ class _DestinationScreenState extends State<DestinationScreen> {
           ),
         ],
       ),
-      if (_loading) const LinearProgressIndicator(),
       if (_message != null)
         Semantics(
           liveRegion: true,
-          child: Text(
-            _message!,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          child: Container(
+            key: _bannerKey,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFDECEA),
+              border: Border.all(color: const Color(0xFFB3261E), width: 2),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Color(0xFFB3261E)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _message!,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      // A fixed-height slot, so showing the bar never shifts the boxes below it
+      // (a shift rebuilds them, drops focus and closes the keyboard).
+      SizedBox(
+        height: 4,
+        child: _loading || _searching ? const LinearProgressIndicator() : null,
+      ),
+      DirectionCard(
+        key: const ValueKey('from-to-card'),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(top: 16),
+              child: Column(
+                children: [
+                  Icon(Icons.trip_origin, size: 20, color: Color(0xFF1A73E8)),
+                  SizedBox(height: 4),
+                  Icon(Icons.more_vert, size: 16),
+                  SizedBox(height: 4),
+                  Icon(Icons.place, size: 24, color: Color(0xFFD93025)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                children: [
+                  TextField(
+                    controller: _from,
+                    focusNode: _fromFocus,
+                    textInputAction: TextInputAction.next,
+                    onChanged: (_) => _onTyped(start: true),
+                    onSubmitted: (_) => _search(),
+                    decoration: InputDecoration(
+                      labelText: l10n.navFromHint,
+                      suffixIcon: IconButton(
+                        tooltip: l10n.navGps,
+                        onPressed: _loading ? null : _gps,
+                        icon: const Icon(Icons.my_location),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _query,
+                    focusNode: _toFocus,
+                    textInputAction: TextInputAction.search,
+                    onChanged: (_) => _onTyped(start: false),
+                    onSubmitted: (_) => _search(),
+                    decoration: InputDecoration(
+                      labelText: l10n.navToHint,
+                      prefixIcon: IconButton(
+                        tooltip: l10n.voiceDestination,
+                        onPressed: _loading
+                            ? null
+                            : () async {
+                                final changed = await showVoiceEntry(
+                                  context,
+                                  _query,
+                                );
+                                if (!mounted || !changed) return;
+                                setState(() => _end = null);
+                                _toFocus.requestFocus();
+                                await _search();
+                              },
+                        icon: const Icon(Icons.mic_none),
+                      ),
+                      suffixIcon: IconButton(
+                        tooltip: l10n.navSearch,
+                        onPressed: _loading ? null : _search,
+                        icon: const Icon(Icons.search),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.navSwap,
+              onPressed: _loading ? null : _swap,
+              icon: const Icon(Icons.swap_vert),
+            ),
+          ],
+        ),
+      ),
+      SegmentedButton<bool>(
+        key: const Key('travel-mode'),
+        segments: [
+          ButtonSegment(
+            value: false,
+            icon: const Icon(Icons.directions_walk),
+            label: Text(l10n.navModeWalk),
+          ),
+          ButtonSegment(
+            value: true,
+            icon: const Icon(Icons.directions_transit_outlined),
+            label: Text(l10n.navModeTransit),
+          ),
+        ],
+        selected: {_transit},
+        onSelectionChanged: _loading
+            ? null
+            : (value) => setState(() => _transit = value.first),
+      ),
+      if (_fromFocus.hasFocus || _toFocus.hasFocus || _results.isNotEmpty)
+        DirectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_fromFocus.hasFocus)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.my_location,
+                    color: Color(0xFF1A73E8),
+                  ),
+                  title: Text(l10n.navYourLocation),
+                  onTap: _loading
+                      ? null
+                      : () async {
+                          await _gps();
+                          if (mounted && _start != null) {
+                            _afterPick(wasStart: true);
+                          }
+                        },
+                ),
+              for (final place in _results)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.place_outlined),
+                  title: Text(place.name),
+                  subtitle: place.distanceM == null
+                      ? null
+                      : Text('${place.distanceM!.round()} m'),
+                  onTap: () {
+                    final wasStart = _resultsForStart;
+                    _select(place, destination: !wasStart);
+                    if (_mapReady) _map.move(place.point, 17);
+                    _afterPick(wasStart: wasStart);
+                  },
+                ),
+            ],
           ),
         ),
       TextButton.icon(
         onPressed: _loading ? null : _pilot,
         icon: const Icon(Icons.map_outlined),
         label: Text(l10n.navPilotRoute),
-      ),
-      DirectionCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.trip_origin),
-              title: Text(_start?.name ?? l10n.navTapStart),
-              trailing: IconButton(
-                tooltip: l10n.navGps,
-                onPressed: _loading ? null : _gps,
-                icon: const Icon(Icons.my_location),
-              ),
-            ),
-            TextField(
-              controller: _query,
-              enabled: !_loading,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _search(),
-              onChanged: (_) => setState(() {
-                _end = null;
-                _results = const [];
-                _message = null;
-              }),
-              decoration: InputDecoration(
-                labelText: l10n.destinationLandmark,
-                prefixIcon: IconButton(
-                  tooltip: l10n.voiceDestination,
-                  onPressed: _loading
-                      ? null
-                      : () async {
-                          final changed = await showVoiceEntry(context, _query);
-                          if (!mounted || !changed) return;
-                          setState(() => _end = null);
-                          await _search();
-                        },
-                  icon: const Icon(Icons.mic_none),
-                ),
-                suffixIcon: IconButton(
-                  tooltip: l10n.navSearch,
-                  onPressed: _loading ? null : _search,
-                  icon: const Icon(Icons.search),
-                ),
-              ),
-            ),
-            for (final place in _results)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.place_outlined),
-                title: Text(place.name),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  _select(place, destination: true);
-                  if (_mapReady) _map.move(place.point, 17);
-                },
-              ),
-          ],
-        ),
       ),
       Text(_pinEnd ? l10n.navPickEnd : l10n.navPickOrigin),
       Wrap(

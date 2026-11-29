@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:awaazmap/screens/facilities_screen.dart';
+import 'package:awaazmap/screens/transport_screen.dart';
 import 'package:awaazmap/services/location_service.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -368,8 +369,12 @@ class NavigationApi extends HealthyApi {
       'stairs_present': false,
       'ramps_available': 1,
       'unknown_segments': 3,
+      'max_slope_percent': 4.2,
+      'max_slope_source': 'dem',
+      'steep_m': 120,
+      'rough_surface_m': 35,
       'comparison': {
-        'shortest': {'geometry': geometry},
+        'shortest': {'geometry': geometry, 'max_slope_percent': 11.0},
       },
       'instructions': [
         {'instruction': 'Walk towards Bandra Station', 'distance_m': 220},
@@ -378,10 +383,282 @@ class NavigationApi extends HealthyApi {
   }
 }
 
+/// Like NavigationApi but answers after a delay, as a real network does, so a frame is
+/// rendered while a search is in flight.
+class SlowNavigationApi extends NavigationApi {
+  @override
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    return super.request<T>(method, path, data: data, query: query);
+  }
+}
+
+class StationApi extends ApiService {
+  StationApi({this.level = 'demo'});
+  final String level;
+  final calls = <String>[];
+  final accessQueries = <Map<String, dynamic>>[];
+  final queries = <Map<String, dynamic>>[];
+
+  @override
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+  }) async {
+    calls.add(path);
+    if (path == '/transport/stops') {
+      queries.add(Map.of(query ?? const {}));
+      return {
+        'results': [
+          {
+            'stop_id': 'S1',
+            'name': 'Test Station',
+            'latitude': 19.05,
+            'longitude': 72.84,
+            'accessibility_status': 'unknown',
+            'distance_m': 40,
+          },
+        ],
+      } as T;
+    }
+    expect(path, '/transport/stops/S1/accessibility');
+    accessQueries.add(Map.of(query ?? const {}));
+    return {
+      'stop': {
+        'stop_id': 'S1',
+        'name': 'Test Station',
+        'latitude': 19.05,
+        'longitude': 72.84,
+        'accessibility_status': 'unknown',
+      },
+      'summary': {'step_free': level},
+      'features': [
+        {
+          'type': 'lift',
+          'status': 'available',
+          'distance_m': 45,
+          'direction': 'ne',
+          'verified': false,
+          'demo': true,
+        },
+        {
+          'type': 'stairs',
+          'status': 'avoid',
+          'distance_m': 20,
+          'direction': 'w',
+          'verified': false,
+          'demo': false,
+        },
+      ],
+      'alternatives': [
+        {
+          'name': 'Accessible Stop',
+          'straight_line_m': 120,
+          'step_free_route': {'distance_m': 210, 'minutes': 4},
+        },
+      ],
+      'access_route': null,
+      'access_route_error': null,
+      'help': {'phone': '139'},
+    } as T;
+  }
+}
+
+class TransitApi extends NavigationApi {
+  final journeyRequests = <Json>[];
+
+  Json _station(
+    String name,
+    String mode,
+    String level, {
+    List<String> features = const [],
+  }) => {
+    'id': 1,
+    'name': name,
+    'mode': mode,
+    'latitude': 19.1,
+    'longitude': 72.85,
+    'level': level,
+    'features': features,
+    'stop_id': 'S-$name',
+  };
+
+  @override
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+  }) async {
+    if (path != '/transit/journeys') {
+      return super.request<T>(method, path, data: data, query: query);
+    }
+    journeyRequests.add(data as Json);
+    final line = {
+      'type': 'LineString',
+      'coordinates': [
+        [72.85, 19.28],
+        [72.84, 19.12],
+        [72.82, 19.05],
+      ],
+    };
+    return {
+      'journeys': [
+        {
+          'id': 'best',
+          'minutes': 95,
+          'changes': 1,
+          'walk_m': 700,
+          'relaxed_access': false,
+          'accessibility': {
+            'level': 'unknown',
+            'step_free_requested': true,
+            'issues': [
+              {
+                'code': 'unknown',
+                'station': 'Andheri',
+                'roles': ['alight', 'change'],
+                'stop_id': 'S-Andheri',
+              },
+              {
+                'code': 'not_accessible',
+                'station': 'Bandra',
+                'roles': ['alight'],
+                'stop_id': 'S-Bandra',
+              },
+            ],
+          },
+          'geometry': line,
+          'legs': [
+            {
+              'type': 'walk',
+              'role': 'access',
+              'distance_m': 300,
+              'minutes': 5,
+              'stairs_present': false,
+              'instructions': [],
+              'geometry': line,
+              'to': _station(
+                'Mira Road',
+                'train',
+                'reported',
+                features: ['lift'],
+              ),
+            },
+            {
+              'type': 'ride',
+              'mode': 'train',
+              'line': 'Western Line (fast)',
+              'ref': 'W',
+              'towards': 'Churchgate',
+              'stops': 3,
+              'minutes': 32,
+              'intermediate': ['Dahisar', 'Borivali'],
+              'from': _station(
+                'Mira Road',
+                'train',
+                'reported',
+                features: ['lift'],
+              ),
+              'to': _station('Andheri', 'train', 'unknown'),
+              'geometry': line,
+            },
+            {
+              'type': 'walk',
+              'role': 'transfer',
+              'distance_m': 250,
+              'minutes': 6,
+              'stairs_present': true,
+              'instructions': [],
+              'geometry': line,
+              'from': _station('Andheri', 'train', 'unknown'),
+              'to': _station('Andheri Metro', 'metro', 'unknown'),
+            },
+            {
+              'type': 'ride',
+              'mode': 'metro',
+              'line': 'Line 1 (Versova → Ghatkopar)',
+              'ref': '1',
+              'towards': 'Ghatkopar',
+              'stops': 4,
+              'minutes': 20,
+              'intermediate': [],
+              'from': _station('Andheri Metro', 'metro', 'unknown'),
+              'to': _station('Marol Naka', 'metro', 'reported'),
+              'geometry': line,
+            },
+            {
+              'type': 'walk',
+              'role': 'egress',
+              'distance_m': 150,
+              'minutes': 3,
+              'stairs_present': false,
+              'instructions': [],
+              'geometry': line,
+              'from': _station('Marol Naka', 'metro', 'reported'),
+            },
+          ],
+        },
+        {
+          'id': 'no_train',
+          'minutes': 130,
+          'changes': 2,
+          'walk_m': 1200,
+          'relaxed_access': true,
+          'accessibility': {
+            'level': 'not_accessible',
+            'step_free_requested': true,
+            'issues': [],
+          },
+          'geometry': line,
+          'legs': [
+            {
+              'type': 'walk',
+              'role': 'access',
+              'distance_m': 1200,
+              'minutes': 22,
+              'stairs_present': null,
+              'error': 'unreachable',
+              'instructions': [],
+              'geometry': line,
+              'to': _station('Dahisar East', 'metro', 'unknown'),
+            },
+            {
+              'type': 'ride',
+              'mode': 'metro',
+              'line': 'Line 7',
+              'ref': '7',
+              'towards': 'Gundavali',
+              'stops': 13,
+              'minutes': 46,
+              'intermediate': [],
+              'from': _station('Dahisar East', 'metro', 'unknown'),
+              'to': _station('Gundavali', 'metro', 'not_accessible'),
+              'geometry': line,
+            },
+          ],
+        },
+      ],
+      'limitations': ['no_timetable'],
+    } as T;
+  }
+}
+
 void main() {
   testWidgets('plans an accessible OSM route and starts live guidance', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final api = NavigationApi();
     final auth = await restoredAccount();
     final state = AppProvider(api, MemoryStorage())..preferStepFree = true;
@@ -399,7 +676,7 @@ void main() {
     );
     await tester.tap(find.text('Use map center'));
     await tester.pumpAndSettle();
-    final query = find.byType(TextField);
+    final query = find.widgetWithText(TextField, 'Destination');
     await tester.scrollUntilVisible(
       query,
       -140,
@@ -426,6 +703,22 @@ void main() {
     expect(api.routeRequest?['user_id'], isNull);
     expect((api.routeRequest?['requirements'] as Json)['step_free'], isTrue);
     expect(find.text('220 m'), findsOneWidget);
+    // slope and surface hazards are shown, and what the shortest route would have climbed
+    expect(
+      find.text('Steepest section: about 4.2% (estimated from elevation data)'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('120 m of this route is steep (6% or more)'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'The shortest route would climb up to 11%. This route avoids that.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('35 m of rough or unpaved surface'), findsOneWidget);
     final compare = find.text('Compare shortest path');
     await tester.scrollUntilVisible(
       compare,
@@ -450,7 +743,7 @@ void main() {
   testWidgets(
     'pilot shortcut reports coverage errors and keeps planning available',
     (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = const Size(390, 1500);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -528,7 +821,7 @@ void main() {
     await tester.tap(find.text('Navigate somewhere'));
     await tester.pumpAndSettle();
     expect(find.text('Directions'), findsOneWidget);
-    expect(find.text('Bandra West routing pilot'), findsOneWidget);
+    expect(find.text('Mumbai step-free walking routes'), findsOneWidget);
     final findRoute = find.text('Find my route');
     await tester.scrollUntilVisible(
       findRoute,
@@ -731,7 +1024,7 @@ void main() {
     for (final (label, value) in [
       ('Full name', 'Test Contact'),
       ('Relationship', 'Friend'),
-      ('Mobile number with country code', '+919800000009'),
+      ('Mobile number', '9800000009'),
     ]) {
       await tester.enterText(find.widgetWithText(TextFormField, label), value);
     }
@@ -830,8 +1123,7 @@ void main() {
     for (final (label, value) in [
       ('Full name', 'Kiran Test'),
       ('Email address', 'kiran@example.com'),
-      ('Mobile number with country code', '+919800000001'),
-      ('Date of birth (YYYY-MM-DD)', '1996-04-12'),
+      ('Mobile number', '9800000001'),
       ('City', 'Pune'),
       ('Password', 'Fictional123456'),
       ('Confirm password', 'Fictional123456'),
@@ -841,6 +1133,11 @@ void main() {
         value,
       );
     }
+    await tester.tap(find.widgetWithText(TextFormField, 'Date of birth'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('12'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
     await tester.pumpAndSettle();
     expect(storage.token, 'test-token');
@@ -999,4 +1296,399 @@ void main() {
     expect(cloud.spoken, hasLength(2));
     expect(deviceTts.calls, 0);
   });
+
+  testWidgets('a typed destination is used when Find my route is pressed', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = NavigationApi();
+    final state = AppProvider(api, MemoryStorage())..preferStepFree = true;
+    await tester.pumpWidget(
+      AwaazMap(
+        state: state,
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(Scaffold).first))
+        .pushNamed('/destination');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Use map center'),
+      140,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Use map center'));
+    await tester.pumpAndSettle();
+    // Type a place but never tap a suggestion or the search key.
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Destination'),
+      'Bandra',
+    );
+    final plan = find.text('Find my route');
+    await tester.scrollUntilVisible(
+      plan,
+      230,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(plan);
+    await tester.pumpAndSettle();
+    expect((api.routeRequest?['destination'] as Json)['latitude'], 19.0561304);
+    expect(find.text('220 m'), findsOneWidget);
+  });
+
+  testWidgets(
+    'transport screen shows station access, where it is, and a way around steps',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        AwaazMap(
+          state: AppProvider(HealthyApi(), MemoryStorage()),
+          auth: await restoredAccount(),
+          checkBackend: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final api = StationApi();
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(MaterialPageRoute(builder: (_) => TransportScreen(api: api)));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Test Station'), findsWidgets);
+      expect(
+        find.text('Demonstration data only, not verified'),
+        findsOneWidget,
+      );
+      expect(find.text('Lift'), findsOneWidget);
+      expect(find.text('45 m north-east of the stop'), findsOneWidget);
+      expect(find.text('Demo data'), findsOneWidget);
+      expect(find.text('Stairs (avoid)'), findsOneWidget);
+      expect(find.text('20 m west of the stop'), findsOneWidget);
+      expect(find.text('Getting there without steps'), findsOneWidget);
+      expect(find.text('Accessible Stop'), findsOneWidget);
+      expect(find.text('210 m step-free walk, about 4 min'), findsOneWidget);
+      expect(find.text('Call 139 (Indian Railways helpline)'), findsOneWidget);
+      expect(api.calls, [
+        '/transport/stops',
+        '/transport/stops/S1/accessibility',
+      ]);
+    },
+  );
+
+  testWidgets('transport screen never calls an unverified station verified', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      AwaazMap(
+        state: AppProvider(HealthyApi(), MemoryStorage()),
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(
+          MaterialPageRoute(
+            builder: (_) => TransportScreen(api: StationApi(level: 'unknown')),
+          ),
+        );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Step-free access unknown. Ask station staff before you travel.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Step-free access verified on site'), findsNothing);
+  });
+
+  testWidgets(
+    'transport screen filters stops by train, metro, bus and shows mode',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        AwaazMap(
+          state: AppProvider(HealthyApi(), MemoryStorage()),
+          auth: await restoredAccount(),
+          checkBackend: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final api = StationApi();
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(MaterialPageRoute(builder: (_) => TransportScreen(api: api)));
+      await tester.pumpAndSettle();
+      expect(api.queries.first['mode'], 'train'); // stations first
+      // the list is collapsed once a station is showing, so its details are visible right away
+      expect(find.text('Getting there without steps'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Bus'), findsNothing);
+      await tester.tap(find.text('Choose a station or stop'));
+      await tester.pumpAndSettle();
+      for (final mode in ['All', 'Metro', 'Bus', 'Ferry']) {
+        expect(
+          find.widgetWithText(FilterChip, mode),
+          findsOneWidget,
+          reason: mode,
+        );
+      }
+      await tester.tap(find.widgetWithText(FilterChip, 'Bus'));
+      await tester.pumpAndSettle();
+      expect(api.queries.last['mode'], 'bus');
+      await tester.tap(find.widgetWithText(FilterChip, 'All'));
+      await tester.pumpAndSettle();
+      expect(api.queries.last.containsKey('mode'), isFalse);
+    },
+  );
+
+  testWidgets('the keyboard stays open while suggestions load as you type', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = SlowNavigationApi();
+    final state = AppProvider(api, MemoryStorage())..preferStepFree = true;
+    await tester.pumpWidget(
+      AwaazMap(
+        state: state,
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(Scaffold).first))
+        .pushNamed('/destination');
+    await tester.pumpAndSettle();
+    final box = find.widgetWithText(TextField, 'Destination');
+    await tester.tap(box);
+    await tester.pump();
+    await tester.enterText(box, 'Bandra');
+    expect(tester.testTextInput.isVisible, isTrue);
+    // The debounced search starts and its progress bar is on screen; typing must not lose focus.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.byType(LinearProgressIndicator),
+      findsWidgets,
+      reason: 'search not in flight',
+    );
+    expect(
+      tester.testTextInput.isVisible,
+      isTrue,
+      reason: 'keyboard was dismissed',
+    );
+    expect(
+      tester.widget<TextField>(box).focusNode?.hasFocus,
+      isTrue,
+      reason: 'destination box lost focus',
+    );
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(find.text('Bandra Station'), findsOneWidget); // suggestion arrived
+  });
+
+  testWidgets(
+    'public transport option shows journeys, station access and alternatives',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final api = TransitApi();
+      await tester.pumpWidget(
+        AwaazMap(
+          state: AppProvider(api, MemoryStorage())..preferStepFree = true,
+          auth: await restoredAccount(),
+          checkBackend: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.byType(Scaffold).first))
+          .pushNamed('/destination');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Try a Bandra pilot route'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Public transport'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Find my route'));
+      await tester.pumpAndSettle();
+
+      expect(api.journeyRequests, hasLength(1));
+      expect(
+        (api.journeyRequests.single['requirements'] as Json)['step_free'],
+        isTrue,
+      );
+      expect(find.text('Public transport journey'), findsOneWidget);
+      // options (alternatives) are offered as chips
+      expect(find.byKey(const Key('journey-0')), findsOneWidget);
+      expect(find.byKey(const Key('journey-1')), findsOneWidget);
+      expect(find.textContaining('Best step-free option'), findsOneWidget);
+      expect(find.textContaining('Without trains'), findsOneWidget);
+      // rides and their stations
+      expect(find.textContaining('Western Line (fast)'), findsOneWidget);
+      expect(find.text('towards Churchgate'), findsOneWidget);
+      expect(find.text('Mira Road → Andheri'), findsOneWidget);
+      expect(find.text('3 stops · 32 min'), findsOneWidget);
+      expect(find.text('Board: Mira Road'), findsWidgets);
+      expect(find.text('Step-free access reported'), findsWidgets);
+      expect(find.text('Step-free access unknown'), findsWidgets);
+      // honest warnings
+      expect(find.text('Check before you travel'), findsOneWidget);
+      expect(
+        find.textContaining('Andheri: no step-free information'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Bandra: not step-free in map data'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Stairs on this walk'),
+        findsOneWidget,
+      ); // the change at Andheri
+      expect(find.textContaining('Times are estimates'), findsOneWidget);
+
+      // an alternative that cannot avoid an inaccessible station says so
+      await tester.tap(find.byKey(const Key('journey-1')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          'Every option uses a station that is not step-free',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('No walking route found here; straight-line estimate'),
+        findsOneWidget,
+      );
+      expect(find.text('Not step-free'), findsWidgets);
+    },
+  );
+
+  testWidgets('walking stays the default and plans a walking route', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = TransitApi();
+    await tester.pumpWidget(
+      AwaazMap(
+        state: AppProvider(api, MemoryStorage()),
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(Scaffold).first))
+        .pushNamed('/destination');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SegmentedButton<bool>>(find.byKey(const Key('travel-mode')))
+          .selected,
+      {false},
+    );
+    await tester.tap(find.text('Try a Bandra pilot route'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Find my route'));
+    await tester.pumpAndSettle();
+    expect(api.journeyRequests, isEmpty);
+    expect(find.text('Start guidance'), findsOneWidget);
+  });
+
+  testWidgets(
+    'an error message is visible on a phone, not hidden behind the button',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final api = NavigationApi()..routeError = 'too_far';
+      await tester.pumpWidget(
+        AwaazMap(
+          state: AppProvider(api, MemoryStorage()),
+          auth: await restoredAccount(),
+          checkBackend: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.byType(Scaffold).first))
+          .pushNamed('/destination');
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Starting point'),
+        'Bandra',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Destination'),
+        'Bandra',
+      );
+      await tester.tap(find.text('Find my route'));
+      await tester.pumpAndSettle();
+      final message = find.textContaining('too far to walk');
+      expect(message, findsOneWidget);
+      final buttonTop = tester.getTopLeft(find.text('Find my route')).dy;
+      expect(
+        tester.getCenter(message).dy,
+        lessThan(buttonTop - 20),
+        reason: 'the error is behind the Find my route button',
+      );
+    },
+  );
+
+  testWidgets(
+    'transport screen starts from the device location when available',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        AwaazMap(
+          state: AppProvider(HealthyApi(), MemoryStorage()),
+          auth: await restoredAccount(),
+          checkBackend: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final api = StationApi();
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            MaterialPageRoute(
+              builder: (_) =>
+                  TransportScreen(api: api, location: FacilityTestLocation()),
+            ),
+          );
+      await tester.pumpAndSettle();
+      expect(
+        api.queries.first['lat'],
+        18.51,
+      ); // the device, not the middle of Mumbai
+      expect(api.queries.first['lon'], 73.85);
+      expect(
+        api.accessQueries.single['from_lat'],
+        18.51,
+      ); // so a step-free walk to the station is offered
+    },
+  );
 }

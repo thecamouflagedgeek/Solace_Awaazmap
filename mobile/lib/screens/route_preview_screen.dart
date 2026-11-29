@@ -134,6 +134,31 @@ class _RoutePreviewScreenState extends State<RoutePreviewScreen> {
                     Text('${l.navUnknownSegments} · ${route.unknownSegments}'),
                 ],
               ),
+              if (route.maxSlopePercent != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  route.slopeEstimated
+                      ? l.routeSlopeEstimated(
+                          route.maxSlopePercent!.toStringAsFixed(1),
+                        )
+                      : l.routeSlopeMax(
+                          route.maxSlopePercent!.toStringAsFixed(1),
+                        ),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                if ((route.steepM ?? 0) > 0)
+                  Text(l.routeSlopeSteep(route.steepM.toString())),
+                if (route.shortestMaxSlopePercent != null &&
+                    route.shortestMaxSlopePercent! - route.maxSlopePercent! >=
+                        3)
+                  Text(
+                    l.routeSlopeAvoided(
+                      route.shortestMaxSlopePercent!.toStringAsFixed(0),
+                    ),
+                  ),
+              ],
+              if ((route.roughM ?? 0) > 0)
+                Text(l.routeRough(route.roughM.toString())),
             ],
           ),
         ),

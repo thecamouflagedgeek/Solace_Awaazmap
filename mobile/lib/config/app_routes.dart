@@ -11,6 +11,7 @@ import '../screens/emergency_contacts_screen.dart';
 import '../screens/destination_screen.dart';
 import '../screens/route_preview_screen.dart';
 import '../screens/navigation_screen.dart';
+import '../screens/transit_journeys_screen.dart';
 import '../screens/transport_screen.dart';
 import '../screens/facilities_screen.dart';
 import '../screens/rescue_packet_screen.dart';
@@ -31,6 +32,7 @@ Map<String, WidgetBuilder> appRoutes({required bool checkBackend}) => {
   '/route-preview': (_) => const RoutePreviewScreen(),
   '/navigation': (_) => const NavigationScreen(),
   '/transport': (_) => const TransportScreen(),
+  '/transit-journeys': (_) => const TransitJourneysScreen(),
   '/facilities': (_) => const FacilitiesScreen(),
   '/rescue-packet': (_) => const RescuePacketScreen(),
   '/journey-sharing': (_) => const JourneySharingScreen(),

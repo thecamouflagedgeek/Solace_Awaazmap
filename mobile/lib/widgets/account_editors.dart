@@ -6,6 +6,7 @@ import '../models/account.dart';
 import '../providers/app_provider.dart';
 import '../providers/auth_provider.dart';
 import 'account_forms.dart';
+import 'country_phone_field.dart';
 import 'design.dart';
 
 enum AccountSection {
@@ -273,11 +274,9 @@ class _AccountEditorState extends State<_AccountEditor> {
                       l.accountRelationship,
                       l,
                     ),
-                    accountField(
-                      inputs['phone']!,
-                      l.accountMobile,
-                      l,
-                      keyboard: TextInputType.phone,
+                    CountryPhoneField(
+                      controller: inputs['phone']!,
+                      label: l.accountMobile,
                       validate: (value) => phoneError(value, l),
                     ),
                     SwitchListTile(

@@ -200,11 +200,11 @@
   "accountUnavailable": "अनुरोध पूरा नहीं हुआ। कनेक्शन जाँचकर फिर कोशिश करें।",
   "accountFullName": "पूरा नाम",
   "accountEmail": "ईमेल पता",
-  "accountMobile": "देश कोड सहित मोबाइल नंबर",
-  "accountBirth": "जन्मतिथि (YYYY-MM-DD)",
+  "accountMobile": "मोबाइल नंबर",
+  "accountBirth": "जन्मतिथि",
   "accountGender": "लिंग (वैकल्पिक)",
   "accountCity": "शहर",
-  "accountPhoneRule": "+ और देश कोड के साथ फ़ोन नंबर दर्ज करें।",
+  "accountPhoneRule": "देश चुनें और मान्य मोबाइल नंबर दर्ज करें।",
   "accountEmailRule": "मान्य ईमेल पता दर्ज करें।",
   "accountEditProfile": "प्रोफ़ाइल संपादित करें",
   "accountEditContact": "आपातकालीन संपर्क संपादित करें",
@@ -286,7 +286,7 @@
   "chatListen": "जवाब सुनें",
   "chatResources": "आधिकारिक संसाधन",
   "chatUnverified": "लाइव स्रोत जाँचे नहीं जा सके। इसे सामान्य मार्गदर्शन मानें।",
-  "navPilot": "बांद्रा वेस्ट रूटिंग पायलट",
+  "navPilot": "मुंबई में सीढ़ी-रहित पैदल मार्ग",
   "navPickOrigin": "शुरुआत चुनने के लिए नक्शे पर टैप करें।",
   "navPickEnd": "गंतव्य चुनने के लिए नक्शे पर टैप करें।",
   "navPinStart": "शुरुआत पिन करें",
@@ -295,9 +295,9 @@
   "navGpsUnavailable": "स्थान उपलब्ध नहीं है। अनुमति जाँचें या पिन चुनें।",
   "navGpsWaiting": "सटीक GPS स्थान की प्रतीक्षा है",
   "navSearch": "जगह खोजें",
-  "navNoPlaces": "पायलट में कोई मिलान नहीं। दूसरा नाम या पिन चुनें।",
+  "navNoPlaces": "मुंबई के मानचित्र डेटा में कोई मेल खाता स्थान नहीं मिला। दूसरा नाम आज़माएँ या मानचित्र पर बिंदु चुनें।",
   "navFailure": "रूटिंग सेवा से संपर्क नहीं हो सका। फिर कोशिश करें।",
-  "navNoRoute": "पायलट में इन बिंदुओं और आवश्यकताओं के लिए मार्ग नहीं मिला।",
+  "navNoRoute": "इन बिंदुओं और आवश्यकताओं के लिए कोई मार्ग नहीं मिला।",
   "navFindRoute": "मेरा मार्ग खोजें",
   "navCompare": "सबसे छोटे मार्ग से तुलना करें",
   "navStart": "मार्गदर्शन शुरू करें",
@@ -328,8 +328,8 @@
   "navPilotRoute": "बांद्रा का पायलट मार्ग आज़माएँ",
   "navPilotOrigin": "बांद्रा पायलट की शुरुआत",
   "navPilotDestination": "बांद्रा पायलट का गंतव्य",
-  "navOriginOutside": "आपकी शुरुआत नक्शे वाले क्षेत्र से बाहर है। बांद्रा वेस्ट स्टेशन के पास शुरुआत चुनें।",
-  "navDestinationOutside": "गंतव्य नक्शे वाले क्षेत्र से बाहर है। बांद्रा वेस्ट स्टेशन के पास कोई जगह चुनें।",
+  "navOriginOutside": "आपका प्रारंभ बिंदु मानचित्र क्षेत्र (ग्रेटर मुंबई और आसपास) से बाहर है। इसके अंदर से शुरू करें या बांद्रा का उदाहरण मार्ग आज़माएँ।",
+  "navDestinationOutside": "वह गंतव्य मानचित्र क्षेत्र (ग्रेटर मुंबई और आसपास) से बाहर है। इसके अंदर कोई स्थान चुनें।",
   "navBackendMissing": "कनेक्ट किए गए सर्वर पर नेविगेशन उपलब्ध नहीं है। वर्तमान AwaazMap बैकएंड शुरू करें।",
   "navGraphMissing": "सर्वर पर पैदल मार्ग का नक्शा उपलब्ध नहीं है।",
   "navRetryGps": "GPS फिर से चालू करें",
@@ -345,5 +345,272 @@
   "sosSirenPlaying": "परीक्षण सायरन बज रहा है",
   "sosSirenStop": "सायरन बंद करें",
   "sosSirenPlay": "परीक्षण सायरन बजाएँ",
-  "sosSirenUnavailable": "परीक्षण सायरन बज नहीं सका। फिर चलाने के लिए परीक्षण सायरन बजाएँ दबाएँ।"
+  "sosSirenUnavailable": "परीक्षण सायरन बज नहीं सका। फिर चलाने के लिए परीक्षण सायरन बजाएँ दबाएँ।",
+  "accountCountryCode": "देश",
+  "accountSearchCountry": "देश या कोड खोजें",
+  "accountBirthRequired": "कैलेंडर से अपनी जन्मतिथि चुनें।",
+  "navFromHint": "प्रारंभ स्थान",
+  "navToHint": "गंतव्य",
+  "navYourLocation": "आपका स्थान",
+  "navSwap": "प्रारंभ और गंतव्य बदलें",
+  "transportChooseStop": "स्टेशन या स्टॉप चुनें",
+  "transportNoStops": "मुंबई डेटा में इस स्थान के पास कोई स्टेशन या स्टॉप नहीं मिला।",
+  "transportLoadError": "स्टेशन की पहुँच की जानकारी लोड नहीं हो सकी। फिर कोशिश करें।",
+  "transportReload": "फिर कोशिश करें",
+  "transportStatusVerified": "सीढ़ी-रहित पहुँच मौके पर सत्यापित",
+  "transportStatusReported": "मानचित्र डेटा में सीढ़ी-रहित बताया गया, मौके पर सत्यापित नहीं",
+  "transportStatusDemo": "केवल डेमो डेटा, सत्यापित नहीं",
+  "transportStatusUnknown": "सीढ़ी-रहित पहुँच अज्ञात है। यात्रा से पहले स्टेशन कर्मचारियों से पूछें।",
+  "transportStatusLimited": "सीमित सीढ़ी-रहित पहुँच बताई गई",
+  "transportStatusNone": "मानचित्र डेटा के अनुसार यह स्टॉप सीढ़ी-रहित नहीं है",
+  "transportFeaturesTitle": "इस स्टॉप पर सुगम्यता सुविधाएँ",
+  "transportFeaturesNone": "इस स्टॉप के पास कोई सुगम्यता सुविधा दर्ज नहीं है।",
+  "featLift": "लिफ्ट",
+  "featLiftBroken": "लिफ्ट (खराब)",
+  "featLiftUnknown": "लिफ्ट (स्थिति अज्ञात)",
+  "featRamp": "रैंप",
+  "featRampSteep": "रैंप (1:12 से अधिक ढलान)",
+  "featEntrance": "सुगम्य प्रवेश",
+  "featEntranceUnknown": "प्रवेश (सुगम्यता अज्ञात)",
+  "featEntranceNo": "प्रवेश (सुगम्य नहीं)",
+  "featToilet": "सुगम्य शौचालय",
+  "featToiletUnknown": "शौचालय (सुगम्यता अज्ञात)",
+  "featRest": "विश्राम स्थान",
+  "featTactile": "स्पर्श-पथ (टैक्टाइल पेविंग)",
+  "featStairs": "सीढ़ियाँ (बचें)",
+  "dirN": "उत्तर",
+  "dirNE": "उत्तर-पूर्व",
+  "dirE": "पूर्व",
+  "dirSE": "दक्षिण-पूर्व",
+  "dirS": "दक्षिण",
+  "dirSW": "दक्षिण-पश्चिम",
+  "dirW": "पश्चिम",
+  "dirNW": "उत्तर-पश्चिम",
+  "transportWhere": "स्टॉप से {direction} में {metres} मी",
+  "@transportWhere": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "transportBadgeDemo": "डेमो डेटा",
+  "transportBadgeUnverified": "मौके पर सत्यापित नहीं",
+  "transportBadgeVerified": "मौके पर सत्यापित",
+  "transportAvoidTitle": "बिना सीढ़ी के वहाँ पहुँचना",
+  "transportAvoidAdvice": "ऊपर दिखाई गई सीढ़ियों से बचें। जहाँ लिफ्ट या रैंप दर्ज है उसका उपयोग करें और स्टेशन कर्मचारियों से मदद माँगें।",
+  "transportAlternativesTitle": "सीढ़ी-रहित पहुँच वाले निकटतम स्टॉप",
+  "transportNoAlternatives": "आस-पास सीढ़ी-रहित पहुँच वाला कोई स्टॉप दर्ज नहीं मिला।",
+  "transportWalk": "{metres} मी सीढ़ी-रहित पैदल मार्ग, लगभग {minutes} मिनट",
+  "@transportWalk": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "transportNoWalkRoute": "कोई सीढ़ी-रहित पैदल मार्ग दर्ज नहीं",
+  "transportRouteTitle": "आपके स्थान से सीढ़ी-रहित मार्ग",
+  "transportStairsWarning": "सबसे छोटे पैदल मार्ग ({metres} मी) में सीढ़ियाँ हैं। यह मार्ग उनसे बचता है।",
+  "@transportStairsWarning": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "transportHelpTitle": "मदद चाहिए?",
+  "transportHelpNote": "व्हीलचेयर सहायता और सुगम्य सुविधाओं के बारे में पूछें। उपलब्धता स्टेशन पर निर्भर करती है।",
+  "transportCall": "139 पर कॉल करें (भारतीय रेल हेल्पलाइन)",
+  "transportDataNote": "मानचित्र डेटा और सर्वे पर आधारित। डेमो प्रविष्टियाँ केवल प्रदर्शन के लिए हैं। स्टेशन पर पुष्टि करें।",
+  "navTooFar": "यह पैदल जाने के लिए बहुत दूर है। यात्रा का कुछ हिस्सा ट्रेन, मेट्रो या बस से तय करें।",
+  "modeAll": "सभी",
+  "modeTrain": "ट्रेन",
+  "modeMetro": "मेट्रो",
+  "modeMonorail": "मोनोरेल",
+  "modeBus": "बस",
+  "modeFerry": "फेरी",
+  "featShelter": "आश्रय (शेड)",
+  "featInfoDisplay": "सूचना डिस्प्ले",
+  "featAudio": "ऑडियो घोषणाएँ",
+  "featTactileMap": "स्पर्श-मानचित्र",
+  "navModeWalk": "पैदल",
+  "navModeTransit": "सार्वजनिक परिवहन",
+  "transitTitle": "सार्वजनिक परिवहन यात्रा",
+  "transitNoRoute": "इन बिंदुओं के बीच कोई सार्वजनिक परिवहन यात्रा नहीं मिली।",
+  "transitNotReady": "इस सर्वर पर सार्वजनिक परिवहन का डेटा अभी उपलब्ध नहीं है।",
+  "transitBest": "आपके लिए सबसे अच्छा",
+  "transitBestStepFree": "सबसे अच्छा सीढ़ी-रहित विकल्प",
+  "transitFastest": "सबसे तेज़ (सीढ़ी-रहित न हो सकता है)",
+  "transitNoTrain": "ट्रेन के बिना",
+  "transitNoBus": "बस के बिना",
+  "transitFewest": "सबसे कम बदलाव",
+  "transitMinutes": "{minutes} मिनट",
+  "@transitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "transitWalkTotal": "पैदल {metres} मी",
+  "@transitWalkTotal": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "transitChanges": "{count, plural, =0{कोई बदलाव नहीं} =1{1 बदलाव} other{{count} बदलाव}}",
+  "transitStops": "{count, plural, =1{1 स्टॉप} other{{count} स्टॉप}} · {minutes} मिनट",
+  "transitWalkTo": "{place} तक {metres} मी पैदल चलें",
+  "@transitWalkTo": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "transitWalkFromStation": "{place} से अपने गंतव्य तक {metres} मी पैदल चलें",
+  "@transitWalkFromStation": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "transitChange": "बदलाव: {place} तक {metres} मी पैदल चलें",
+  "@transitChange": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "transitTowards": "{place} की ओर",
+  "@transitTowards": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "transitStairsWalk": "इस पैदल मार्ग में सीढ़ियाँ हैं",
+  "transitStepFreeWalk": "सीढ़ी-रहित पैदल मार्ग",
+  "transitWalkEstimate": "यहाँ पैदल मार्ग नहीं मिला; सीधी दूरी का अनुमान",
+  "transitLevelReported": "सीढ़ी-रहित पहुँच बताई गई",
+  "transitLevelLimited": "सीमित सीढ़ी-रहित पहुँच",
+  "transitLevelUnknown": "सीढ़ी-रहित पहुँच अज्ञात",
+  "transitLevelNone": "सीढ़ी-रहित नहीं",
+  "transitIssuesTitle": "यात्रा से पहले जाँच लें",
+  "transitIssueNone": "{station}: मानचित्र डेटा में सीढ़ी-रहित नहीं",
+  "@transitIssueNone": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "transitIssueUnknown": "{station}: सीढ़ी-रहित पहुँच की जानकारी नहीं",
+  "@transitIssueUnknown": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "transitIssueLimited": "{station}: सीमित सीढ़ी-रहित पहुँच",
+  "@transitIssueLimited": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "transitRelaxed": "हर विकल्प में ऐसा स्टेशन है जो सीढ़ी-रहित नहीं है। स्टेशन कर्मचारियों से मदद माँगें या 139 पर कॉल करें।",
+  "transitEstimate": "समय अनुमान हैं। कोई समय-सारणी उपलब्ध नहीं है, इसलिए ट्रेन, मेट्रो और बस के समय लाइव नहीं हैं। सुगम्यता की जानकारी मानचित्र डेटा से है और अधूरी हो सकती है।",
+  "transitStationDetails": "स्टेशन की जानकारी",
+  "transitOptions": "जाने के तरीके",
+  "transitBoard": "चढ़ें",
+  "transitGetOff": "उतरें",
+  "transitVia": "{stations} से होकर",
+  "@transitVia": {
+    "placeholders": {
+      "stations": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@transitStops": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "routeSlopeMax": "सबसे खड़ी जगह: लगभग {percent}%",
+  "@routeSlopeMax": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "routeSlopeEstimated": "सबसे खड़ी जगह: लगभग {percent}% (ऊँचाई के डेटा से अनुमानित)",
+  "@routeSlopeEstimated": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "routeSlopeSteep": "इस मार्ग का {metres} मी हिस्सा खड़ा है (6% या अधिक)",
+  "@routeSlopeSteep": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "routeSlopeAvoided": "सबसे छोटा मार्ग {percent}% तक चढ़ता। यह मार्ग उससे बचता है।",
+  "@routeSlopeAvoided": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "routeRough": "{metres} मी ऊबड़-खाबड़ या कच्ची सतह",
+  "@routeRough": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  }
 }
