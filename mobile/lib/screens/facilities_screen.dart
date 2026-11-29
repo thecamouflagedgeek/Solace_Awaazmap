@@ -1,5 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../models/facility_model.dart';
+import '../services/api_service.dart';
+import '../services/location_service.dart';
+import '../utils/coordinate_utils.dart';
 
 import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
@@ -13,7 +21,8 @@ enum _Category {
   washroom(Icons.wc),
   rest(Icons.weekend_outlined),
   station(Icons.train_outlined),
-  entrance(Icons.door_front_door_outlined);
+  entrance(Icons.door_front_door_outlined),
+  lift(Icons.elevator_outlined);
 
   const _Category(this.icon);
   final IconData icon;
@@ -26,74 +35,31 @@ enum _Category {
     rest => l.categoryRest,
     station => l.categoryStations,
     entrance => l.categoryEntrances,
-  };
-}
-
-enum _Feature {
-  ramp(Icons.accessible_forward),
-  lift(Icons.elevator_outlined),
-  wheelchair(Icons.accessible),
-  stepFree(Icons.directions_walk),
-  wideEntry(Icons.door_front_door_outlined);
-
-  const _Feature(this.icon);
-  final IconData icon;
-
-  String label(AppLocalizations l) => switch (this) {
-    ramp => l.facilityRamp,
     lift => l.facilityLift,
-    wheelchair => l.medicalWheelchair,
-    stepFree => l.stepFreeShort,
-    wideEntry => l.facilityWideEntry,
   };
-}
-
-class _Sample {
-  const _Sample(
-    this.category,
-    this.photo,
-    this.km,
-    this.minutes,
-    this.features, {
-    this.stepFree = true,
-  });
-  final _Category category;
-  final Rect photo;
-  final double km;
-  final int minutes;
-  final List<_Feature> features;
-  final bool stepFree;
-
-  String name(AppLocalizations l) => switch (category) {
-    _Category.hospital => l.facilityHospital,
-    _Category.pharmacy => l.facilityPharmacy,
-    _ => l.facilityMetro,
+  String get wire => switch (this) {
+    washroom => 'toilets',
+    rest => 'resting_point',
+    _ => name,
   };
 
-  String travel(AppLocalizations l) => l.facilityTravel(
-    NumberFormat.decimalPattern(l.localeName).format(km),
-    minutes,
+  static _Category fromWire(String? value) => values.firstWhere(
+    (item) => item.wire == value || item.name == value,
+    orElse: () => all,
   );
 }
 
-const _samples = [
-  _Sample(_Category.hospital, Rect.fromLTRB(49, 865, 254, 1021), 1.2, 4, [
-    _Feature.ramp,
-    _Feature.lift,
-    _Feature.wheelchair,
-  ]),
-  _Sample(_Category.pharmacy, Rect.fromLTRB(49, 1090, 254, 1252), 1.5, 5, [
-    _Feature.stepFree,
-    _Feature.wideEntry,
-  ]),
-  _Sample(_Category.station, Rect.fromLTRB(49, 1319, 254, 1480), 2.3, 8, [
-    _Feature.lift,
-    _Feature.ramp,
-  ], stepFree: false),
-];
+String _name(Facility item, AppLocalizations l) =>
+    item.name.isEmpty ? _Category.fromWire(item.category).label(l) : item.name;
 
 class FacilitiesScreen extends StatefulWidget {
-  const FacilitiesScreen({super.key});
+  const FacilitiesScreen({
+    super.key,
+    this.api,
+    this.location = const LocationService(),
+  });
+  final ApiService? api;
+  final LocationService location;
 
   @override
   State<FacilitiesScreen> createState() => _FacilitiesScreenState();
@@ -103,7 +69,15 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
   _Category category = _Category.all;
   bool stepFree = false;
 
-  bool _readArguments = false;
+  ApiService? _ownedApi;
+  GeoPoint? _origin;
+  List<Facility> _results = const [];
+  bool _readArguments = false,
+      _loading = true,
+      _failed = false,
+      _gpsFailed = false;
+  bool _findingLocation = false;
+  int _lookup = 0;
 
   @override
   void didChangeDependencies() {
@@ -112,27 +86,88 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
     _readArguments = true;
     final argument = ModalRoute.of(context)?.settings.arguments;
     if (argument is VoiceIntent) {
-      category =
-          _Category.values
-              .where((value) => value.name == argument.facilityCategory)
-              .firstOrNull ??
-          _Category.all;
+      category = _Category.fromWire(argument.facilityCategory);
       stepFree =
           argument.requirements.contains('step_free') ||
-          argument.requirements.contains('avoid_stairs');
+          argument.requirements.contains('avoid_stairs') ||
+          argument.requirements.contains('wheelchair_accessible');
     }
+    unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _ownedApi?.close();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final request = ++_lookup;
+    setState(() {
+      _loading = true;
+      _failed = false;
+      _results = const [];
+    });
+    final origin = _origin;
+    final api =
+        widget.api ??
+        (_ownedApi ??= ApiService(receiveTimeout: const Duration(seconds: 18)));
+    try {
+      final response = await api.request<Map<String, dynamic>>(
+        'GET',
+        '/facilities/live-nearby',
+        query: {
+          if (origin != null) 'lat': origin.latitude,
+          if (origin != null) 'lon': origin.longitude,
+          if (category != _Category.all) 'category': category.wire,
+          'step_free': stepFree,
+        },
+      );
+      final results = (response['results'] as List<dynamic>)
+          .map((row) => Facility.fromJson(row as Map<String, dynamic>))
+          .toList();
+      if (mounted && request == _lookup) setState(() => _results = results);
+    } catch (_) {
+      if (mounted && request == _lookup) setState(() => _failed = true);
+    } finally {
+      if (mounted && request == _lookup) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _useLocation() async {
+    setState(() {
+      _findingLocation = true;
+      _gpsFailed = false;
+    });
+    try {
+      final fix = await widget.location.current();
+      if (!mounted) return;
+      if (fix == null || !fix.latitude.isFinite || !fix.longitude.isFinite) {
+        setState(() => _gpsFailed = true);
+        return;
+      }
+      setState(
+        () => _origin = GeoPoint(
+          latitude: fix.latitude,
+          longitude: fix.longitude,
+        ),
+      );
+      await _load();
+    } on Exception {
+      if (mounted) setState(() => _gpsFailed = true);
+    } finally {
+      if (mounted) setState(() => _findingLocation = false);
+    }
+  }
+
+  void _setCategory(_Category choice) {
+    setState(() => category = choice);
+    unawaited(_load());
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final results = _samples
-        .where(
-          (item) =>
-              (category == _Category.all || item.category == category) &&
-              (!stepFree || item.stepFree),
-        )
-        .toList();
     return Scaffold(
       backgroundColor: const Color(0xfffaf2e0),
       appBar: AppBar(
@@ -186,17 +221,60 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
                   value: stepFree,
                   activeTrackColor: gold,
                   activeThumbColor: Colors.white,
-                  onChanged: (value) => setState(() => stepFree = value),
+                  onChanged: (value) {
+                    setState(() => stepFree = value);
+                    unawaited(_load());
+                  },
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
-                child: Text(
-                  l.facilitySampleNotice,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+              Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    _origin == null
+                        ? l.facilityConfiguredLocation
+                        : l.facilityDeviceLocation,
+                  ),
+                  TextButton.icon(
+                    onPressed: _findingLocation
+                        ? null
+                        : _origin == null
+                        ? _useLocation
+                        : () {
+                            setState(() {
+                              _origin = null;
+                              _gpsFailed = false;
+                            });
+                            unawaited(_load());
+                          },
+                    icon: const Icon(Icons.my_location),
+                    label: Text(
+                      _origin == null ? l.navGps : l.facilityConfiguredLocation,
+                    ),
+                  ),
+                ],
               ),
-              if (results.isEmpty)
+              if (_gpsFailed)
+                Semantics(liveRegion: true, child: Text(l.navGpsUnavailable)),
+              if (_loading || _findingLocation) const LinearProgressIndicator(),
+              if (_failed)
+                Surface(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(l.facilityLookupFailed),
+                      ),
+                      TextButton(
+                        onPressed: _load,
+                        child: Text(l.facilityRetry),
+                      ),
+                    ],
+                  ),
+                ),
+              if (!_loading && !_failed && _results.isEmpty)
                 Surface(
                   child: Text(
                     stepFree
@@ -204,7 +282,7 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
                         : l.noFacilityResults(category.label(l)),
                   ),
                 ),
-              for (final item in results)
+              for (final item in _results)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _ResultCard(
@@ -212,6 +290,11 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
                     onTap: () => _showDetails(item, l),
                   ),
                 ),
+              TextButton(
+                onPressed: () =>
+                    launchUrl(Uri.https('www.openstreetmap.org', '/copyright')),
+                child: const Text('© OpenStreetMap contributors'),
+              ),
               const SizedBox(height: 12),
               _AssistantBanner(title: l.askAssistant, prompt: l.facilityPrompt),
             ],
@@ -247,9 +330,8 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
                 icon: choice.icon,
                 label: choice.label(l),
                 selected: category == choice,
-                onTap: () => setState(
-                  () => category = category == choice ? _Category.all : choice,
-                ),
+                onTap: () =>
+                    _setCategory(category == choice ? _Category.all : choice),
               ),
             ),
           SizedBox(
@@ -257,7 +339,8 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
             child: _CategoryTile(
               icon: Icons.more_horiz,
               label: l.facilityMore,
-              selected: category == _Category.entrance,
+              selected:
+                  category == _Category.entrance || category == _Category.lift,
               onTap: () => _selectMore(l),
             ),
           ),
@@ -274,7 +357,11 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final option in [_Category.all, _Category.entrance])
+            for (final option in [
+              _Category.all,
+              _Category.entrance,
+              _Category.lift,
+            ])
               ListTile(
                 leading: Icon(option.icon),
                 title: Text(option.label(l)),
@@ -285,10 +372,13 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
         ),
       ),
     );
-    if (mounted && selected != null) setState(() => category = selected);
+    if (mounted && selected != null) _setCategory(selected);
   }
 
-  void _showDetails(_Sample item, AppLocalizations l) {
+  void _showDetails(Facility item, AppLocalizations l) {
+    final osm = Uri.tryParse(item.osmUrl ?? '');
+    final canOpen =
+        osm?.scheme == 'https' && osm?.host == 'www.openstreetmap.org';
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -299,14 +389,21 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.name(l),
+                _name(item, l),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 7),
-              Text(l.facilitySampleDetail),
+              Text(l.facilityMappedDetail),
               const SizedBox(height: 9),
-              _AccessBadge(stepFree: item.stepFree),
+              _AccessBadge(status: item.accessibilityDetail),
               const SizedBox(height: 9),
+              if (canOpen)
+                TextButton.icon(
+                  onPressed: () =>
+                      launchUrl(osm!, mode: LaunchMode.externalApplication),
+                  icon: const Icon(Icons.open_in_new),
+                  label: Text(l.facilityOpenMap),
+                ),
               _Features(features: item.features),
             ],
           ),
@@ -449,7 +546,7 @@ class _CategoryTile extends StatelessWidget {
 
 class _ResultCard extends StatelessWidget {
   const _ResultCard({required this.item, required this.onTap});
-  final _Sample item;
+  final Facility item;
   final VoidCallback onTap;
 
   @override
@@ -464,14 +561,7 @@ class _ResultCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  width: 85,
-                  height: 74,
-                  child: _FacilityPhoto(item.photo),
-                ),
-              ),
+              IconTile(_Category.fromWire(item.category).icon, size: 49),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -480,14 +570,16 @@ class _ResultCard extends StatelessWidget {
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final title = Text(
-                          item.name(l),
+                          _name(item, l),
                           style: const TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 14,
                             height: 1.12,
                           ),
                         );
-                        final badge = _AccessBadge(stepFree: item.stepFree);
+                        final badge = _AccessBadge(
+                          status: item.accessibilityDetail,
+                        );
                         if (constraints.maxWidth < 188 ||
                             MediaQuery.textScalerOf(context).scale(12) > 14) {
                           return Column(
@@ -500,16 +592,20 @@ class _ResultCard extends StatelessWidget {
                           children: [
                             Expanded(child: title),
                             const SizedBox(width: 4),
-                            badge,
+                            Flexible(child: badge),
                           ],
                         );
                       },
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      item.travel(l),
-                      style: const TextStyle(color: Color(0xff57544e)),
-                    ),
+                    if (item.distanceM case final num distance)
+                      Text(
+                        l.facilityMappedDistance(
+                          NumberFormat.decimalPattern(l.localeName)
+                              .format(distance),
+                        ),
+                        style: const TextStyle(color: Color(0xff57544e)),
+                      ),
                     const SizedBox(height: 5),
                     _Features(features: item.features),
                   ],
@@ -525,12 +621,13 @@ class _ResultCard extends StatelessWidget {
 }
 
 class _AccessBadge extends StatelessWidget {
-  const _AccessBadge({required this.stepFree});
-  final bool stepFree;
+  const _AccessBadge({required this.status});
+  final String? status;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final stepFree = status == 'yes' || status == 'designated';
     final color = stepFree ? const Color(0xff195b25) : ink;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -548,12 +645,20 @@ class _AccessBadge extends StatelessWidget {
               color: color,
             ),
             const SizedBox(width: 3),
-            Text(
-              stepFree ? l.facilityAccessible : l.facilityPartial,
-              style: TextStyle(
-                color: color,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
+            Flexible(
+              child: Text(
+                switch (status) {
+                  'yes' || 'designated' => l.facilityAccessible,
+                  'limited' => l.facilityPartial,
+                  'no' => l.requirementsUnmet,
+                  _ => l.accessUnknown,
+                },
+                softWrap: true,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
@@ -565,7 +670,7 @@ class _AccessBadge extends StatelessWidget {
 
 class _Features extends StatelessWidget {
   const _Features({required this.features});
-  final List<_Feature> features;
+  final List<String> features;
 
   @override
   Widget build(BuildContext context) {
@@ -574,7 +679,9 @@ class _Features extends StatelessWidget {
       spacing: 4,
       runSpacing: 4,
       children: [
-        for (final feature in features)
+        for (final feature in features.where(
+          (value) => value == 'ramp' || value == 'lift',
+        ))
           DecoratedBox(
             decoration: BoxDecoration(
               color: const Color(0xfff0ece4),
@@ -585,10 +692,15 @@ class _Features extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(feature.icon, size: 12),
+                  Icon(
+                    feature == 'ramp'
+                        ? Icons.accessible_forward
+                        : Icons.elevator_outlined,
+                    size: 12,
+                  ),
                   const SizedBox(width: 3),
                   Text(
-                    feature.label(l),
+                    feature == 'ramp' ? l.facilityRamp : l.facilityLift,
                     style: const TextStyle(
                       fontSize: 9.5,
                       fontWeight: FontWeight.w800,

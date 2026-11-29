@@ -13,7 +13,7 @@ router = APIRouter(prefix="/voice", tags=["voice"])
 
 
 class SynthesisRequest(BaseModel):
-    text: str = Field(min_length=1, max_length=1000)
+    text: str = Field(min_length=1, max_length=4500)
     language: Literal["en-IN", "hi-IN", "mr-IN"]
     consent: Literal[True]
 

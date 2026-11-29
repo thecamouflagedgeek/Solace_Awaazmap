@@ -42,7 +42,7 @@ def test_search_failure_falls_back_with_explicit_research_status(monkeypatch):
         if search:
             raise httpx.ReadTimeout("Search timed out")
         assert "Live search failed" in messages[0]["content"]
-        return {"content": "General guidance", "annotations": [{"url": "https://example.org"}]}
+        return {"content": "**General guidance**", "annotations": [{"url": "https://example.org"}]}
 
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
     monkeypatch.setattr(groq, "_complete", complete)
@@ -62,3 +62,8 @@ def test_sources_accept_https_citations_only():
         {"url": "https://official.gov.in@invalid.example"},
     ]})
     assert links == [{"url": "https://depwd.gov.in", "title": "DEPwD"}]
+
+
+def test_plain_answer_preserves_indic_letters_and_removes_special_characters():
+    answer = "## UDID 🚆✈️\n\n* [Apply here](https://example.org/apply) ¹\nमराठी अर्ज ₹५०!\nहिंदी में आवेदन। 〖1〗"
+    assert groq._plain_answer(answer) == "UDID\n\nApply here 1\nमराठी अर्ज ५०\nहिंदी में आवेदन"

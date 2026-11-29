@@ -77,3 +77,26 @@ def test_cloud_consent_limits_and_contract(monkeypatch):
         assert observed == ["speech-to-text", "text-to-speech"]
     finally:
         del app.dependency_overrides[current_user]
+
+
+def test_long_speech_returns_one_wav_with_all_sections(monkeypatch):
+    import asyncio
+
+    parts = []
+
+    async def clip(text, language):
+        assert language == "hi-IN"
+        assert len(text) <= 2500
+        parts.append(text)
+        with io.BytesIO() as output:
+            with wave.open(output, "wb") as audio:
+                audio.setparams((1, 2, sarvam.SAMPLE_RATE, 0, "NONE", "not compressed"))
+                audio.writeframes(bytes([len(parts), 0]) * 10)
+            return output.getvalue()
+
+    monkeypatch.setattr(sarvam, "_synthesize_clip", clip)
+    text = "Accessible route. " * 210 + "This is the end."
+    result = asyncio.run(sarvam.synthesize(text, "hi-IN"))
+    assert " ".join(parts) == text
+    with wave.open(io.BytesIO(result), "rb") as audio:
+        assert audio.readframes(audio.getnframes()) == bytes([1, 0]) * 10 + bytes([2, 0]) * 10

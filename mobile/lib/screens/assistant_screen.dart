@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -35,6 +37,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
   ApiService? _ownedApi;
   bool _consented = false;
   bool _pending = false;
+  bool _askedForVoice = false;
+  String? _speechError;
   String? _error;
 
   @override
@@ -68,7 +72,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
     setState(() {
       _pending = true;
       _error = null;
+      _speechError = null;
     });
+    String? spokenReply;
     try {
       if (!_consented) {
         final allowed = await showDialog<bool>(
@@ -92,6 +98,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
         _consented = true;
       }
       if (!mounted || auth.token != account) return;
+      final voice = context.read<VoiceProvider>();
+      if (!_askedForVoice && !voice.cloudEnabled) {
+        _askedForVoice = true;
+        await authorizeVoice(context);
+        if (!mounted || auth.token != account) return;
+      }
       _composer.clear();
       setState(
         () => _messages.add((role: 'user', content: question, sources: [])),
@@ -128,8 +140,17 @@ class _AssistantScreenState extends State<AssistantScreen> {
         },
       );
       if (!mounted || auth.token != account) return;
-      final answer = reply['answer'] as String;
-      final text = reply['web_researched'] == false ? '\n\n' : answer;
+      final answer = (reply['answer'] as String)
+          .replaceAllMapped(
+            RegExp(r'^([ 	]*)\*+[ 	]+', multiLine: true),
+            (match) => '${match[1]}• ',
+          )
+          .replaceAll('*', '')
+          .trim();
+      if (answer.isEmpty) throw const FormatException('Empty answer');
+      final text = reply['web_researched'] == false
+          ? '$answer\n\n${l.chatUnverified}'
+          : answer;
       setState(() {
         _messages.add((
           role: 'assistant',
@@ -139,6 +160,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         _resources = _links(reply['official_resources']);
       });
       _toBottom();
+      spokenReply = text;
     } catch (error) {
       if (!mounted || auth.token != account) return;
       if (_messages.isNotEmpty && _messages.last.role == 'user') {
@@ -153,6 +175,32 @@ class _AssistantScreenState extends State<AssistantScreen> {
     } finally {
       if (mounted) setState(() => _pending = false);
     }
+    final response = spokenReply;
+    if (response != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            auth.token == account &&
+            ModalRoute.of(context)?.isCurrent == true) {
+          unawaited(_readReply(response, automatic: true));
+        }
+      });
+    }
+  }
+
+  Future<void> _readReply(String text, {bool automatic = false}) async {
+    final voice = context.read<VoiceProvider>();
+    final language = context.read<AppProvider>().locale.toLanguageTag();
+    final owner = context.read<AuthProvider>().token;
+    final auth = context.read<AuthProvider>();
+    final message = AppLocalizations.of(context)!.chatAudioUnavailable;
+    if (!voice.cloudEnabled && !automatic) {
+      await authorizeVoice(context);
+    }
+    if (!mounted || owner != auth.token) return;
+    final played = await voice.speakCloud(text, language);
+    if (mounted && owner == auth.token) {
+      setState(() => _speechError = played ? null : message);
+    }
   }
 
   void _transcript(String text) {
@@ -162,6 +210,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
       text: value,
       selection: TextSelection.collapsed(offset: value.length),
     );
+    context.read<VoiceProvider>().enterText('');
+    unawaited(_send());
   }
 
   Widget _source(Map<String, dynamic> source) {
@@ -181,7 +231,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final app = context.watch<AppProvider>();
     final voice = context.watch<VoiceProvider>();
     final recording =
         voice.state == VoiceState.listening ||
@@ -262,16 +311,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                                                 voice.state ==
                                                     VoiceState.processing
                                             ? null
-                                            : () => speakWithConsent(
-                                                context,
-                                                turn.content.length > 1000
-                                                    ? turn.content.substring(
-                                                        0,
-                                                        1000,
-                                                      )
-                                                    : turn.content,
-                                                app.locale.toLanguageTag(),
-                                              ),
+                                            : () => _readReply(turn.content),
                                       ),
                                       IconButton(
                                         tooltip: l.voiceStopPlayback,
@@ -293,6 +333,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                             ),
                           ),
                         ),
+                      if (_speechError != null)
+                        Semantics(liveRegion: true, child: Text(_speechError!)),
                       if (_pending)
                         Semantics(
                           liveRegion: true,
@@ -314,6 +356,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           controller: _composer,
                           enabled: !_pending && !recording,
                           maxLength: 1000,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _send(),
                           minLines: 1,
                           maxLines: 3,
                           decoration: InputDecoration(

@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import binascii
 import io
@@ -55,6 +56,34 @@ async def transcribe(pcm: bytes) -> dict:
 
 
 async def synthesize(text: str, language: str) -> bytes:
+    limit = 2500
+    sections = []
+    remaining = text
+    while len(remaining) > limit:
+        stop = remaining.rfind(" ", limit // 2, limit + 1)
+        stop = stop if stop > 0 else limit
+        sections.append(remaining[:stop])
+        remaining = remaining[stop:].lstrip()
+    sections.append(remaining)
+    if len(sections) == 1:
+        return await _synthesize_clip(text, language)
+
+    clips = await asyncio.gather(*(_synthesize_clip(part, language) for part in sections))
+    try:
+        with io.BytesIO() as buffer:
+            with wave.open(buffer, "wb") as combined:
+                combined.setparams((1, 2, SAMPLE_RATE, 0, "NONE", "not compressed"))
+                for clip in clips:
+                    with wave.open(io.BytesIO(clip), "rb") as audio:
+                        if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) != (1, 2, SAMPLE_RATE):
+                            raise ValueError("Unexpected cloud audio format")
+                        combined.writeframes(audio.readframes(audio.getnframes()))
+            return buffer.getvalue()
+    except (wave.Error, EOFError, ValueError):
+        raise HTTPException(502, "Invalid cloud audio response") from None
+
+
+async def _synthesize_clip(text: str, language: str) -> bytes:
     result = await _request("text-to-speech", json={
         "text": text, "language_code": language, "model": TTS_MODEL,
         "speaker": "shubh", "output_audio_codec": "wav", "speech_sample_rate": SAMPLE_RATE,

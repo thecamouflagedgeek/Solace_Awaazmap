@@ -11,7 +11,9 @@ from services import landmark_service as lms
 
 
 class NoRouteError(Exception):
-    pass
+    def __init__(self, message: str, code: str = "unreachable"):
+        super().__init__(message)
+        self.code = code
 
 
 def _classify_all(graph) -> dict:
@@ -150,7 +152,9 @@ def compute_route(graph, source: tuple, destination: tuple, req: Optional[dict] 
     src_c = gis.nearest_nodes_d(graph, *source)
     dst_c = gis.nearest_nodes_d(graph, *destination)
     if not src_c or not dst_c:
-        raise NoRouteError("Source or destination is outside the pilot area covered by the map")
+        point = "origin" if not src_c else "destination"
+        raise NoRouteError(f"The {point} is outside the mapped walking network",
+                           f"{point}_outside_coverage")
 
     speed = config.WALK_SPEED_MPS["default"]
     if req.get("wheelchair_accessible"):
@@ -170,7 +174,8 @@ def compute_route(graph, source: tuple, destination: tuple, req: Optional[dict] 
         raise NoRouteError(
             f"No step-free route exists in the mapped data between these points. A {shortest['distance_m']} m route "
             f"exists only via stairs. Missing ramps or lifts may not be surveyed yet." if shortest["stairs_present"]
-            else "No route satisfies the confirmed accessibility requirements within the pilot area")
+            else "No route satisfies the confirmed accessibility requirements within the pilot area",
+            "accessibility_constraints")
     s_node, d_node, s_snap, d_snap = pair
 
     shortest_path = _astar(graph, s_node, d_node, short_w, 1.0)

@@ -30,7 +30,9 @@ def test_health_and_profile_roundtrip():
 def test_route_outside_pilot_is_404_and_inside_works():
     with client() as c:
         far = {"source": {"latitude": 28.6, "longitude": 77.2}, "destination": {"latitude": 28.61, "longitude": 77.21}}
-        assert c.post("/api/navigation/route", json=far).status_code == 404
+        failure = c.post("/api/navigation/route", json=far)
+        assert failure.status_code == 404
+        assert failure.json()["detail"]["code"] == "origin_outside_coverage"
         ok = {"source": {"latitude": 19.0563348, "longitude": 72.8440499},
               "destination": {"latitude": 19.0561304, "longitude": 72.840691},
               "requirements": {"step_free": True}}
@@ -43,6 +45,10 @@ def test_route_outside_pilot_is_404_and_inside_works():
         assert body["comparison"]["shortest"]["stairs_present"] is True
         assert len(body["geometry"]["coordinates"]) > 2
         assert body["instructions"]
+        far_destination = {**ok, "destination": far["destination"]}
+        failure = c.post("/api/navigation/route", json=far_destination)
+        assert failure.status_code == 404
+        assert failure.json()["detail"]["code"] == "destination_outside_coverage"
 
 
 def test_facilities_landmarks_transport_infrastructure():
@@ -64,3 +70,46 @@ def test_facilities_landmarks_transport_infrastructure():
             assert t.json()["limitations"]  # OSM-only stops: boarding accessibility is unknown
             for leg in t.json()["legs"]:  # shape the Flutter TransportLeg model parses
                 assert isinstance(leg["mode"], str) and isinstance(leg["from"], str) and isinstance(leg["to"], str)
+
+def test_live_facilities_use_configured_location_and_rank_nearest(monkeypatch):
+    import config
+    from integrations import overpass
+
+    calls = []
+
+    async def lookup(lat, lon, radius):
+        calls.append((lat, lon, radius))
+        def point(osm_id, offset, access):
+            return overpass._parse({
+                "type": "way", "id": osm_id,
+                "center": {"lat": lat + offset, "lon": lon},
+                "tags": {"amenity": "pharmacy", "wheelchair": access, "ramp": "yes"},
+            })
+        return [point(1, .004, "yes"), point(2, .002, "unknown"), point(3, .003, "designated")]
+
+    monkeypatch.setattr(overpass, "facilities", lookup)
+    with client() as c:
+        result = c.get("/api/facilities/live-nearby", params={"category":"pharmacy"}).json()
+        assert result["location_source"] == "configured"
+        assert result["source"] == "openstreetmap"
+        assert calls[-1] == (config.PILOT_LATITUDE, config.PILOT_LONGITUDE, 1500)
+        assert [row["id"] for row in result["results"]] == ["F-way-2", "F-way-3", "F-way-1"]
+        assert result["results"][0]["osm_url"] == "https://www.openstreetmap.org/way/2"
+        assert result["results"][0]["features"] == ["ramp"]
+        params = {"lat": 18.5, "lon": 73.8, "category": "pharmacy", "step_free": True}
+        filtered = c.get("/api/facilities/live-nearby", params=params).json()
+        assert filtered["location_source"] == "device"
+        assert calls[-1] == (18.5, 73.8, 1500)
+        assert [row["id"] for row in filtered["results"]] == ["F-way-3", "F-way-1"]
+        assert c.get("/api/facilities/live-nearby?lat=18").status_code == 422
+
+
+def test_live_facility_outage_does_not_return_seed_data(monkeypatch):
+    from integrations import overpass
+
+    async def fail(*args):
+        raise overpass.OverpassUnavailable
+
+    monkeypatch.setattr(overpass, "facilities", fail)
+    with client() as c:
+        assert c.get("/api/facilities/live-nearby").status_code == 503

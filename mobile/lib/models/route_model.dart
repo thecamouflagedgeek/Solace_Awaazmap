@@ -17,7 +17,7 @@ enum AccessibilityStatus {
 
 class NavigationRequest {
   const NavigationRequest({
-    required this.userId,
+    this.userId,
     required this.source,
     required this.destination,
     required this.language,
@@ -26,7 +26,7 @@ class NavigationRequest {
 
   factory NavigationRequest.fromJson(Map<String, dynamic> json) =>
       NavigationRequest(
-        userId: json['user_id'] as int,
+        userId: json['user_id'] as int?,
         source: GeoPoint.fromJson(json['source'] as Map<String, dynamic>),
         destination: GeoPoint.fromJson(
           json['destination'] as Map<String, dynamic>,
@@ -37,14 +37,14 @@ class NavigationRequest {
         ),
       );
 
-  final int userId;
+  final int? userId;
   final GeoPoint source;
   final GeoPoint destination;
   final String language;
   final FunctionalRequirements requirements;
 
   Map<String, dynamic> toJson() => {
-    'user_id': userId,
+    if (userId != null) 'user_id': userId,
     'source': source.toJson(),
     'destination': destination.toJson(),
     'language': language,
@@ -88,6 +88,10 @@ class RouteModel {
     this.unknownSegments,
     required this.geometry,
     required this.instructions,
+    this.shortest = const [],
+    this.shortestDistanceM,
+    this.shortestHasStairs,
+    this.accessibilityDetail,
   });
 
   factory RouteModel.fromJson(Map<String, dynamic> json) => RouteModel(
@@ -101,6 +105,20 @@ class RouteModel {
     rampsAvailable: json['ramps_available'] as int?,
     unknownSegments: json['unknown_segments'] as int?,
     geometry: decodeLineString(json['geometry'] as Map<String, dynamic>),
+    shortest: switch (json['comparison']) {
+      {'shortest': {'geometry': final Map<String, dynamic> line}} =>
+        decodeLineString(line),
+      _ => const [],
+    },
+    shortestDistanceM: switch (json['comparison']) {
+      {'shortest': {'distance_m': final num distance}} => distance,
+      _ => null,
+    },
+    shortestHasStairs: switch (json['comparison']) {
+      {'shortest': {'stairs_present': final bool stairs}} => stairs,
+      _ => null,
+    },
+    accessibilityDetail: json['accessibility_detail'] as String?,
     instructions: (json['instructions'] as List<dynamic>)
         .map((item) => RouteInstruction.fromJson(item as Map<String, dynamic>))
         .toList(),
@@ -114,6 +132,10 @@ class RouteModel {
   final int? rampsAvailable;
   final int? unknownSegments;
   final List<LatLng> geometry;
+  final List<LatLng> shortest;
+  final num? shortestDistanceM;
+  final bool? shortestHasStairs;
+  final String? accessibilityDetail;
   final List<RouteInstruction> instructions;
 
   Map<String, dynamic> toJson() => {
@@ -124,12 +146,48 @@ class RouteModel {
     'stairs_present': stairsPresent,
     'ramps_available': rampsAvailable,
     'unknown_segments': unknownSegments,
-    'geometry': {
-      'type': 'LineString',
-      'coordinates': geometry
-          .map((point) => [point.longitude, point.latitude])
-          .toList(),
-    },
+    if (accessibilityDetail != null)
+      'accessibility_detail': accessibilityDetail,
+    if (shortest.isNotEmpty)
+      'comparison': {
+        'shortest': {
+          'distance_m': shortestDistanceM,
+          'stairs_present': shortestHasStairs,
+          'geometry': _lineString(shortest),
+        },
+      },
+    'geometry': _lineString(geometry),
     'instructions': instructions.map((item) => item.toJson()).toList(),
   };
+}
+
+Map<String, dynamic> _lineString(List<LatLng> points) => {
+  'type': 'LineString',
+  'coordinates': points
+      .map((point) => [point.longitude, point.latitude])
+      .toList(),
+};
+
+class NavigationPlace {
+  const NavigationPlace(this.name, this.point, {this.distanceM});
+  factory NavigationPlace.fromJson(Map<String, dynamic> json) =>
+      NavigationPlace(
+        json['name'] as String,
+        LatLng(
+          (json['latitude'] as num).toDouble(),
+          (json['longitude'] as num).toDouble(),
+        ),
+        distanceM: json['distance_m'] as num?,
+      );
+
+  final String name;
+  final LatLng point;
+  final num? distanceM;
+}
+
+class PlannedRoute {
+  const PlannedRoute(this.route, this.destination, this.request);
+  final RouteModel route;
+  final NavigationPlace destination;
+  final NavigationRequest request;
 }

@@ -13,11 +13,13 @@ from config import APP_NAME
 from database import init_db
 from routes import account_profiles, assistant, auth, contacts, emergency, journeys, voice
 from services import gis_service, routing_service
+from scripts.bootstrap import seed_bundled_reference_data
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    seed_bundled_reference_data()
     try:
         app.state.graph = gis_service.load_graph()
         routing_service.get_classified(app.state.graph)

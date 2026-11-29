@@ -74,6 +74,7 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/audio/sos_siren.wav
     - assets/images/awaazmap-reference.png
     - assets/images/medical-reference.png
     - assets/images/facilities-reference.png

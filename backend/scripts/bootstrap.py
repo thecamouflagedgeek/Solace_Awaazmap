@@ -17,13 +17,26 @@ from models.transport import TransportStop
 SEED_DIR = config.BASE_DIR / "data" / "seed"
 
 
-def _load_seed(db, model, name) -> bool:
+def _load_seed(db, model, name, *, commit=True) -> bool:
     path = SEED_DIR / f"{name}.json"
     if not path.exists():
         return False
     db.add_all(model(**row) for row in json.loads(path.read_text(encoding="utf-8")))
-    db.commit()
+    if commit:
+        db.commit()
     return True
+
+
+
+def seed_bundled_reference_data():
+    """Load the offline reference data into empty tables without creating profiles."""
+    with SessionLocal.begin() as db:
+        if db.bind.dialect.name == "sqlite":
+            db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+        for model, name in ((Landmark, "landmarks"), (Facility, "facilities"),
+                            (TransportStop, "transport_stops"), (InfrastructureSegment, "infrastructure_segments")):
+            if db.query(model).first() is None:
+                _load_seed(db, model, name, commit=False)
 
 
 def main():

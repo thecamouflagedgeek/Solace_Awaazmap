@@ -4,8 +4,9 @@ import 'package:flutter/foundation.dart';
 import '../config/api_config.dart';
 
 class ApiException implements Exception {
-  const ApiException(this.statusCode);
+  const ApiException(this.statusCode, {this.code});
   final int? statusCode;
+  final String? code;
 }
 
 class ApiService {
@@ -54,7 +55,11 @@ class ApiService {
       if (kDebugMode) {
         debugPrint('API $method failed: ${status ?? error.type.name}');
       }
-      throw ApiException(status);
+      final detail = switch (error.response?.data) {
+        {'detail': {'code': final String code}} => code,
+        _ => null,
+      };
+      throw ApiException(status, code: detail);
     }
   }
 

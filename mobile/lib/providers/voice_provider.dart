@@ -55,6 +55,8 @@ class VoiceProvider extends ChangeNotifier {
   ({String text, String language})? _lastSpeech, _instruction;
   Uint8List? _lastAudio;
   String? _instructionOwner;
+  String? _cloudSpeechOwner;
+  bool _lastCloudOnly = false;
 
   bool get canReplay => _lastSpeech != null;
 
@@ -228,30 +230,55 @@ class VoiceProvider extends ChangeNotifier {
       _instructionOwner = cloud?.token();
     }
     _lastSpeech = speech;
+    _lastCloudOnly = false;
     _lastAudio = null;
     if (!_disposed) notifyListeners();
     await _play(speech);
   }
 
-  Future<void> _play(
-    ({String text, String language}) speech, [
+  Future<bool> speakCloud(String text, String language) async {
+    if (!cloudEnabled ||
+        state == VoiceState.listening ||
+        state == VoiceState.processing) {
+      return false;
+    }
+    final speech = (text: text, language: language);
+    final owner = cloud?.token();
+    final cached = _lastSpeech == speech && _cloudSpeechOwner == owner
+        ? _lastAudio
+        : null;
+    _lastSpeech = speech;
+    _lastCloudOnly = true;
+    _lastAudio = null;
+    if (!_disposed) notifyListeners();
+    return _play(speech, cached: cached, cloudOnly: true);
+  }
+
+  Future<bool> _play(
+    ({String text, String language}) speech, {
     Uint8List? cached,
-  ]) async {
+    bool cloudOnly = false,
+  }) async {
     final playback = ++_playback;
+    final owner = cloud?.token();
     await _stopOutput();
-    if (playback != _playback || _disposed) return;
-    if (cloudEnabled && cloud != null) {
+    if (playback != _playback || _disposed) return true;
+    if (cloudEnabled && cloud != null && owner == cloud?.token()) {
       try {
         final audio =
             cached ?? await cloud!.synthesize(speech.text, speech.language);
-        if (playback != _playback || _disposed) return;
+        if (playback != _playback || _disposed || owner != cloud?.token()) {
+          return true;
+        }
         _lastAudio = audio;
+        _cloudSpeechOwner = owner;
         await cloud!.play(audio);
-        return;
+        return true;
       } catch (_) {
-        if (playback != _playback || _disposed) return;
+        if (playback != _playback || _disposed) return true;
       }
     }
+    if (cloudOnly) return false;
     try {
       if (!_disposed && playback == _playback) {
         await tts.speak(speech.text, speech.language);
@@ -260,12 +287,22 @@ class VoiceProvider extends ChangeNotifier {
       if (playback == _playback) {
         update(VoiceState.error, VoiceFeedback.ttsUnavailable);
       }
+      return false;
     }
+    return true;
   }
 
   Future<void> replay() async {
     final speech = _lastSpeech;
-    if (speech != null) await _play(speech, _lastAudio);
+    if (speech == null) return;
+    if (_lastCloudOnly) {
+      await speakCloud(speech.text, speech.language);
+    } else {
+      await _play(
+        speech,
+        cached: _cloudSpeechOwner == cloud?.token() ? _lastAudio : null,
+      );
+    }
   }
 
   Future<bool> repeatInstruction() async {
