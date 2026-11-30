@@ -24,6 +24,7 @@ enum IntentType {
   callContact('call_contact'),
   readJourneyData('read_journey_data'),
   medicalId('medical_id'),
+  openPage('open_page'),
   unknown('unknown');
 
   const IntentType(this.wireValue);
@@ -43,6 +44,7 @@ class VoiceIntent {
     this.transit = false,
     this.facilityCategory,
     this.accessibilityFeature,
+    this.page,
     this.clarification,
     this.requirements = const [],
   });
@@ -55,6 +57,7 @@ class VoiceIntent {
     transit: json['transit'] == true,
     facilityCategory: json['facility_category'] as String?,
     accessibilityFeature: json['accessibility_feature'] as String?,
+    page: json['page'] as String?,
     clarification: json['clarification'] as String?,
     requirements:
         (json['requirements'] as List?)?.whereType<String>().toList() ??
@@ -67,6 +70,7 @@ class VoiceIntent {
       contact,
       facilityCategory,
       accessibilityFeature,
+      page,
       clarification;
   final bool transit;
   final List<String> requirements;
@@ -79,6 +83,7 @@ class VoiceIntent {
     'transit': transit,
     'facility_category': facilityCategory,
     'accessibility_feature': accessibilityFeature,
+    'page': page,
     'clarification': clarification,
     'requirements': requirements,
   };

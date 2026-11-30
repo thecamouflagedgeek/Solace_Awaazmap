@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
@@ -215,13 +216,18 @@ class _MedicalProfileScreenState extends State<MedicalProfileScreen> {
     }
   }
 
-  Future<void> _handleVoiceCommand(VoiceIntent command, String transcript) async {
+  Future<void> _handleVoiceCommand(
+    VoiceIntent command,
+    String transcript,
+  ) async {
     final query = transcript.toLowerCase();
     final auth = context.read<AuthProvider>();
     final voice = context.read<VoiceProvider>();
     final language = context.read<AppProvider>().locale.toLanguageTag();
-    if (query.contains('share') || query.contains('send medical') ||
-        query.contains('शेयर') || query.contains('साझा')) {
+    if (query.contains('share') ||
+        query.contains('send medical') ||
+        query.contains('शेयर') ||
+        query.contains('साझा')) {
       // The existing share workflow presents the authorised packet and asks the
       // user to confirm before opening the system share sheet.
       await _share(context, AppLocalizations.of(context)!);
@@ -233,17 +239,24 @@ class _MedicalProfileScreenState extends State<MedicalProfileScreen> {
       }
       return;
     }
-    if (query.contains('update') || query.contains('edit') ||
-        query.contains('change') || query.contains('अपडेट') ||
+    if (query.contains('update') ||
+        query.contains('edit') ||
+        query.contains('change') ||
+        query.contains('अपडेट') ||
         query.contains('बदल')) {
-      final section = query.contains('access') || query.contains('wheelchair') ||
-              query.contains('accessibility') || query.contains('सुलभता')
+      final section =
+          query.contains('access') ||
+              query.contains('wheelchair') ||
+              query.contains('accessibility') ||
+              query.contains('सुलभता')
           ? AccountSection.accessibility
-          : query.contains('medication') || query.contains('allerg') ||
-                  query.contains('condition') || query.contains('medicine') ||
-                  query.contains('दवा')
-              ? AccountSection.medical
-              : AccountSection.personal;
+          : query.contains('medication') ||
+                query.contains('allerg') ||
+                query.contains('condition') ||
+                query.contains('medicine') ||
+                query.contains('दवा')
+          ? AccountSection.medical
+          : AccountSection.personal;
       final saved = await openAccountEditor(context, section);
       if (saved == true && mounted) {
         await voice.speak('Your profile changes were saved.', language);
@@ -258,21 +271,32 @@ class _MedicalProfileScreenState extends State<MedicalProfileScreen> {
     if (!mounted) return;
     final card = context.read<AuthProvider>().card;
     if (card == null) {
-      await voice.speak('Medical information is not available. Please check your connection and try again.', language);
+      await voice.speak(
+        'Medical information is not available. Please check your connection and try again.',
+        language,
+      );
       return;
     }
     final medical = card.medical;
     final parts = <String>[
       'Medical ID for ${card.user.fullName}.',
-      if (card.user.ageOn(DateTime.now()) >= 0) 'Age ${card.user.ageOn(DateTime.now())}.',
+      if (card.user.ageOn(DateTime.now()) >= 0)
+        'Age ${card.user.ageOn(DateTime.now())}.',
       if (card.user.city.isNotEmpty) 'City ${card.user.city}.',
-      if (medical.bloodGroup?.isNotEmpty == true) 'Blood group ${medical.bloodGroup}.',
-      if (medical.conditions.isNotEmpty) 'Conditions: ${medical.conditions.map((entry) => entry.name).join(', ')}.',
-      if (medical.allergies.isNotEmpty) 'Allergies: ${medical.allergies.map((entry) => entry.name).join(', ')}.',
-      if (medical.medications.isNotEmpty) 'Medications: ${medical.medications.map((entry) => entry.name).join(', ')}.',
-      if (medical.history.trim().isNotEmpty) 'Medical history: ${medical.history.trim()}.',
-      if (medical.instructions.trim().isNotEmpty) 'Emergency instructions: ${medical.instructions.trim()}.',
-      if (card.contacts.isNotEmpty) 'Emergency contacts: ${card.contacts.map((contact) => '${contact.name}, ${contact.phone}').join('; ')}.',
+      if (medical.bloodGroup?.isNotEmpty == true)
+        'Blood group ${medical.bloodGroup}.',
+      if (medical.conditions.isNotEmpty)
+        'Conditions: ${medical.conditions.map((entry) => entry.name).join(', ')}.',
+      if (medical.allergies.isNotEmpty)
+        'Allergies: ${medical.allergies.map((entry) => entry.name).join(', ')}.',
+      if (medical.medications.isNotEmpty)
+        'Medications: ${medical.medications.map((entry) => entry.name).join(', ')}.',
+      if (medical.history.trim().isNotEmpty)
+        'Medical history: ${medical.history.trim()}.',
+      if (medical.instructions.trim().isNotEmpty)
+        'Emergency instructions: ${medical.instructions.trim()}.',
+      if (card.contacts.isNotEmpty)
+        'Emergency contacts: ${card.contacts.map((contact) => '${contact.name}, ${contact.phone}').join('; ')}.',
     ];
     // Medical details are spoken by the device TTS only; do not send the
     // profile contents through a cloud speech fallback.
@@ -282,7 +306,9 @@ class _MedicalProfileScreenState extends State<MedicalProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('On-device speech is unavailable. Your medical details were not sent to a cloud voice provider.'),
+            content: Text(
+              'On-device speech is unavailable. Your medical details were not sent to a cloud voice provider.',
+            ),
           ),
         );
       }
@@ -331,13 +357,34 @@ class _MedicalProfileScreenState extends State<MedicalProfileScreen> {
         setState(() => error = strings.accountPreviewChanged);
         return;
       }
-      await SharePlus.instance.share(
-        ShareParams(
-          title: strings.medicalId,
-          text: text,
-          sharePositionOrigin: origin,
-        ),
-      );
+      // Open the primary emergency contact's WhatsApp chat with the message already filled
+      // in, so there is no app or contact to choose. WhatsApp itself never lets an app press
+      // Send, so that last tap is the person's. Without a contact or WhatsApp, use the
+      // normal share sheet.
+      final contacts = auth.card?.contacts ?? const <AccountContact>[];
+      final target =
+          contacts.where((c) => c.primary).firstOrNull ?? contacts.firstOrNull;
+      var opened = false;
+      if (target != null) {
+        final number = target.phone.replaceAll(RegExp(r'\D'), '');
+        try {
+          opened = await launchUrl(
+            Uri.https('wa.me', '/$number', {'text': text}),
+            mode: LaunchMode.externalApplication,
+          );
+        } on Object {
+          opened = false;
+        }
+      }
+      if (!opened) {
+        await SharePlus.instance.share(
+          ShareParams(
+            title: strings.medicalId,
+            text: text,
+            sharePositionOrigin: origin,
+          ),
+        );
+      }
     } catch (failure) {
       if (mounted) setState(() => error = accountError(failure, strings));
     } finally {

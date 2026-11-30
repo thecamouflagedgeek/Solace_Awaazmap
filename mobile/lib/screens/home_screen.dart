@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,7 +9,8 @@ import '../providers/app_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/voice_provider.dart';
 import '../widgets/design.dart';
-import 'voice_choice.dart';
+import '../widgets/voice_command_panel.dart';
+import '../widgets/voice_commands.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.checkBackend = true});
@@ -198,7 +201,7 @@ class _VoiceCard extends StatelessWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 250),
                   child: InkWell(
-                    onTap: () => showVoiceChoice(context),
+                    onTap: () => _openVoice(context),
                     child: Text(
                       title,
                       textAlign: TextAlign.center,
@@ -220,7 +223,7 @@ class _VoiceCard extends StatelessWidget {
                         foregroundColor: ink,
                         fixedSize: const Size(72, 72),
                       ),
-                      onPressed: () => showVoiceChoice(context),
+                      onPressed: () => _openVoice(context),
                       icon: const Icon(Icons.mic_none, size: 41),
                     ),
                     const SizedBox(width: 22),
@@ -342,6 +345,28 @@ class _Tile extends StatelessWidget {
           ],
         ),
       ),
+    ),
+  );
+}
+
+/// The home microphone: listens straight away and opens whichever page was asked for
+/// ("open settings", "emergency contacts", "navigate to the station" ...). The shortcuts
+/// are for people who prefer not to speak.
+void _openVoice(BuildContext context) {
+  final l = AppLocalizations.of(context)!;
+  unawaited(
+    showVoiceCommandPanel(
+      context,
+      title: l.helpPrompt,
+      autoListen: true,
+      showExamples: true,
+      shortcuts: [
+        (Icons.record_voice_over_outlined, l.talkAssistant, '/assistant'),
+        (Icons.near_me_outlined, l.navigateSomewhere, '/destination'),
+      ],
+      onCommand: (command, transcript) async {
+        if (context.mounted) runVoiceCommand(context, command);
+      },
     ),
   );
 }

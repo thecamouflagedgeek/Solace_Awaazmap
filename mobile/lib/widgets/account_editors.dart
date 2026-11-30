@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../models/account.dart';
 import '../providers/app_provider.dart';
 import '../providers/auth_provider.dart';
+import '../services/api_service.dart';
 import 'account_forms.dart';
 import 'country_phone_field.dart';
 import 'design.dart';
@@ -155,7 +156,12 @@ class _AccountEditorState extends State<_AccountEditor> {
       if (mounted) {
         setState(() {
           busy = false;
-          error = accountError(failure, l);
+          error =
+              widget.section == AccountSection.contact &&
+                  failure is ApiException &&
+                  failure.statusCode == 409
+              ? l.accountContactDuplicate
+              : accountError(failure, l);
         });
       }
     }
@@ -186,7 +192,6 @@ class _AccountEditorState extends State<_AccountEditor> {
         title: title,
         showSos: false,
         children: [
-          if (error != null) Semantics(liveRegion: true, child: Text(error!)),
           Surface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -290,6 +295,33 @@ class _AccountEditorState extends State<_AccountEditor> {
               ],
             ),
           ),
+          // Right above the button: a message at the top of the page is out of sight once the
+          // keyboard is open or the form is scrolled.
+          if (error != null)
+            Semantics(
+              liveRegion: true,
+              child: Container(
+                key: const Key('editor-error'),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFDECEA),
+                  border: Border.all(color: const Color(0xFFB3261E), width: 2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline, color: Color(0xFFB3261E)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        error!,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           FilledButton(
             onPressed: busy ? null : save,
             child: Text(l.accountSave),

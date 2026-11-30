@@ -63,6 +63,12 @@ class VoiceProvider extends ChangeNotifier {
   bool _disposed = false;
   bool _cloudRecording = false;
   bool _deviceNext = false;
+  // After a cloud failure (no consent, no server keys, no network) use the phone's own
+  // recogniser for a while instead of failing again on every try.
+  DateTime? _cloudDownUntil;
+  String _language = 'en-IN';
+  bool get _cloudDown =>
+      _cloudDownUntil != null && DateTime.now().isBefore(_cloudDownUntil!);
   int _session = 0;
   int _deviceSession = 0;
   int _playback = 0;
@@ -109,6 +115,7 @@ class VoiceProvider extends ChangeNotifier {
       await _finish();
       return;
     }
+    _language = language;
     final session = ++_session;
     needsSettings = false;
     transcript = '';
@@ -116,7 +123,7 @@ class VoiceProvider extends ChangeNotifier {
     unawaited(stopSpeaking());
     if (session != _session) return;
 
-    final tryCloud = cloudEnabled && !_deviceNext;
+    final tryCloud = cloudEnabled && !_deviceNext && !_cloudDown;
     _deviceNext = false;
     if (tryCloud && cloud != null) {
       try {
@@ -129,6 +136,14 @@ class VoiceProvider extends ChangeNotifier {
             () => unawaited(_finish()),
           );
           update(VoiceState.listening);
+          final paused = cloud!.speechPaused;
+          if (paused != null) {
+            unawaited(
+              paused.then((_) async {
+                if (session == _session) await _finish();
+              }),
+            );
+          }
           final ended = cloud!.recordingEnded;
           if (ended != null) {
             unawaited(
@@ -230,6 +245,7 @@ class VoiceProvider extends ChangeNotifier {
       if (session != _session) return;
       _cloudRecording = false;
       if (cloudRecording) {
+        _cloudDownUntil = DateTime.now().add(const Duration(minutes: 5));
         _deviceNext = true;
         update(VoiceState.error, VoiceFeedback.cloudFallback);
       } else {

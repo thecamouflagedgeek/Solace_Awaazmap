@@ -14,15 +14,33 @@ typedef VoiceCommandHandler = Future<void> Function(
   String transcript,
 );
 
+/// A quick link shown in the panel for people who prefer not to speak.
+typedef VoiceShortcut = (IconData, String, String);
+
 Future<void> showVoiceCommandPanel(
   BuildContext context, {
   required VoiceCommandHandler onCommand,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  builder: (_) => _VoiceCommandPanel(onCommand: onCommand),
-);
+  String? title,
+  bool autoListen = false,
+  bool showExamples = false,
+  List<VoiceShortcut> shortcuts = const [],
+}) async {
+  final route = await showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _VoiceCommandPanel(
+      onCommand: onCommand,
+      title: title,
+      autoListen: autoListen,
+      showExamples: showExamples,
+      shortcuts: shortcuts,
+    ),
+  );
+  if (context.mounted && route != null) {
+    unawaited(Navigator.pushNamed(context, route));
+  }
+}
 
 Future<bool> requestVoiceConfirmation(
   BuildContext context,
@@ -77,8 +95,17 @@ Future<bool> requestVoiceConfirmation(
 }
 
 class _VoiceCommandPanel extends StatefulWidget {
-  const _VoiceCommandPanel({required this.onCommand});
+  const _VoiceCommandPanel({
+    required this.onCommand,
+    this.title,
+    this.autoListen = false,
+    this.showExamples = false,
+    this.shortcuts = const [],
+  });
   final VoiceCommandHandler onCommand;
+  final String? title;
+  final bool autoListen, showExamples;
+  final List<VoiceShortcut> shortcuts;
 
   @override
   State<_VoiceCommandPanel> createState() => _VoiceCommandPanelState();
@@ -134,15 +161,33 @@ class _VoiceCommandPanelState extends State<_VoiceCommandPanel> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.voice, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              widget.title ?? l.voice,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 4),
-            Text(l.voiceTypeCommand, textAlign: TextAlign.center),
-            VoiceButton(cancelOnRouteExit: false, onTranscript: _onTranscript),
+            Text(
+              widget.showExamples ? l.voiceExamples : l.voiceTypeCommand,
+              textAlign: TextAlign.center,
+            ),
+            VoiceButton(
+              cancelOnRouteExit: false,
+              onTranscript: _onTranscript,
+              autoStart: widget.autoListen,
+              allowText: widget.showExamples,
+            ),
             if (voice.transcript.isNotEmpty)
               Semantics(liveRegion: true, child: Text(voice.transcript)),
             if (_interpreting) const LinearProgressIndicator(),
             if (_message != null)
               Semantics(liveRegion: true, child: Text(_message!)),
+            for (final shortcut in widget.shortcuts)
+              ListTile(
+                leading: Icon(shortcut.$1),
+                title: Text(shortcut.$2),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pop(context, shortcut.$3),
+              ),
           ],
         ),
       ),

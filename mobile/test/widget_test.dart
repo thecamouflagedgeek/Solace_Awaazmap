@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:awaazmap/models/voice_intent.dart';
+import 'package:awaazmap/widgets/voice_commands.dart';
 import 'package:awaazmap/screens/destination_screen.dart';
 import 'package:awaazmap/screens/facilities_screen.dart';
 import 'package:awaazmap/screens/transport_screen.dart';
@@ -96,6 +98,7 @@ class HealthyApi extends ApiService {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     expect(method, 'POST');
@@ -142,6 +145,7 @@ class AccountApi extends ApiService {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     if (path == '/auth/login' && failLogin) throw const ApiException(401);
@@ -254,6 +258,7 @@ class JourneyAccountApi extends AccountApi {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     requests.add((method, path));
@@ -305,6 +310,59 @@ Future<AuthProvider> restoredAccount([
   return account;
 }
 
+class FlakyContactApi extends AccountApi {
+  bool cardFails = false;
+  int contactStatus = 0;
+
+  @override
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    Duration? connectTimeout,
+    Duration? receiveTimeout,
+  }) async {
+    if (path == '/medical-id/me' && cardFails) throw const ApiException(500);
+    if (method == 'POST' && path == '/contacts' && contactStatus != 0) {
+      throw ApiException(contactStatus);
+    }
+    return super.request<T>(
+      method,
+      path,
+      data: data,
+      query: query,
+      connectTimeout: connectTimeout,
+      receiveTimeout: receiveTimeout,
+    );
+  }
+}
+
+class PageCommandApi extends HealthyApi {
+  PageCommandApi(this.reply);
+  final Map<String, dynamic> reply;
+
+  @override
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    Duration? connectTimeout,
+    Duration? receiveTimeout,
+  }) async {
+    if (path == '/voice/interpret') return reply as T;
+    return super.request<T>(
+      method,
+      path,
+      data: data,
+      query: query,
+      connectTimeout: connectTimeout,
+      receiveTimeout: receiveTimeout,
+    );
+  }
+}
+
 class VoiceCommandApi extends HealthyApi {
   int commands = 0;
 
@@ -314,6 +372,7 @@ class VoiceCommandApi extends HealthyApi {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     expect(method, 'POST');
@@ -407,6 +466,7 @@ class AssistantApi extends HealthyApi {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     expect(method, 'POST');
@@ -475,6 +535,7 @@ class LiveFacilityApi extends HealthyApi {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     expect(method, 'GET');
@@ -515,6 +576,7 @@ class NavigationApi extends HealthyApi {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     if (path == '/voice/interpret') {
@@ -604,6 +666,7 @@ class SlowNavigationApi extends NavigationApi {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -625,6 +688,7 @@ class NoMatchApi extends NavigationApi {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     if (path == '/destinations/resolve') {
@@ -654,6 +718,7 @@ class StationApi extends ApiService {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     calls.add(path);
@@ -740,6 +805,7 @@ class TransitApi extends NavigationApi {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     if (path != '/transit/journeys') {
@@ -1496,6 +1562,124 @@ void main() {
     );
   });
 
+  testWidgets(
+    'Add emergency contact stays available when the saved list will not load',
+    (tester) async {
+      tester.view.physicalSize = const Size(600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final api = FlakyContactApi();
+      final auth = await restoredAccount(api);
+      api.cardFails = true;
+      await tester.pumpWidget(
+        AwaazMap(
+          state: AppProvider(HealthyApi(), MemoryStorage()),
+          auth: auth,
+          checkBackend: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      unawaited(
+        tester
+            .state<NavigatorState>(find.byType(Navigator))
+            .pushNamed('/contacts'),
+      );
+      await tester.pumpAndSettle();
+      await auth.loadCard().catchError((_) {});
+      await tester.pumpAndSettle();
+      expect(find.text('Add emergency contact'), findsOneWidget);
+      // The list failing to refresh after a save must not look like a failed save.
+      await tester.tap(find.text('Add emergency contact'));
+      await tester.pumpAndSettle();
+      for (final (label, value) in [
+        ('Full name', 'Asha Test'),
+        ('Relationship', 'Sister'),
+        ('Mobile number', '9800000010'),
+      ]) {
+        await tester.enterText(
+          find.widgetWithText(TextFormField, label),
+          value,
+        );
+      }
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(api.contacts, hasLength(1));
+      expect(find.byKey(const Key('editor-error')), findsNothing);
+    },
+  );
+
+  testWidgets('a duplicate emergency contact explains itself next to Save', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = FlakyContactApi()..contactStatus = 409;
+    final auth = await restoredAccount(api);
+    await tester.pumpWidget(
+      AwaazMap(
+        state: AppProvider(HealthyApi(), MemoryStorage()),
+        auth: auth,
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .pushNamed('/contacts'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add emergency contact'));
+    await tester.pumpAndSettle();
+    for (final (label, value) in [
+      ('Full name', 'Asha Test'),
+      ('Relationship', 'Sister'),
+      ('Mobile number', '9800000010'),
+    ]) {
+      await tester.enterText(find.widgetWithText(TextFormField, label), value);
+    }
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('editor-error')), findsOneWidget);
+    expect(find.textContaining('already have a contact'), findsOneWidget);
+  });
+
+  for (final (reply, expected) in [
+    ({'intent': 'open_page', 'page': 'settings'}, 'Settings'),
+    ({'intent': 'open_page', 'page': 'contacts'}, 'Emergency contacts'),
+  ]) {
+    testWidgets('a spoken "${reply['page']}" command opens that page', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final auth = await restoredAccount();
+      await tester.pumpWidget(
+        AwaazMap(
+          state: AppProvider(PageCommandApi(reply), MemoryStorage()),
+          auth: auth,
+          checkBackend: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(Navigator));
+      runVoiceCommand(
+        context,
+        VoiceIntent.fromJson(Map<String, dynamic>.from(reply)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(expected), findsWidgets);
+      expect(find.byTooltip('Tap to speak'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 30));
+    });
+  }
+
   testWidgets('facility categories, step-free filter and details work', (
     tester,
   ) async {
@@ -1653,10 +1837,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Tap to speak'));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.mic), findsNothing);
-      expect(find.byType(TextField), findsNothing);
-      expect(find.text('Replay audio'), findsNothing);
-      expect(find.text('Use voice choice'), findsNothing);
+      // The home microphone is a spoken-command panel with page shortcuts below it.
+      expect(find.byIcon(Icons.mic), findsOneWidget);
+      expect(find.textContaining('open settings'), findsOneWidget);
       await tester.tap(find.text('Talk to Awaaz AI'));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.mic), findsOneWidget);
@@ -1666,7 +1849,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Navigate somewhere'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Enter destination by voice'), findsOneWidget);
+      expect(find.byType(DestinationScreen), findsOneWidget);
     },
   );
 

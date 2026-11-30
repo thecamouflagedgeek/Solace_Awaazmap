@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -25,6 +26,44 @@ class CloudVoiceService {
   StreamSubscription<Uint8List>? _stream;
   Completer<void>? _recordingEnd;
   Future<void>? get recordingEnded => _recordingEnd?.future;
+  Completer<void>? _pause;
+
+  /// Completes when the person has spoken and then gone quiet (or never spoke), so the
+  /// recording can end by itself instead of waiting for a tap on Stop.
+  Future<void>? get speechPaused => _pause?.future;
+  bool _heardSpeech = false;
+  double _quietSeconds = 0, _recordedSeconds = 0;
+  static const _speechLevel = 1500, _quietLevel = 700;
+  static const _pauseAfterSpeech = 1.5, _giveUpWithoutSpeech = 8.0;
+
+  void _watchLevel(Uint8List chunk) {
+    final pause = _pause;
+    if (pause == null || pause.isCompleted || chunk.length < 2) return;
+    // Read samples byte-wise: a chunk may start at an odd offset, which asInt16List rejects.
+    final data = ByteData.sublistView(chunk);
+    final count = chunk.length ~/ 2;
+    var sum = 0.0;
+    for (var i = 0; i < count; i++) {
+      final sample = data.getInt16(i * 2, Endian.little);
+      sum += sample * sample;
+    }
+    final level = math.sqrt(sum / count);
+    final seconds = count / 16000;
+    _recordedSeconds += seconds;
+    if (level > _speechLevel) {
+      _heardSpeech = true;
+      _quietSeconds = 0;
+    } else if (level < _quietLevel) {
+      _quietSeconds += seconds;
+    } else {
+      _quietSeconds = 0;
+    }
+    if ((_heardSpeech && _quietSeconds >= _pauseAfterSpeech) ||
+        (!_heardSpeech && _recordedSeconds >= _giveUpWithoutSpeech)) {
+      pause.complete();
+    }
+  }
+
   BytesBuilder? _audio;
   CancelToken? _transcriptRequest, _speechRequest;
   int _recording = 0;
@@ -66,8 +105,12 @@ class CloudVoiceService {
     _audio = BytesBuilder(copy: true);
     _streamError = false;
     final ended = _recordingEnd = Completer<void>();
+    _pause = Completer<void>();
+    _heardSpeech = false;
+    _quietSeconds = _recordedSeconds = 0;
     _stream = stream.listen(
       (chunk) {
+        _watchLevel(chunk);
         final audio = _audio;
         if (audio == null) return;
         final remaining = _maxBytes - audio.length;

@@ -153,11 +153,11 @@ class AuthProvider extends ChangeNotifier {
     // Uses the dedicated voice-consent endpoint to avoid overwriting medical sharing consent.
     // Errors are non-fatal: local preference is authoritative.
     try {
-      await _authenticated(() => service.request(
-        'PUT',
-        '/consent/me/voice',
-        {'voice_processing': enabled},
-      ));
+      await _authenticated(
+        () => service.request('PUT', '/consent/me/voice', {
+          'voice_processing': enabled,
+        }),
+      );
     } catch (_) {
       // Local preference is authoritative; backend sync failures are non-fatal.
     }
@@ -165,7 +165,15 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> save(String method, String path, [Json? data]) async {
     await _authenticated(() => service.request(method, path, data));
-    await loadCard();
+    // The change is already stored. If refreshing the card fails afterwards (a dropped
+    // connection), do not report the save as failed: the person would retry and hit
+    // "already exists". The card refreshes next time it is opened.
+    try {
+      await loadCard();
+    } on Object {
+      card = null;
+      notifyListeners();
+    }
   }
 
   Future<Json> sharePreview() => _authenticated(

@@ -23,6 +23,50 @@ REQUIREMENTS = {
 }
 
 
+# Pages a spoken command can open. An utterance counts as a page command only when, after removing
+# words like "open", "go to", "my" and "page", nothing but the page name is left. That keeps
+# "go to Contact Road" or "take me to Home Depot" as destinations.
+PAGES = {
+    "settings": ("settings", "setting", "preferences", "सेटिंग", "सेटिंग्स", "सेटिंग्ज", "सेटींग", "सेटिंग्ज"),
+    "contacts": ("emergency contacts", "emergency contact", "contacts", "contact", "contact list",
+                 "add emergency contact", "add contact", "आपातकालीन संपर्क", "आपत्कालीन संपर्क", "संपर्क",
+                 "इमरजेंसी कांटेक्ट", "इमरजेंसी कॉन्टैक्ट", "इमर्जन्सी कॉन्टॅक्ट", "कॉन्टॅक्ट", "कांटेक्ट"),
+    "profile": ("profile", "medical profile", "medical info", "medical information", "medical history",
+                "account", "प्रोफाइल", "प्रोफ़ाइल", "खाता", "मेडिकल प्रोफाइल", "मेडिकल जानकारी",
+                "वैद्यकीय प्रोफाइल", "वैद्यकीय माहिती"),
+    "journeys": ("journey sharing", "journeys", "journey", "live sharing", "sharing", "यात्रा साझा",
+                 "यात्रा शेयरिंग", "यात्राएं", "यात्राएँ", "प्रवास", "प्रवास शेअरिंग", "जर्नी"),
+    "facilities": ("nearby facilities", "facilities", "facility", "nearby", "आसपास सुविधाएं",
+                   "आसपास सुविधाएँ", "सुविधाएं", "सुविधाएँ", "सुविधा", "जवळच्या सुविधा", "सुविधा"),
+    "transport": ("public transport", "transport", "public transit", "transit", "सार्वजनिक परिवहन",
+                  "परिवहन", "पब्लिक ट्रांसपोर्ट", "ट्रांसपोर्ट", "सार्वजनिक वाहतूक", "वाहतूक"),
+    "assistant": ("assistant", "ai assistant", "awaaz ai", "awaaz", "chatbot", "chat bot", "talk assistant",
+                  "talk awaaz", "talk awaaz ai", "ask awaaz", "ask awaaz ai", "ask assistant", "असिस्टेंट",
+                  "सहायक", "चैटबॉट", "आवाज़ एआई"),
+    "home": ("home", "main", "main menu", "होम", "मुख्य", "मुख्य मेनू", "घर"),
+    "destination": ("map", "maps", "directions", "navigation", "मैप", "नक्शा", "नकाशा", "दिशा"),
+    "back": ("back", "previous", "पीछे", "वापस", "मागे", "परत"),
+}
+_PAGE_FILLER = {
+    "open", "go", "to", "show", "me", "take", "the", "my", "please", "page", "screen", "tab", "switch",
+    "see", "view", "launch", "display", "kholo", "kholiye", "khol", "dikhao", "dikha", "dikhaiye", "jao",
+    "jaao", "chalo", "mujhe", "ko", "ka", "ki", "ke", "mera", "meri", "mere",
+    "खोलो", "खोलिए", "खोलें", "खोल", "दिखाओ", "दिखाइए", "जाओ", "चलो", "मुझे", "को", "का", "की", "के",
+    "मेरा", "मेरी", "मेरे", "पेज", "स्क्रीन", "पर", "उघडा", "उघड", "दाखवा", "दाखव", "चला", "जा", "मला",
+    "माझे", "माझी", "माझा", "पान", "वर", "ला",
+}
+
+
+def _page(text):
+    remaining = " ".join(word for word in text.split() if word not in _PAGE_FILLER)
+    if not remaining:
+        return None
+    for page, aliases in PAGES.items():
+        if remaining in aliases:
+            return page
+    return None
+
+
 def _destination(original):
     patterns = (
         r"(?:navigate to|take me to|go to|route to)\s+(.+)",
@@ -138,6 +182,10 @@ def interpret(transcript: str) -> VoiceResponse:
     if contact_match:
         contact = next((value for value in contact_match.groups() if value), "")
         return VoiceResponse(intent=Intent.SHARE_JOURNEY, contact=contact.strip(" .?!।,"))
+
+    page = _page(text)
+    if page:
+        return VoiceResponse(intent=Intent.OPEN_PAGE, page=page)
 
     emergency = has("sos", "emergency help", "emergency madad", "आपातकालीन मदद",
                     "आपत्कालीन मदत", "ambulance", "एम्बुलेंस", "रुग्णवाहिका",

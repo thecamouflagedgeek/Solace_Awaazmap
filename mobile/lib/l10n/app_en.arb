@@ -374,9 +374,21 @@
   "navArrived": "You have arrived",
   "navSimulationDisclosure": "SIMULATED MOVEMENT · PRESENTATION ONLY",
   "navRouteProgress": "{percent}% complete",
-  "@navRouteProgress": {"placeholders": {"percent": {"type": "String"}}},
+  "@navRouteProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "navSimulationArrival": "Simulated presentation reached {destination}.",
-  "@navSimulationArrival": {"placeholders": {"destination": {"type": "String"}}},
+  "@navSimulationArrival": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
   "navStayOnMap": "Stay on map",
   "navEnd": "End guidance",
   "navFit": "Show full route",
@@ -709,5 +721,16 @@
   "navVoiceOff": "Mute spoken guidance",
   "navUpdatingRoute": "Updating route",
   "voiceInteractionSounds": "Voice interaction sounds",
-  "voiceInteractionSoundsDesc": "Play audio notifications when the microphone activates, a reply is ready, and speech completes."
+  "voiceInteractionSoundsDesc": "Play audio notifications when the microphone activates, a reply is ready, and speech completes.",
+  "voiceOpening": "Opening {page}",
+  "voiceGoingBack": "Going back",
+  "voiceExamples": "Say a command, such as “open settings”, “emergency contacts”, “my profile”, “public transport” or “take me to the station”.",
+  "accountContactDuplicate": "You already have a contact with this number, or the primary contact changed. Check the list and try again.",
+  "@voiceOpening": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -19,8 +19,9 @@ class VoiceButton extends StatefulWidget {
     this.enabled = true,
     this.onEnable,
     this.cancelOnRouteExit = true,
+    this.autoStart = false,
   });
-  final bool allowText, compact;
+  final bool allowText, compact, autoStart;
   final bool enabled;
   final ValueChanged<String>? onTranscript;
   final VoidCallback? onEnable;
@@ -36,6 +37,26 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
   bool _starting = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.autoStart) {
+      // Start listening as soon as the panel is on screen. A failure (no permission, no
+      // speech service) just leaves the mic button for the user to press.
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted || !widget.enabled || widget.onEnable != null) return;
+        try {
+          await _toggle(
+            context.read<VoiceProvider>(),
+            context.read<AppProvider>().locale.toLanguageTag(),
+          );
+        } on Exception {
+          // leave the button available
+        }
+      });
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final voice = context.read<VoiceProvider>();
@@ -48,8 +69,22 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
     if (route != null) voiceRouteObserver.subscribe(this, route);
   }
 
+  bool _retriedOnDevice = false;
+
   void _deliver() {
     final voice = _subscribed!;
+    // The spoken-command panel was opened by the person to talk, so when cloud
+    // transcription fails it listens again on the device instead of asking for another tap.
+    if (widget.autoStart &&
+        !_retriedOnDevice &&
+        voice.state == VoiceState.error &&
+        voice.feedback == VoiceFeedback.cloudFallback) {
+      _retriedOnDevice = true;
+      unawaited(
+        _toggle(voice, context.read<AppProvider>().locale.toLanguageTag()),
+      );
+      return;
+    }
     if (voice.transcript.isEmpty) _delivered = '';
     if (widget.enabled &&
         widget.onEnable == null &&
@@ -95,7 +130,8 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
     if (!widget.cancelOnRouteExit &&
         (voice?.state == VoiceState.listening ||
             voice?.state == VoiceState.processing)) {
-      unawaited(voice?.stop());
+      // The widget tree is locked while disposing, so stop on the next microtask.
+      unawaited(Future<void>.microtask(() => voice?.stop()));
     }
     _subscribed?.removeListener(_deliver);
     voiceRouteObserver.unsubscribe(this);

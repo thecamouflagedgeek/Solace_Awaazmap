@@ -75,6 +75,63 @@ void showVoiceNotice(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }
 
+/// The screen a spoken page name opens. `home` and `back` are handled separately.
+String? voicePageRoute(String? page) => switch (page) {
+  'settings' => '/settings',
+  'contacts' => '/contacts',
+  'profile' => '/profile',
+  'journeys' => '/journey-sharing',
+  'facilities' => '/facilities',
+  'transport' => '/transport',
+  'assistant' => '/assistant',
+  'destination' => '/destination',
+  _ => null,
+};
+
+String? voicePageLabel(AppLocalizations l, String? page) => switch (page) {
+  'settings' => l.settingsTab,
+  'contacts' => l.emergencyContacts,
+  'profile' => l.profileMedical,
+  'journeys' => l.journeysTab,
+  'facilities' => l.nearbyFacilities,
+  'transport' => l.publicTransport,
+  'assistant' => l.talkAssistant,
+  'destination' => l.navigateTab,
+  'home' => l.homeTab,
+  _ => null,
+};
+
+void _openPage(BuildContext context, VoiceIntent intent) {
+  final l = AppLocalizations.of(context)!;
+  final navigator = Navigator.of(context);
+  final voice = context.read<VoiceProvider>();
+  final language = context.read<AppProvider>().locale.toLanguageTag();
+  final page = intent.page;
+  if (page == 'back') {
+    unawaited(navigator.maybePop());
+    unawaited(voice.speak(l.voiceGoingBack, language));
+    return;
+  }
+  if (page == 'home') {
+    unawaited(navigator.pushNamedAndRemoveUntil('/home', (route) => false));
+    unawaited(voice.speak(l.voiceOpening(l.homeTab), language));
+    return;
+  }
+  final route = voicePageRoute(page);
+  if (route == null) {
+    showVoiceNotice(context, l.voiceClarifyCommand);
+    return;
+  }
+  const takesIntent = {'destination', 'facilities', 'transport'};
+  unawaited(
+    navigator.pushNamed(
+      route,
+      arguments: takesIntent.contains(page) ? intent : null,
+    ),
+  );
+  unawaited(voice.speak(l.voiceOpening(voicePageLabel(l, page)!), language));
+}
+
 void runVoiceCommand(BuildContext context, VoiceIntent voiceIntent) {
   final l = AppLocalizations.of(context)!;
   final navigator = Navigator.of(context);
@@ -89,6 +146,8 @@ void runVoiceCommand(BuildContext context, VoiceIntent voiceIntent) {
       unawaited(navigator.pushNamed('/transport', arguments: voiceIntent));
     case IntentType.medicalId:
       unawaited(navigator.pushNamed('/profile'));
+    case IntentType.openPage:
+      _openPage(context, voiceIntent);
     case IntentType.emergencySos:
       // Only open the existing SOS screen. The transcript never submits an incident.
       unawaited(navigator.pushNamed('/sos'));

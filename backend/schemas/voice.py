@@ -29,6 +29,7 @@ class Intent(StrEnum):
     CALL_CONTACT = "call_contact"
     READ_JOURNEY_DATA = "read_journey_data"
     MEDICAL_ID = "medical_id"
+    OPEN_PAGE = "open_page"
     UNKNOWN = "unknown"
 
 
@@ -46,5 +47,6 @@ class VoiceResponse(BaseModel):
 
     facility_category: str | None = None
     accessibility_feature: str | None = None
+    page: str | None = None        # for open_page: home, settings, contacts, profile, journeys, ...
     requirements: list[str] = Field(default_factory=list)
     clarification: str | None = None

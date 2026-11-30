@@ -326,9 +326,21 @@
   "navArrived": "आप पहुँच गए हैं",
   "navSimulationDisclosure": "सिम्युलेटेड मूवमेंट · केवल प्रस्तुति के लिए",
   "navRouteProgress": "{percent}% पूरा",
-  "@navRouteProgress": {"placeholders": {"percent": {"type": "String"}}},
+  "@navRouteProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "navSimulationArrival": "सिम्युलेशन {destination} तक पहुँच गया।",
-  "@navSimulationArrival": {"placeholders": {"destination": {"type": "String"}}},
+  "@navSimulationArrival": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
   "navStayOnMap": "मैप पर रहें",
   "navEnd": "मार्गदर्शन समाप्त करें",
   "navFit": "पूरा मार्ग दिखाएँ",
@@ -654,5 +666,16 @@
   "navVoiceOff": "बोले गए निर्देश बंद करें",
   "navUpdatingRoute": "मार्ग अपडेट हो रहा है",
   "voiceInteractionSounds": "????? ????????? ????????",
-  "voiceInteractionSoundsDesc": "??????????? ?????? ????, ????? ????? ???? ?? ????? ???? ???? ?? ????? ??????? ??????"
+  "voiceInteractionSoundsDesc": "??????????? ?????? ????, ????? ????? ???? ?? ????? ???? ???? ?? ????? ??????? ??????",
+  "voiceOpening": "{page} खोल रहे हैं",
+  "voiceGoingBack": "वापस जा रहे हैं",
+  "voiceExamples": "कोई आदेश बोलें, जैसे “सेटिंग्स खोलो”, “आपातकालीन संपर्क”, “मेरी प्रोफ़ाइल”, “सार्वजनिक परिवहन” या “मुझे स्टेशन ले चलो”।",
+  "accountContactDuplicate": "इस नंबर का संपर्क पहले से मौजूद है, या मुख्य संपर्क बदल गया है। सूची देखकर फिर कोशिश करें।",
+  "@voiceOpening": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -83,11 +83,14 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         if (busy) const LinearProgressIndicator(),
         if (error != null) Text(error!),
         if (card == null)
+          // The saved list could not be loaded (no connection, or the login expired). Adding a
+          // contact does not need it, so the Add button stays available next to Retry.
           TextButton(
             onPressed: busy || auth.user == null ? null : load,
             child: Text(l.retry),
-          )
-        else ...[
+          ),
+        if (card == null && auth.user != null) addButton(l),
+        if (card != null) ...[
           if (card.contacts.isEmpty) Surface(child: Text(l.accountNoContacts)),
           for (final contact in card.contacts)
             Surface(
@@ -118,15 +121,17 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 ),
               ),
             ),
-          FilledButton.icon(
-            onPressed: busy
-                ? null
-                : () => openAccountEditor(context, AccountSection.contact),
-            icon: const Icon(Icons.add),
-            label: Text(l.accountAddContact),
-          ),
+          addButton(l),
         ],
       ],
     );
   }
+
+  Widget addButton(AppLocalizations l) => FilledButton.icon(
+    onPressed: busy
+        ? null
+        : () => openAccountEditor(context, AccountSection.contact),
+    icon: const Icon(Icons.add),
+    label: Text(l.accountAddContact),
+  );
 }
