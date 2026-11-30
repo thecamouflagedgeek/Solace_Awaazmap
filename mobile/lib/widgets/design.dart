@@ -117,11 +117,15 @@ class DesignPage extends StatelessWidget {
     required this.children,
     this.bottom,
     this.showSos = true,
+    this.floatingActionButton,
+    this.floatingActionButtonLocation = FloatingActionButtonLocation.endFloat,
   });
   final String title;
   final List<Widget> children;
   final Widget? bottom;
   final bool showSos;
+  final Widget? floatingActionButton;
+  final FloatingActionButtonLocation floatingActionButtonLocation;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -130,6 +134,8 @@ class DesignPage extends StatelessWidget {
       actions: [if (showSos) const SosButton(compact: true)],
     ),
     bottomNavigationBar: bottom,
+    floatingActionButton: floatingActionButton,
+    floatingActionButtonLocation: floatingActionButtonLocation,
     body: DecoratedBox(
       decoration: const BoxDecoration(gradient: warmWash),
       child: ListView(

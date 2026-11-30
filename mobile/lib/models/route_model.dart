@@ -238,11 +238,22 @@ class NavigationPlace {
   final String name;
   final LatLng point;
   final num? distanceM;
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'latitude': point.latitude,
+    'longitude': point.longitude,
+  };
 }
 
 class PlannedRoute {
-  const PlannedRoute(this.route, this.destination, this.request);
+  const PlannedRoute(
+    this.route,
+    this.destination,
+    this.request, {
+    this.voiceInitiated = false,
+  });
   final RouteModel route;
   final NavigationPlace destination;
   final NavigationRequest request;
+  final bool voiceInitiated;
 }

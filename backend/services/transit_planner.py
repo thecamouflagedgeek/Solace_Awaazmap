@@ -53,6 +53,9 @@ class TransitNetwork:
     def __init__(self, data: dict):
         self.stations = data["stations"]
         self.lines = data["lines"]
+        self._linked_stops = {
+            station["stop_id"]: station for station in self.stations if station.get("stop_id")
+        }
         n = len(self.stations)
         self.lat = np.array([s["lat"] for s in self.stations])
         self.lon = np.array([s["lon"] for s in self.stations])
@@ -84,11 +87,40 @@ class TransitNetwork:
 
     @classmethod
     def load(cls, path: Optional[Path] = None) -> Optional["TransitNetwork"]:
-        path = Path(path or config.MUMBAI_DIR / "transit.json.gz")
+        if path is None:
+            local = config.MUMBAI_DIR / "transit.json.gz"
+            path = local if local.exists() else config.BASE_DIR / "data" / "seed" / "transit.json.gz"
+        path = Path(path)
         if not path.exists():
             return None
         with gzip.open(path, "rt", encoding="utf-8") as f:
             return cls(json.load(f))
+
+    @staticmethod
+    def _public_stop(station: dict) -> dict:
+        return {
+            "stop_id": f"osm-transit-{station['id']}", "name": station["name"],
+            "latitude": station["lat"], "longitude": station["lon"],
+            "mode": station["mode"], "source": "osm",
+            "accessibility_status": station["status"],
+            "tags": {"elevator": "yes"} if "lift" in station["features"] else {},
+        }
+
+    def public_stop_by_id(self, stop_id: str) -> Optional[dict]:
+        if not stop_id.startswith("osm-transit-"):
+            station = self._linked_stops.get(stop_id)
+            return self._public_stop(station) if station is not None else None
+        index = stop_id.removeprefix("osm-transit-")
+        if not index.isdecimal() or len(index) > 8:
+            return None
+        index = int(index)
+        return self._public_stop(self.stations[index]) if index < len(self.stations) else None
+
+    def public_stops_near(self, lat: float, lon: float, radius_m: float, mode=None) -> list:
+        distances = self.distance_m(lat, lon)
+        return [self._public_stop(self.stations[index])
+                for index in np.flatnonzero(distances <= radius_m)
+                if mode is None or self.stations[index]["mode"] == mode]
 
     # ---- helpers -----------------------------------------------------------------------
     def distance_m(self, lat: float, lon: float) -> np.ndarray:

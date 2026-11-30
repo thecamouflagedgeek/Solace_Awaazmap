@@ -10,8 +10,8 @@ AwaazMap is a voice-first accessible navigation prototype for India. Flutter run
 | Walking navigation | `backend/routes/navigation.py` and `services/routing_service.py` calculate OSM routes from the bundled graph using step-free, wheelchair, and slope requirements. Flutter previews the route and shortest alternative, then uses GPS for progress, turns, ETA, and off-route replanning. Routing covers the Bandra West pilot. |
 | Nearby Facilities | `GET /api/facilities/live-nearby` queries OpenStreetMap through Overpass from the configured pilot coordinates or an opted-in device location. Results are sorted by straight-line distance. Category and step-free filters use OSM tags, and cards link to their map listings. |
 | Regional voice and Awaaz AI | `backend/routes/voice.py` uses Sarvam Saaras v4 for transcription, Bulbul v3 for speech, and local rules for voice commands. `POST /api/assistant/chat` uses Groq GPT-OSS 20B with web search and recent chat context. Completed transcriptions submit automatically. Replies are filtered to letters, digits, and whitespace, with source links shown separately. Read-aloud uses Sarvam only after consent. |
-| SOS simulation | `POST /api/emergency/sos` creates an in-memory test incident. Flutter plays a bundled eight-second siren after confirmation. Users can stop or replay it, and leaving the screen stops it. Calls and contact notifications are disabled. |
-| Transport, journey sharing, rescue | The transport backend can return pilot legs using mapped stops, with accessibility or timetable gaps. The transport screen is still illustrative. Journey-sharing and rescue-packet endpoints return HTTP 501. |
+| SOS | Run siren plays a local siren and opens the rescue packet with saved emergency contacts first. The 112 action opens the Android dialer with the number entered. |
+| Public transport | Station discovery and the multimodal planner use the Mumbai OSM snapshot and locally built OSM walking tiles when present. The results screen saves origin and destination pairs per account on this device. Timings links to operator schedules. |
 
 ## Run locally on Windows
 
@@ -42,3 +42,11 @@ If `flutter` is missing from PATH, invoke `flutter.bat` from the Flutter SDK’s
 - The `frontend` branch has uncommitted changes, including new files. Review both tracked and untracked files before committing or transferring the workspace.
 
 See [API contract](api_contract.md), [architecture](architecture.md), and [data sources](data_sources.md) for deeper reference.
+
+## Live journey sharing
+
+Use a publicly reachable HTTPS API host for caregiver links. The traveller selects saved contacts and uses the native sharing sheet to deliver the link and status messages. The expiring link is a bearer credential, so anyone it is forwarded to can view the journey until it ends. Keep tracking paths out of reverse-proxy access logs. Uvicorn suppresses these paths in its own access log.
+
+The Journeys page shows route geometry, current GPS, ETA and remaining distance; lets the traveller manage shared contacts, check in, call a trusted contact, open Medical ID, request help and end sharing; and displays recent journey shares. Owner-only APIs return history, update contact selections and rotate a link after a signed-in restore.
+
+The caregiver dashboard polls every eight seconds. Navigation publishes foreground GPS fixes and displays safety check-ins for extended stops or repeated deviations. Safety status updates do not initiate emergency dispatch. SOS can reveal only fields enabled by both the trip-level Medical ID switch and the account's current Medical ID permissions. Arrival confirmation revokes the link and prompts the traveller to share an arrival message. The map is loaded only when a caregiver chooses to enable it.

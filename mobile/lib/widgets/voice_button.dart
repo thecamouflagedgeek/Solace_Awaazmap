@@ -18,11 +18,13 @@ class VoiceButton extends StatefulWidget {
     this.onTranscript,
     this.enabled = true,
     this.onEnable,
+    this.cancelOnRouteExit = true,
   });
   final bool allowText, compact;
   final bool enabled;
   final ValueChanged<String>? onTranscript;
   final VoidCallback? onEnable;
+  final bool cancelOnRouteExit;
 
   @override
   State<VoiceButton> createState() => _VoiceButtonState();
@@ -72,10 +74,14 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
   }
 
   @override
-  void didPushNext() => _stop();
+  void didPushNext() {
+    if (widget.cancelOnRouteExit) _stop();
+  }
 
   @override
-  void didPop() => _stop();
+  void didPop() {
+    if (widget.cancelOnRouteExit) _stop();
+  }
 
   void _stop() {
     final voice = _subscribed!;
@@ -85,6 +91,12 @@ class _VoiceButtonState extends State<VoiceButton> with RouteAware {
 
   @override
   void dispose() {
+    final voice = _subscribed;
+    if (!widget.cancelOnRouteExit &&
+        (voice?.state == VoiceState.listening ||
+            voice?.state == VoiceState.processing)) {
+      unawaited(voice?.stop());
+    }
     _subscribed?.removeListener(_deliver);
     voiceRouteObserver.unsubscribe(this);
     super.dispose();

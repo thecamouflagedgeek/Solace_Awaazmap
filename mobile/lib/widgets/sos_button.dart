@@ -5,8 +5,8 @@ import '../l10n/app_localizations.dart';
 import '../providers/voice_provider.dart';
 
 class SosButton extends StatelessWidget {
-  const SosButton({super.key, this.compact = false});
-  final bool compact;
+  const SosButton({super.key, this.compact = false, this.pill = false});
+  final bool compact, pill;
 
   @override
   Widget build(BuildContext context) {
@@ -16,6 +16,16 @@ class SosButton extends StatelessWidget {
       Navigator.pushNamed(context, '/sos');
     }
 
+    if (pill) {
+      return OutlinedButton.icon(
+        onPressed: open,
+        icon: Icon(
+          Icons.emergency_outlined,
+          color: Theme.of(context).colorScheme.error,
+        ),
+        label: Text(label),
+      );
+    }
     if (compact) {
       return IconButton(
         tooltip: label,

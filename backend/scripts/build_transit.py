@@ -96,13 +96,13 @@ def read_member_places(pbf: Path, relations: list) -> dict:
         if isinstance(o, osmium.osm.Node):
             if o.id in need_n and o.location.valid():
                 tags = {t.k: t.v for t in o.tags}
-                places[("n", o.id)] = (o.location.lat, o.location.lon, tags.get("name") or tags.get("name:en"))
+                places[("n", o.id)] = (o.location.lat, o.location.lon, tags.get("name") or tags.get("name:en"), tags)
         elif o.id in need_w:
             locs = [n.location for n in o.nodes if n.location.valid()]
             if locs:
                 tags = {t.k: t.v for t in o.tags}
                 places[("w", o.id)] = (sum(p.lat for p in locs) / len(locs), sum(p.lon for p in locs) / len(locs),
-                                       tags.get("name") or tags.get("name:en"))
+                                       tags.get("name") or tags.get("name:en"), tags)
     return places
 
 
@@ -163,6 +163,7 @@ def build(pbf: Path, db_stops: list, db_facilities: list) -> dict:
     places = read_member_places(pbf, relations)
     stop_cells = grid(db_stops)
     st = Stations()
+    member_access = defaultdict(set)
     lines, dropped = [], 0
     for rel in relations:
         seq = []
@@ -170,7 +171,7 @@ def build(pbf: Path, db_stops: list, db_facilities: list) -> dict:
             place = places.get(member)
             if not place:
                 continue
-            lat, lon, name = place
+            lat, lon, name, tags = place
             if not name:  # name it after the nearest known stop of the same mode
                 near = [s for d, s in nearby(stop_cells, lat, lon, 150) if s["mode"] == rel["mode"]]
                 name = near[0]["name"] if near else None
@@ -178,6 +179,9 @@ def build(pbf: Path, db_stops: list, db_facilities: list) -> dict:
                 dropped += 1
                 continue
             sid = st.add(name, rel["mode"], lat, lon)
+            wheelchair = tags.get("wheelchair")
+            if wheelchair in ("yes", "no", "limited", "designated"):
+                member_access[sid].add("yes" if wheelchair == "designated" else wheelchair)
             if not seq or seq[-1] != sid:
                 seq.append(sid)
         if len(seq) >= 2:
@@ -193,7 +197,10 @@ def build(pbf: Path, db_stops: list, db_facilities: list) -> dict:
         for d, f in nearby(fac_cells, s["lat"], s["lon"], FEATURE_RADIUS_M):
             if f["category"] in feats and not (f["category"] == "entrance" and f["accessibility_status"] not in ("yes", "designated")):
                 feats[f["category"]] = True
-        status = pick["accessibility_status"] if pick else "unknown"
+        statuses = member_access[s["id"]]
+        if pick and pick["accessibility_status"] in ("yes", "no", "limited"):
+            statuses.add(pick["accessibility_status"])
+        status = next(iter(statuses)) if len(statuses) == 1 else "limited" if statuses else "unknown"
         tags = (pick or {}).get("tags") or {}
         stations.append({"id": s["id"], "name": s["name"], "mode": s["mode"], "lat": round(s["lat"], 6),
                          "lon": round(s["lon"], 6), "stop_id": pick["stop_id"] if pick else None,
@@ -218,12 +225,34 @@ def db_rows():
     return stops, facs
 
 
-def main(pbf: Path = None):
+def _public_rows(pbf: Path):
+    from scripts.build_mumbai import Collector
+    collector = Collector(config.MUMBAI_DIR)
+    for obj in osmium.FileProcessor(str(pbf), osmium.osm.NODE | osmium.osm.WAY).with_locations():
+        tags = {tag.k: tag.v for tag in obj.tags}
+        if not tags.keys() & {"railway", "public_transport", "highway", "entrance", "amenity", "tactile_paving"}:
+            continue
+        if isinstance(obj, osmium.osm.Node):
+            if obj.location.valid():
+                collector.poi(tags, obj.location.lat, obj.location.lon, f"OSM_n{obj.id}")
+        else:
+            points = [node.location for node in obj.nodes if node.location.valid()]
+            if points:
+                collector.poi(tags, sum(p.lat for p in points) / len(points),
+                              sum(p.lon for p in points) / len(points), f"OSM_w{obj.id}")
+    stops = [dict(row, lat=row["latitude"], lon=row["longitude"]) for row in collector.stops]
+    facilities = [dict(row, lat=row["latitude"], lon=row["longitude"])
+                  for row in collector.facilities if row["category"] in FEATURE_CATEGORIES]
+    return stops, facilities
+
+
+def main(pbf: Path = None, *, bundle: bool = False):
     pbf = pbf or config.MUMBAI_PBF
-    stops, facs = db_rows()
+    stops, facs = _public_rows(pbf) if bundle else db_rows()
     data = build(pbf, stops, facs)
-    TRANSIT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(TRANSIT_FILE, "wt", encoding="utf-8") as f:
+    target = config.BASE_DIR / "data" / "seed" / "transit.json.gz" if bundle else TRANSIT_FILE
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(target, "wt", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     by_mode = defaultdict(int)
     for s in data["stations"]:
@@ -232,7 +261,7 @@ def main(pbf: Path = None):
     for ln in data["lines"]:
         lines_by_mode[ln["mode"]] += 1
     print(f"transit: {len(data['stations']):,} stations {dict(by_mode)}, {len(data['lines'])} lines {dict(lines_by_mode)}, "
-          f"{TRANSIT_FILE.stat().st_size / 1e3:.0f} KB, {data['dropped_unnamed_stops']} unnamed stops skipped")
+          f"{target.stat().st_size / 1e3:.0f} KB, {data['dropped_unnamed_stops']} unnamed stops skipped")
     lv = defaultdict(int)
     for s in data["stations"]:
         if s["mode"] in ("train", "metro"):
@@ -241,4 +270,4 @@ def main(pbf: Path = None):
 
 
 if __name__ == "__main__":
-    main()
+    main(bundle="--bundle" in sys.argv)

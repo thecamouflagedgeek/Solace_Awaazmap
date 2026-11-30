@@ -85,6 +85,35 @@ def test_voice_contract(command, intent, field, value):
     assert response.json()[field] == value
 
 
+@pytest.mark.parametrize("command,intent,expected", [
+    (
+        "I am currently at Gurukul station, and I want to go to Bandra station using a wheelchair accessible route.",
+        "navigate",
+        {"origin": "Gurukul station", "destination": "Bandra station", "requirements": ["wheelchair_accessible"]},
+    ),
+    ("Share my journey with Mum until I reach Bandra station.", "share_journey", {"contact": "Mum"}),
+    ("Pause navigation.", "pause_navigation", {}),
+    ("Resume navigation.", "resume_navigation", {}),
+    ("Are there stairs ahead?", "query_route_accessibility", {}),
+    ("Who can see my location?", "get_sharing_status", {}),
+    ("Send a safety check-in.", "send_check_in", {}),
+    ("Tell Mum I am running late.", "report_delay", {"contact": "Mum"}),
+    ("I've reached my destination.", "stop_journey_sharing", {}),
+    ("Yes.", "start_navigation", {}),
+    ("No.", "decline", {}),
+])
+def test_actionable_voice_commands(command, intent, expected):
+    response = client.post(
+        "/api/voice/interpret",
+        json={"transcript": command, "language": "en-IN"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["intent"] == intent
+    for key, value in expected.items():
+        assert body[key] == value
+
+
 def test_cloud_consent_limits_and_contract(monkeypatch, tmp_path):
     tc, engine, user_id, token = _make_consented_session(tmp_path, monkeypatch)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)

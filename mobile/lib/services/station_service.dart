@@ -14,6 +14,8 @@ class StationService {
     final json = await api.request<Map<String, dynamic>>(
       'GET',
       '/transport/stops',
+      connectTimeout: const Duration(seconds: 20),
+      receiveTimeout: const Duration(seconds: 20),
       query: {
         'lat': center.latitude,
         'lon': center.longitude,
@@ -31,6 +33,8 @@ class StationService {
         await api.request<Map<String, dynamic>>(
           'GET',
           '/transport/stops/${Uri.encodeComponent(stopId)}/accessibility',
+          connectTimeout: const Duration(seconds: 25),
+          receiveTimeout: const Duration(seconds: 25),
           query: {
             if (from != null) 'from_lat': from.latitude,
             if (from != null) 'from_lon': from.longitude,

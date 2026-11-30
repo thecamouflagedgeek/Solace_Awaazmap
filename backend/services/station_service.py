@@ -170,7 +170,8 @@ def access_info(graph, stops: list, facilities: list, stop_id: str, req: dict,
     stop = stop or next((s for s in stops if s["stop_id"] == stop_id), None)
     if stop is None:
         raise KeyError(stop_id)
-    features = _graph_features(graph, stop) + _facility_features(facilities, stop) + _stop_tag_features(stop)
+    features = (_graph_features(graph, stop) if graph is not None else [])
+    features += _facility_features(facilities, stop) + _stop_tag_features(stop)
     features.sort(key=lambda f: (f["type"] == "stairs", f["distance_m"]))
     summary = _summary(stop, features)
     step_req = {**req, "step_free": True}
@@ -186,7 +187,7 @@ def access_info(graph, stops: list, facilities: list, stop_id: str, req: dict,
         except routing_service.NoRouteError as e:
             access_route_error = {"code": getattr(e, "code", None), "message": str(e)}
 
-    alternatives = _alternatives(graph, stops, stop, step_req) if summary["step_free"] in (
+    alternatives = _alternatives(graph, stops, stop, step_req) if graph is not None and summary["step_free"] in (
         "unknown", "not_accessible", "limited", "demo") else []
     return {"stop": {**{k: stop[k] for k in ("stop_id", "name", "latitude", "longitude", "accessibility_status", "source")},
                      "mode": stop.get("mode", "bus"), "wheelchair_note": (stop.get("tags") or {}).get("wheelchair:description")},

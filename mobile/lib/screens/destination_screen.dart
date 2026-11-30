@@ -21,7 +21,7 @@ import '../utils/coordinate_utils.dart';
 import '../widgets/design.dart';
 import '../widgets/directions_layout.dart';
 import '../widgets/osm_route_map.dart';
-import 'voice_choice.dart';
+import '../widgets/voice_command_panel.dart';
 
 class DestinationScreen extends StatefulWidget {
   const DestinationScreen({super.key, this.location = const LocationService()});
@@ -51,6 +51,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
       _mapReady = false;
   bool _stepFree = false, _wheelchair = false, _avoidSteep = false;
   bool _transit = false;
+  bool _voiceRouteFlow = false;
 
   /// Plan errors: a banner ABOVE the boxes. It is never changed while the user types, because a
   /// layout shift above a focused box closes the keyboard.
@@ -97,13 +98,62 @@ class _DestinationScreenState extends State<DestinationScreen> {
     }
     if (argument is VoiceIntent) {
       _query.text = argument.destination ?? argument.facilityCategory ?? '';
+      final origin = argument.origin?.trim() ?? '';
+      if (origin.isNotEmpty && !_isCurrentOrigin(origin)) {
+        _from.text = origin;
+      }
       _stepFree |= argument.requirements.contains('step_free');
       _wheelchair |= argument.requirements.contains('wheelchair_accessible');
       _avoidSteep |= argument.requirements.contains('avoid_steep_slopes');
+      _transit = argument.transit;
+      if (argument.destination?.trim().isNotEmpty == true &&
+          (argument.intent == IntentType.navigate ||
+              argument.intent == IntentType.routeQuery ||
+              argument.intent == IntentType.changeRoute)) {
+        _voiceRouteFlow = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          unawaited(_beginVoiceRoute(origin));
+        });
+      }
+    }
+    if (argument is TransitDraft) {
+      _transit = true;
+      _start = argument.origin;
+      _end = argument.destination;
+      _from.text = _start?.name ?? '';
+      _query.text = _end?.name ?? '';
     }
   }
 
   bool _requirementsEdited = false;
+
+  bool _isCurrentOrigin(String value) {
+    final origin = value.toLowerCase().trim();
+    return origin.isEmpty ||
+        origin == 'here' ||
+        origin.contains('current location') ||
+        origin.contains('my location') ||
+        origin.contains('your location') ||
+        origin.contains('मेरी जगह') ||
+        origin.contains('मेरा स्थान') ||
+        origin.contains('माझे स्थान');
+  }
+
+  Future<void> _beginVoiceRoute(String origin) async {
+    if (!mounted) return;
+    if (_isCurrentOrigin(origin)) {
+      await _gps();
+      if (!mounted) return;
+      if (_start == null) {
+        await context.read<VoiceProvider>().speak(
+          l10n.navGpsUnavailable,
+          context.read<AppProvider>().locale.toLanguageTag(),
+        );
+        return;
+      }
+    }
+    if (mounted) await _plan();
+  }
 
   Future<void> _loadRequirements() async {
     final auth = context.read<AuthProvider>();
@@ -244,6 +294,7 @@ class _DestinationScreenState extends State<DestinationScreen> {
       final matches = await service.findPlaces(
         query,
         _start?.point ?? bandraPilot,
+        transit: _transit,
       );
       if (!mounted || (forStart ? _from : _query).text.trim() != query) return;
       setState(() {
@@ -265,10 +316,23 @@ class _DestinationScreenState extends State<DestinationScreen> {
   ) async {
     final text = box.text.trim();
     if (text.isEmpty) return null;
-    final matches = await service.findPlaces(text, origin);
+    final matches = await service.findPlaces(text, origin, transit: _transit);
     if (matches.isEmpty) return null;
-    box.text = matches.first.name;
-    return matches.first;
+    final exact = matches
+        .where((place) => place.name.toLowerCase() == text.toLowerCase())
+        .toList();
+    if (_voiceRouteFlow && exact.length != 1 && matches.length > 1) {
+      final forStart = identical(box, _from);
+      setState(() {
+        _results = matches;
+        _resultsForStart = forStart;
+        _hint = l10n.navNoPlaces;
+      });
+      return null;
+    }
+    final place = exact.length == 1 ? exact.single : matches.first;
+    box.text = place.name;
+    return place;
   }
 
   Future<void> _plan() async {
@@ -302,6 +366,16 @@ class _DestinationScreenState extends State<DestinationScreen> {
             ? strings.navSelectPoints
             : strings.navNoPlaces;
       });
+      if (_voiceRouteFlow) {
+        await context.read<VoiceProvider>().speak(
+          _results.isNotEmpty
+              ? 'I found multiple matching places. Please choose the correct result from the list before I create a route.'
+              : _start == null && _from.text.trim().isEmpty
+              ? strings.navGpsUnavailable
+              : strings.navNoPlaces,
+          context.read<AppProvider>().locale.toLanguageTag(),
+        );
+      }
       return;
     }
     final failure = strings.navFailure, noRoute = strings.navNoRoute;
@@ -350,11 +424,18 @@ class _DestinationScreenState extends State<DestinationScreen> {
         setState(() => _message = noRoute);
         return;
       }
+      final initiatedByVoice = _voiceRouteFlow;
+      _voiceRouteFlow = false;
       unawaited(
         Navigator.pushNamed(
           context,
           '/route-preview',
-          arguments: PlannedRoute(route, end, request),
+          arguments: PlannedRoute(
+            route,
+            end,
+            request,
+            voiceInitiated: initiatedByVoice,
+          ),
         ),
       );
     } on ApiException catch (error) {
@@ -366,6 +447,86 @@ class _DestinationScreenState extends State<DestinationScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _handleVoiceCommand(
+    VoiceIntent command,
+    String transcript,
+  ) async {
+    final voice = context.read<VoiceProvider>();
+    final language = context.read<AppProvider>().locale.toLanguageTag();
+    if (command.intent == IntentType.setOrigin) {
+      await _gps();
+      if (!mounted) return;
+      if (_start == null) {
+        await voice.speak(l10n.navGpsUnavailable, language);
+      } else if (_query.text.trim().isNotEmpty) {
+        _voiceRouteFlow = true;
+        await _plan();
+      } else {
+        await voice.speak(
+          'Your current location is set as the starting point. Tell me your destination.',
+          language,
+        );
+      }
+      return;
+    }
+    if (command.intent != IntentType.navigate &&
+        command.intent != IntentType.routeQuery &&
+        command.intent != IntentType.changeRoute) {
+      await voice.speak(l10n.voiceClarifyCommand, language);
+      return;
+    }
+    final destination = command.destination?.trim() ?? _query.text.trim();
+    if (destination.isEmpty) {
+      await voice.speak(l10n.voiceClarifyCommand, language);
+      return;
+    }
+    final origin = command.origin?.trim().toLowerCase() ?? '';
+    _stepFree |=
+        command.requirements.contains('step_free') ||
+        command.requirements.contains('avoid_stairs');
+    _wheelchair |= command.requirements.contains('wheelchair_accessible');
+    _avoidSteep |= command.requirements.contains('avoid_steep_slopes');
+    _transit |= command.transit;
+    if (origin.isNotEmpty &&
+        (origin.contains('current location') ||
+            origin.contains('my location') ||
+            origin.contains('here') ||
+            origin.contains('मेरी जगह') ||
+            origin.contains('माझे स्थान'))) {
+      await _gps();
+      if (!mounted) return;
+      if (_start == null) {
+        await voice.speak(l10n.navGpsUnavailable, language);
+        return;
+      }
+    } else if (origin.isNotEmpty) {
+      _start = null;
+      _from.text = command.origin!.trim();
+    } else if (_start == null && _from.text.trim().isEmpty) {
+      await _gps();
+      if (!mounted) return;
+      if (_start == null) {
+        await voice.speak(l10n.navGpsUnavailable, language);
+        return;
+      }
+    }
+    if (!mounted) return;
+    _voiceRouteFlow = true;
+    setState(() {
+      _query.text = destination;
+      _end = null;
+      _hint = null;
+      _message = null;
+    });
+    final startLabel = _from.text.trim().isEmpty
+        ? 'your current location'
+        : _from.text.trim();
+    await voice.speak(
+      'Starting point $startLabel. Destination $destination. Both fields are filled. Review them and choose Find my route when ready.',
+      language,
+    );
   }
 
   /// The same map instance is reused while the markers are unchanged, so typing
@@ -430,6 +591,21 @@ class _DestinationScreenState extends State<DestinationScreen> {
             child: Text(
               l10n.navPilot,
               style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+          IconButton.filled(
+            tooltip: l10n.voice,
+            onPressed: _loading
+                ? null
+                : () => showVoiceCommandPanel(
+                    context,
+                    onCommand: _handleVoiceCommand,
+                  ),
+            icon: const Icon(Icons.mic),
+            style: IconButton.styleFrom(
+              backgroundColor: gold,
+              foregroundColor: ink,
+              minimumSize: const Size(48, 48),
             ),
           ),
         ],
@@ -513,25 +689,6 @@ class _DestinationScreenState extends State<DestinationScreen> {
                     onSubmitted: (_) => _search(),
                     decoration: InputDecoration(
                       labelText: l10n.navToHint,
-                      prefixIcon: IconButton(
-                        tooltip: l10n.voiceDestination,
-                        onPressed: _loading
-                            ? null
-                            : () async {
-                                final changed = await showVoiceEntry(
-                                  context,
-                                  _query,
-                                );
-                                if (!mounted || !changed) return;
-                                setState(() => _end = null);
-                                _debounce?.cancel();
-                                await _suggest(
-                                  _query.text.trim(),
-                                  forStart: false,
-                                );
-                              },
-                        icon: const Icon(Icons.mic_none),
-                      ),
                       suffixIcon: IconButton(
                         tooltip: l10n.navSearch,
                         onPressed: _loading ? null : _search,
@@ -674,24 +831,4 @@ class _DestinationScreenState extends State<DestinationScreen> {
       ),
     ],
   );
-}
-
-Future<bool> showVoiceEntry(
-  BuildContext context,
-  TextEditingController destination,
-) async {
-  final voice = context.read<VoiceProvider>();
-  final accepted = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    builder: (_) => const VoiceEntrySheet(),
-  );
-  final transcript = voice.transcript.trim();
-  unawaited(voice.stop());
-  if (context.mounted && accepted == true && transcript.isNotEmpty) {
-    destination.text = transcript;
-    unawaited(voice.signalSent());
-    return true;
-  }
-  return false;
 }

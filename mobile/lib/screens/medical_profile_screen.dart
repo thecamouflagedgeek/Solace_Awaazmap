@@ -7,11 +7,14 @@ import 'package:share_plus/share_plus.dart';
 import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/voice_provider.dart';
+import '../providers/app_provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/account.dart';
+import '../models/voice_intent.dart';
 import '../widgets/account_editors.dart';
 import '../widgets/account_forms.dart';
 import '../widgets/design.dart';
+import '../widgets/awaaz_voice_fab.dart';
 
 const _background = Color(0xfffaf5ed);
 
@@ -51,6 +54,7 @@ class _MedicalProfileScreenState extends State<MedicalProfileScreen> {
     final strings = AppLocalizations.of(context)!;
     final card = context.watch<AuthProvider>().card;
     return Scaffold(
+      floatingActionButton: AwaazVoiceFab(onCommand: _handleVoiceCommand),
       backgroundColor: _background,
       appBar: AppBar(
         backgroundColor: _background,
@@ -208,6 +212,80 @@ class _MedicalProfileScreenState extends State<MedicalProfileScreen> {
     );
     if (context.mounted && section != null) {
       await openAccountEditor(context, section);
+    }
+  }
+
+  Future<void> _handleVoiceCommand(VoiceIntent command, String transcript) async {
+    final query = transcript.toLowerCase();
+    final auth = context.read<AuthProvider>();
+    final voice = context.read<VoiceProvider>();
+    final language = context.read<AppProvider>().locale.toLanguageTag();
+    if (query.contains('share') || query.contains('send medical') ||
+        query.contains('शेयर') || query.contains('साझा')) {
+      // The existing share workflow presents the authorised packet and asks the
+      // user to confirm before opening the system share sheet.
+      await _share(context, AppLocalizations.of(context)!);
+      if (mounted) {
+        await voice.speak(
+          'Medical ID sharing uses a confirmation and the system share sheet. Information is only sent if you choose a recipient and confirm there.',
+          language,
+        );
+      }
+      return;
+    }
+    if (query.contains('update') || query.contains('edit') ||
+        query.contains('change') || query.contains('अपडेट') ||
+        query.contains('बदल')) {
+      final section = query.contains('access') || query.contains('wheelchair') ||
+              query.contains('accessibility') || query.contains('सुलभता')
+          ? AccountSection.accessibility
+          : query.contains('medication') || query.contains('allerg') ||
+                  query.contains('condition') || query.contains('medicine') ||
+                  query.contains('दवा')
+              ? AccountSection.medical
+              : AccountSection.personal;
+      final saved = await openAccountEditor(context, section);
+      if (saved == true && mounted) {
+        await voice.speak('Your profile changes were saved.', language);
+      }
+      return;
+    }
+    if (auth.card == null) {
+      try {
+        await load();
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    final card = context.read<AuthProvider>().card;
+    if (card == null) {
+      await voice.speak('Medical information is not available. Please check your connection and try again.', language);
+      return;
+    }
+    final medical = card.medical;
+    final parts = <String>[
+      'Medical ID for ${card.user.fullName}.',
+      if (card.user.ageOn(DateTime.now()) >= 0) 'Age ${card.user.ageOn(DateTime.now())}.',
+      if (card.user.city.isNotEmpty) 'City ${card.user.city}.',
+      if (medical.bloodGroup?.isNotEmpty == true) 'Blood group ${medical.bloodGroup}.',
+      if (medical.conditions.isNotEmpty) 'Conditions: ${medical.conditions.map((entry) => entry.name).join(', ')}.',
+      if (medical.allergies.isNotEmpty) 'Allergies: ${medical.allergies.map((entry) => entry.name).join(', ')}.',
+      if (medical.medications.isNotEmpty) 'Medications: ${medical.medications.map((entry) => entry.name).join(', ')}.',
+      if (medical.history.trim().isNotEmpty) 'Medical history: ${medical.history.trim()}.',
+      if (medical.instructions.trim().isNotEmpty) 'Emergency instructions: ${medical.instructions.trim()}.',
+      if (card.contacts.isNotEmpty) 'Emergency contacts: ${card.contacts.map((contact) => '${contact.name}, ${contact.phone}').join('; ')}.',
+    ];
+    // Medical details are spoken by the device TTS only; do not send the
+    // profile contents through a cloud speech fallback.
+    try {
+      await voice.tts.speak(parts.join(' '), language);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('On-device speech is unavailable. Your medical details were not sent to a cloud voice provider.'),
+          ),
+        );
+      }
     }
   }
 

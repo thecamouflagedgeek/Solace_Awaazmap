@@ -9,8 +9,13 @@ class NavigationService {
   const NavigationService(this.api);
   final ApiService api;
   static const _routingTimeout = Duration(seconds: 25);
+  static const _transitTimeout = Duration(seconds: 75);
 
-  Future<List<NavigationPlace>> findPlaces(String query, LatLng origin) async {
+  Future<List<NavigationPlace>> findPlaces(
+    String query,
+    LatLng origin, {
+    bool transit = false,
+  }) async {
     final json = await api.request<Map<String, dynamic>>(
       'GET',
       '/destinations/resolve',
@@ -19,6 +24,7 @@ class NavigationService {
         'lat': origin.latitude,
         'lon': origin.longitude,
         'limit': 6,
+        if (transit) 'transit': true,
       },
     );
     return (json['candidates'] as List<dynamic>)
@@ -34,7 +40,7 @@ class NavigationService {
       'POST',
       '/transit/journeys',
       data: request.toJson(),
-      receiveTimeout: _routingTimeout,
+      receiveTimeout: _transitTimeout,
     );
     return (json['journeys'] as List<dynamic>)
         .map((item) => TransitJourney.fromJson(item as Map<String, dynamic>))

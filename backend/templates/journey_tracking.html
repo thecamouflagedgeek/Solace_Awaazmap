@@ -1,7 +1,89 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AwaazMap journey tracking</title>
-<main><h1>Journey tracking</h1><p>Live journey sharing is unavailable in this build.</p></main>
-</html>
+<meta name="referrer" content="no-referrer">
+<title>AwaazMap · Journey tracking</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff9ec;color:#171715;font:16px system-ui,sans-serif}main{max-width:600px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px}h2{margin:0 0 8px}section{background:white;border:1px solid #e7dec9;border-radius:16px;padding:18px;margin:14px 0}#status{background:#ffce4a;padding:6px 10px;border-radius:20px}dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}dd{font-size:22px;font-weight:bold;margin:0 0 12px}progress{width:100%;accent-color:#9a6200}a{color:#513400}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+iframe{width:100%;height:250px;border:0;border-radius:12px;margin-top:10px}button{font:inherit;margin-top:8px} </style>
+</head>
+<body><main>
+<header><h1>AwaazMap</h1><strong id="status" role="status">Connecting…</strong></header>
+<div id="journey" hidden>
+<section><h2 id="destination"></h2><p id="updated"></p><a id="map" rel="noreferrer" target="_blank" hidden>Open last location on OpenStreetMap</a><br><button id="showMap" hidden>Show map (loads OpenStreetMap)</button><iframe id="frame" title="Last reported location map" referrerpolicy="no-referrer" hidden></iframe></section>
+<section><dl><div><dt>Estimated arrival</dt><dd id="eta"></dd></div><div><dt>Distance remaining</dt><dd id="remaining"></dd></div></dl>
+<label for="progress">Journey progress</label><progress id="progress" max="100"></progress></section>
+<section><h2>Safety updates</h2><p id="alert" aria-live="polite"></p><p id="checkin"></p><a id="contact" hidden>Contact traveller</a></section>
+<section><h2>Medical ID</h2><p id="medical">Private</p></section>
+</div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const write = (id, text) => { get(id).textContent = text; };
+const endpoint = location.pathname.replace('/track/', '/share/');
+let last = null;
+let mapEnabled = false;
+get('showMap').onclick = () => {
+  mapEnabled = !mapEnabled;
+  if (!mapEnabled) get('frame').removeAttribute('src');
+  if (last) render(last);
+};
+function render(data) {
+  const elapsed = Math.max(0, (Date.now() - Date.parse(data.updated_at)) / 1000);
+  write('status', elapsed > 90 ? 'Updates delayed' : 'Journey active');
+  get('journey').hidden = false;
+  write('destination', [data.origin_name, data.destination_name].filter(Boolean).join(' → '));
+  write('updated', data.current_location ? 'Location updated ' + new Date(data.updated_at).toLocaleString() : 'Waiting for the first location update');
+  write('eta', data.eta_minutes == null ? '—' : data.eta_minutes + ' min');
+  write('remaining', data.remaining_m == null ? '—' : Math.round(data.remaining_m) + ' m');
+  if (data.progress == null) get('progress').removeAttribute('value');
+  else get('progress').value = data.progress;
+  const fix = data.current_location;
+  get('map').hidden = !fix;
+  if (fix) get('map').href = 'https://www.openstreetmap.org/?mlat=' + fix.latitude + '&mlon=' + fix.longitude + '#map=17/' + fix.latitude + '/' + fix.longitude;
+  get('showMap').hidden = !fix;
+  write('showMap', mapEnabled ? 'Hide map' : 'Show map (loads OpenStreetMap)');
+  const frame = get('frame');
+  frame.hidden = !fix || !mapEnabled;
+  if (fix && mapEnabled) {
+    const lat = fix.latitude, lon = fix.longitude;
+    const url = new URL('https://www.openstreetmap.org/export/embed.html');
+    url.search = new URLSearchParams({
+      bbox: [lon - .004, lat - .003, lon + .004, lat + .003].join(','),
+      layer: 'mapnik', marker: [lat, lon].join(','),
+    });
+    if (frame.src !== url.href) frame.src = url.href;
+  }
+  const alerts = {sos:'Traveller activated SOS', assistance:'Traveller requested assistance', late:'Traveller reported a delay'};
+  write('alert', alerts[data.alert] || (data.barrier ? 'The route has a reported accessibility barrier' : 'No reported disruptions'));
+  write('checkin', data.last_check_in ? 'Last check-in: ' + new Date(data.last_check_in).toLocaleString() : '');
+  get('contact').hidden = !data.phone;
+  if (data.phone) get('contact').href = 'tel:' + data.phone;
+  const medical = Object.entries(data.medical || {}).map(([key, value]) =>
+    key.replaceAll('_', ' ') + ': ' + (Array.isArray(value) ? value.map(row => Object.values(row).join(' · ')).join(', ') : value));
+  write('medical', medical.length ? medical.join(' • ') : 'Private');
+}
+async function refresh() {
+  try {
+    const res = await fetch(endpoint, {cache:'no-store', referrerPolicy:'no-referrer'});
+    if (res.status === 404) {
+      last = null;
+      get('frame').removeAttribute('src');
+      get('journey').hidden = true;
+      write('status', 'Journey ended or link expired');
+      return;
+    }
+    if (!res.ok) throw Error();
+    last = await res.json();
+    render(last);
+  } catch (_) {
+    if (last) render(last);
+    write('status', 'Connection lost · retrying');
+  }
+  setTimeout(refresh, 8000);
+}
+refresh();
+</script>
+</body></html>

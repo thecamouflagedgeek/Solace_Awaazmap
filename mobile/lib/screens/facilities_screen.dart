@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/facility_model.dart';
+import '../models/route_model.dart';
+import '../providers/app_provider.dart';
+import '../providers/voice_provider.dart';
 import '../services/api_service.dart';
 import '../services/location_service.dart';
 import '../utils/coordinate_utils.dart';
@@ -13,6 +17,7 @@ import '../config/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/voice_intent.dart';
 import '../widgets/design.dart';
+import '../widgets/awaaz_voice_fab.dart';
 
 enum _Category {
   all(Icons.apps),
@@ -116,6 +121,8 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
       final response = await api.request<Map<String, dynamic>>(
         'GET',
         '/facilities/live-nearby',
+        connectTimeout: const Duration(seconds: 20),
+        receiveTimeout: const Duration(seconds: 20),
         query: {
           if (origin != null) 'lat': origin.latitude,
           if (origin != null) 'lon': origin.longitude,
@@ -165,10 +172,69 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
     unawaited(_load());
   }
 
+  Future<void> _handleVoiceCommand(VoiceIntent command, String transcript) async {
+    final query = '${command.facilityCategory ?? ''} $transcript'.toLowerCase();
+    final requestedCategory = switch (true) {
+      _ when query.contains('hospital') || query.contains('हॉस्पिटल') =>
+        _Category.hospital,
+      _ when query.contains('pharmacy') || query.contains('chemist') ||
+          query.contains('दवा') || query.contains('फार्मेसी') => _Category.pharmacy,
+      _ when query.contains('toilet') || query.contains('washroom') ||
+          query.contains('restroom') || query.contains('शौचालय') =>
+        _Category.washroom,
+      _ when query.contains('rest') || query.contains('बैठने') => _Category.rest,
+      _ when query.contains('station') || query.contains('स्टेशन') =>
+        _Category.station,
+      _ when query.contains('lift') || query.contains('elevator') => _Category.lift,
+      _ when query.contains('entrance') || query.contains('प्रवेश') =>
+        _Category.entrance,
+      _ => _Category.fromWire(command.facilityCategory),
+    };
+    final accessibleOnly = command.intent == IntentType.findAccessibleFacility ||
+        command.requirements.any((value) => const {
+          'step_free', 'avoid_stairs', 'wheelchair_accessible'
+        }.contains(value)) ||
+        query.contains('accessible') || query.contains('wheelchair') ||
+        query.contains('step free') || query.contains('दिव्यांग');
+    if (mounted) {
+      setState(() {
+        category = requestedCategory;
+        stepFree = accessibleOnly;
+      });
+    }
+    await _load();
+    if (!mounted) return;
+    final voice = context.read<VoiceProvider>();
+    final language = context.read<AppProvider>().locale.toLanguageTag();
+    if (_failed) {
+      await voice.speak('I could not reach the live nearby facilities service. Please try again.', language);
+      return;
+    }
+    if (_results.isEmpty) {
+      await voice.speak('No ${category.label(AppLocalizations.of(context)!)} were returned for the selected location${stepFree ? ' with the accessibility filter' : ''}.', language);
+      return;
+    }
+    final summary = _results.take(3).map((item) {
+      final distance = item.distanceM == null
+          ? ''
+          : item.distanceM! >= 1000
+              ? ', ${(item.distanceM! / 1000).toStringAsFixed(1)} kilometres'
+              : ', ${item.distanceM!.round()} metres';
+      final access = item.accessibilityStatus == AccessibilityStatus.verifiedForProfile
+          ? ' accessibility marked verified for your profile'
+          : item.accessibilityStatus == AccessibilityStatus.inaccessible
+              ? ' marked inaccessible'
+              : ' accessibility not verified';
+      return '${_name(item, AppLocalizations.of(context)!)}$distance,$access';
+    }).join('. ');
+    await voice.speak('Nearby ${category.label(AppLocalizations.of(context)!)}: $summary.', language);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
+      floatingActionButton: AwaazVoiceFab(onCommand: _handleVoiceCommand),
       backgroundColor: const Color(0xfffaf2e0),
       appBar: AppBar(
         backgroundColor: paper,

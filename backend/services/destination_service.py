@@ -85,7 +85,7 @@ def with_name_aliases(landmarks: list) -> list:
 
 def resolve(query: str, lat: float, lon: float, facilities: list, landmarks: list,
             requirements: Optional[dict] = None, limit: int = 3, stops: Optional[list] = None,
-            radius_m: float = 3000) -> dict:
+            radius_m: float = 3000, strict_stop_name: bool = False) -> dict:
     category = detect_category(query)
     candidates = []
     if category in FACILITY_CATEGORIES:
@@ -101,7 +101,11 @@ def resolve(query: str, lat: float, lon: float, facilities: list, landmarks: lis
             pool = [dict(st, category=category, id=st["stop_id"]) for st in stops if st.get("mode") in modes]
         else:
             pool = [dict(l, name=l["name"]) for l in landmarks if l["category"] in ("station", "halt")]
-        pool = _prefer_named(pool, _remaining_words(query, category))
+        words = _remaining_words(query, category)
+        if strict_stop_name and words:
+            pool = [item for item in pool if all(word in item["name"].lower() for word in words)]
+        else:
+            pool = _prefer_named(pool, words)
         for st in sorted(pool, key=lambda p: gis.haversine_m(lat, lon, p["latitude"], p["longitude"]))[:limit]:
             candidates.append({"name": st["name"], "type": category, "latitude": st["latitude"],
                                "longitude": st["longitude"],

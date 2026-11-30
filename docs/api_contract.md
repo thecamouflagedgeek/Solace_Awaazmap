@@ -21,11 +21,17 @@ All API paths use /api. Supply and receive JSON unless the tracking page request
 | POST /emergency/sos | Member 2 | user_id and optional location → incident | Simulation |
 | GET /emergency/{id} | Member 2 | Incident ID → incident | Simulation |
 | GET /emergency/{id}/rescue-packet | Shared | Incident ID → rescue packet | 501 |
-| POST /journeys/start | Member 2 | user_id, destination, sharing_consent=true → journey | 501 |
-| POST /journeys/{id}/location | Member 2 | Location → updated journey | 501 |
-| GET /journeys/share/{token} | Member 2 | Token → destination, current_location, updated_at | 501 |
-| POST /journeys/{id}/end | Member 2 | Journey ID → ended journey | 501 |
-| GET /journeys/track/{token} | Member 2 | Token → HTML tracking page | 501 HTML |
+| POST /journeys/start | Member 2 | Authenticated destination, owned contact IDs and explicit sharing consent → journey and expiring tracking token | Implemented |
+| GET /journeys/active | Member 2 | Restore owner controls for the current active journey | Implemented |
+| GET /journeys/history | Member 2 | Recent owner-only journey shares | Implemented |
+| POST /journeys/{id}/location | Member 2 | Authenticated latest GPS fix and optional progress, ETA and barrier status | Implemented |
+| PUT /journeys/{id}/contacts | Member 2 | Update saved contacts for an active share | Implemented |
+| POST /journeys/{id}/link | Member 2 | Rotate a temporary caregiver link after authenticated restore | Implemented |
+| POST /journeys/{id}/check-in | Member 2 | Record a traveller-confirmed safety check-in | Implemented |
+| POST /journeys/{id}/alert | Member 2 | Authenticated assistance, late or SOS update for the caregiver dashboard | Implemented |
+| GET /journeys/share/{token} | Member 2 | Live bearer link → latest location and journey status | Implemented |
+| POST /journeys/{id}/end | Member 2 | Owner-only revocation and latest-location deletion | Implemented |
+| GET /journeys/track/{token} | Member 2 | Bearer link → mobile-friendly tracking dashboard | Implemented |
 
 - A location uses numeric latitude and longitude, plus optional accuracy_m. GeoJSON LineString positions use [longitude, latitude]. Flutter LatLng takes latitude then longitude.
 - A navigation request contains user_id, source, destination, language and confirmed requirements including step_free, wheelchair_accessible and avoid_steep_slopes. The response carries route_id, distance_m, estimated_duration_min, accessibility_status, stairs_present, ramps_available, unknown_segments, geometry, and instructions with instruction, distance_m and optional landmark. Accessibility values are verified_for_profile, inaccessible and unknown. Missing or unrecognised accessibility status maps to unknown. Missing infrastructure values remain null.

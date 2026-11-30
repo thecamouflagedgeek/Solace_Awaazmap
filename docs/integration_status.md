@@ -10,9 +10,9 @@
 | Accessible public transport | Placeholder and transport leg model | Member 1 transport data and routing |
 | Medical and accessibility profile | Typed profile and consent models, placeholder screens | Agree on profile schema and implement authenticated profile handling |
 | Voice-activated SOS | Manual workflow simulated. Voice intent type initialised | Explicit confirmation and regional command verification |
-| India-specific emergency response | 112 configuration reserved. Test mode implemented | Real dialler workflow and any dispatch integrations are proposed and permission-dependent |
+| India-specific emergency response | Run siren plays a local siren and opens the signed-in user's rescue packet, with saved emergency contacts first. The 112 action opens the phone dialer. | Medical details stay in the app. |
 | Accessibility-aware rescue intelligence | Shared contract returns 501 | Verified geographic context and consent controls |
-| Live journey sharing | Consent validation, contract and inactive HTML page | Authenticated session storage, expiry and revocation |
+| Live journey sharing | Authenticated sharing sessions with consent, caregiver dashboard, foreground GPS, check-ins, SOS updates and link revocation. | Native sharing handles message delivery. Continuous background GPS and automatic SMS or WhatsApp delivery require platform or provider integrations. |
 | Accessible facility discovery | Home entry point and typed facility | Member 1 facility search and verified accessibility data |
 | Government ecosystem integration | Sugamya Bharat and ABDM/ABHA proposed | Verify access, terms and consent requirements |
 
@@ -79,6 +79,6 @@ The Home voice chooser opens a microphone-first chat with speech input, typed in
 ### Update: public transport journeys and slopes
 | Area | Status | Notes |
 |---|---|---|
-| Journey planning (train, metro, bus, ferry) | Working, estimates only | Lines come from OSM route relations: 31 suburban train lines, 15 metro lines, 87 bus routes (of 886 bus relations, only 87 have usable stop data). No timetables, so no live or scheduled times |
+| Journey planning (train, metro, bus) | Working in mapped Mumbai coverage | The bundled OSM snapshot has 582 stations and 133 mapped line variants. Plan a Transit Journey opens the shared directions form in transit mode. The Timings action links to published operator resources. In-app durations are estimates. |
 | Accessibility in journeys | Working | From OSM wheelchair tags and nearby lifts or entrances; most stations are `unknown` and the app says so |
 | Slope avoidance | Working, estimated | 30 m elevation data; cannot see short steep sections; see `data_sources.md` |

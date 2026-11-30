@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from routes.navigation import requirements_for
 from schemas.transport import TransportRequest
-from services import place_search, routing_service, station_service, transport_service
+from services import gis_service, place_search, routing_service, station_service, transport_service
 
 router = APIRouter(prefix="/api/transport", tags=["transport"])
 
@@ -32,14 +32,24 @@ def transport_route(body: TransportRequest, request: Request, db: Session = Depe
 
 
 @router.get("/stops")
-def nearby_stops(lat: float, lon: float, radius_m: float = 2500, limit: int = 8, mode: Optional[str] = None,
+def nearby_stops(request: Request, lat: float, lon: float, radius_m: float = 2500, limit: int = 8, mode: Optional[str] = None,
                  db: Session = Depends(get_db)):
     """Transport stops near a point, nearest first (mode: train, metro, monorail, bus, ferry)."""
     if mode is not None and mode not in MODES:
         raise HTTPException(422, "Unknown mode")
     modes = (mode,) if mode else ()
-    stops = station_service.nearby_stops(place_search.stops_near(db, lat, lon, radius_m, modes or None),
-                                         lat, lon, radius_m, limit, modes)
+    mapped = place_search.stops_near(db, lat, lon, radius_m, modes or None)
+    net = getattr(request.app.state, "transit", None)
+    if net is not None:
+        existing = {}
+        for stop in mapped:
+            existing.setdefault((stop["mode"], stop["name"].casefold()), []).append(stop)
+        for stop in net.public_stops_near(lat, lon, radius_m, mode):
+            matches = existing.get((stop["mode"], stop["name"].casefold()), [])
+            if not any(gis_service.haversine_m(stop["latitude"], stop["longitude"],
+                                               item["latitude"], item["longitude"]) < 150 for item in matches):
+                mapped.append(stop)
+    stops = station_service.nearby_stops(mapped, lat, lon, radius_m, limit, modes)
     return {"results": stops, "stops": stops}
 
 
@@ -50,9 +60,10 @@ def stop_accessibility(stop_id: str, request: Request, user_id: Optional[int] = 
     """Step-free features around a stop (where they are), a step-free walking route from the
     caller's position, and alternatives when the stop has no recorded step-free access."""
     store = request.app.state.graph_store
-    if not store.ready:
-        raise HTTPException(503, {"code": "routing_not_ready"})
     stop = place_search.stop_by_id(db, stop_id)
+    net = getattr(request.app.state, "transit", None)
+    if stop is None and net is not None:
+        stop = net.public_stop_by_id(stop_id)
     if stop is None:
         raise HTTPException(404, {"code": "stop_not_found", "message": f"No transport stop {stop_id}"})
     here = (stop["latitude"], stop["longitude"])
@@ -64,14 +75,13 @@ def stop_accessibility(stop_id: str, request: Request, user_id: Optional[int] = 
     try:
         graph = store.graph_for([here] + ([origin] if origin else []), margin_m=2800)
     except routing_service.NoRouteError as e:
-        if origin is None:
-            raise HTTPException(404, {"code": e.code, "message": str(e)}) from e
-        origin_error = {"code": e.code, "message": str(e)}   # origin too far / outside the map: still show the station
+        if origin is not None:
+            origin_error = {"code": e.code, "message": str(e)}
         origin = None
         try:
             graph = store.graph_for([here], margin_m=2800)
-        except routing_service.NoRouteError as e2:
-            raise HTTPException(404, {"code": e2.code, "message": str(e2)}) from e2
+        except routing_service.NoRouteError:
+            graph = None
     info = station_service.access_info(graph, stops, facilities, stop_id, req, origin, stop=stop)
     if origin_error:
         info["access_route_error"] = origin_error

@@ -36,6 +36,13 @@ class MemoryStorage extends StorageService {
   String? saved;
   String? token;
   final voiceConsent = <int, bool>{};
+  final savedTransit = <int, String>{};
+  @override
+  Future<String?> readSavedTransit(int accountId) async =>
+      savedTransit[accountId];
+  @override
+  Future<void> saveTransit(int accountId, String routes) async =>
+      savedTransit[accountId] = routes;
   @override
   Future<bool> readVoiceConsent(int accountId) async =>
       voiceConsent[accountId] ?? false;
@@ -197,6 +204,92 @@ class AccountApi extends ApiService {
   Json _finish() {
     onboarded = true;
     return identity;
+  }
+}
+
+class JourneyAccountApi extends AccountApi {
+  JourneyAccountApi() {
+    contacts.add({
+      'id': 1,
+      'contact_name': 'Mum',
+      'relationship': 'Mother',
+      'phone_number': '+919800000099',
+      'is_primary': true,
+    });
+  }
+
+  final requests = <(String, String)>[];
+  late final activeJourney = <String, dynamic>{
+    'id': 4,
+    'user_id': 1,
+    'destination': {'latitude': 19.05, 'longitude': 72.83},
+    'current_location': {
+      'latitude': 19.04,
+      'longitude': 72.82,
+      'accuracy_m': 12,
+    },
+    'route_geometry': [
+      {'latitude': 19.04, 'longitude': 72.82},
+      {'latitude': 19.045, 'longitude': 72.825},
+      {'latitude': 19.05, 'longitude': 72.83},
+    ],
+    'destination_name': 'City Hospital',
+    'origin_name': 'Bandra',
+    'remaining_m': 3800,
+    'eta_minutes': 12,
+    'progress': 40,
+    'contact_ids': [1],
+    'status': 'active',
+    'sharing_consent': true,
+    'updated_at': DateTime.now().toIso8601String(),
+    'share_token': 'test-share',
+    'share_expires_at': DateTime.now()
+        .add(const Duration(hours: 1))
+        .toIso8601String(),
+  };
+
+  @override
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    Duration? receiveTimeout,
+  }) async {
+    requests.add((method, path));
+    if ((method, path) == ('GET', '/journeys/active')) {
+      return {'journey': activeJourney} as T;
+    }
+    if ((method, path) == ('GET', '/journeys/history')) {
+      return {
+        'journeys': [
+          {
+            'id': 3,
+            'destination_name': 'To College',
+            'status': 'ended',
+            'started_at': DateTime.now()
+                .subtract(const Duration(days: 1))
+                .toIso8601String(),
+          },
+        ],
+      } as T;
+    }
+    if ((method, path) == ('POST', '/journeys/4/check-in')) {
+      return {
+        ...activeJourney,
+        'last_check_in': DateTime.now().toIso8601String(),
+      } as T;
+    }
+    if ((method, path) == ('POST', '/journeys/4/link')) {
+      return {...activeJourney, 'share_token': 'fresh-share'} as T;
+    }
+    return super.request<T>(
+      method,
+      path,
+      data: data,
+      query: query,
+      receiveTimeout: receiveTimeout,
+    );
   }
 }
 
@@ -424,6 +517,15 @@ class NavigationApi extends HealthyApi {
     Map<String, dynamic>? query,
     Duration? receiveTimeout,
   }) async {
+    if (path == '/voice/interpret') {
+      expect(method, 'POST');
+      return {
+        'intent': 'navigate',
+        'origin': 'Bandra origin',
+        'destination': 'Bandra',
+        'requirements': ['wheelchair_accessible'],
+      } as T;
+    }
     if (path == '/facilities/live-nearby') {
       return {
         'results': [
@@ -523,12 +625,19 @@ class NoMatchApi extends NavigationApi {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? receiveTimeout,
   }) async {
     if (path == '/destinations/resolve') {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       return {'candidates': <Object>[]} as T;
     }
-    return super.request<T>(method, path, data: data, query: query);
+    return super.request<T>(
+      method,
+      path,
+      data: data,
+      query: query,
+      receiveTimeout: receiveTimeout,
+    );
   }
 }
 
@@ -794,7 +903,7 @@ class TransitApi extends NavigationApi {
 }
 
 void main() {
-  testWidgets('guidance follows GPS and reroutes after three off-route fixes', (
+  testWidgets('navigation advances a disclosed simulated route and cancels', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -850,32 +959,83 @@ void main() {
             builder: (_) => NavigationScreen(location: location),
           ),
         );
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Mapped Hospital'), findsOneWidget);
-    expect(find.byTooltip('Reset map to north'), findsOneWidget);
-    await tester.tap(find.byTooltip('Mapped Hospital'));
-    await tester.pumpAndSettle();
-    expect(find.text('Open in OpenStreetMap'), findsOneWidget);
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
-    await tester.pumpAndSettle();
-    location.emit(19.055, 72.84063);
-    await tester.pumpAndSettle();
-    expect(find.text('Live GPS'), findsOneWidget);
-    for (var index = 0; index < 2; index++) {
-      location.emit(19.055, 72.843 + index * .0001);
-      await tester.pumpAndSettle();
-    }
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('SIMULATED MOVEMENT · PRESENTATION ONLY'), findsOneWidget);
+    expect(find.text('220 m'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('220 m'), findsNothing);
+    location.emit(19.055, 72.843);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('SIMULATED MOVEMENT · PRESENTATION ONLY'), findsOneWidget);
     expect(api.routeRequest, isNull);
-    expect(find.text('You are off the mapped route.'), findsOneWidget);
-    location.emit(19.055, 72.8432);
+    await tester.tap(find.text('End guidance'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect((api.routeRequest?['source'] as Json)['longitude'], 72.8432);
-    expect((api.routeRequest?['requirements'] as Json)['step_free'], true);
-    location.emit(19.0561304, 72.840691);
+    expect(find.text('SIMULATED MOVEMENT · PRESENTATION ONLY'), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('simulated movement confirms arrival at the route destination', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const start = LatLng(19.0544, 72.8406);
+    const end = LatLng(19.05447, 72.8406);
+    const request = NavigationRequest(
+      source: GeoPoint(latitude: 19.0544, longitude: 72.8406),
+      destination: GeoPoint(latitude: 19.05447, longitude: 72.8406),
+      language: 'en-IN',
+      requirements: FunctionalRequirements(
+        stepFree: true,
+        wheelchairAccessible: false,
+        avoidSteepSlopes: false,
+      ),
+    );
+    const route = RouteModel(
+      routeId: 'arrival demo',
+      distanceM: 8,
+      estimatedDurationMin: 1,
+      accessibilityStatus: AccessibilityStatus.unknown,
+      geometry: [start, end],
+      instructions: [
+        RouteInstruction(instruction: 'Continue to destination', distanceM: 8),
+      ],
+    );
+    await tester.pumpWidget(
+      AwaazMap(
+        state: AppProvider(NavigationApi(), MemoryStorage()),
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('You have arrived'), findsOneWidget);
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(
+          MaterialPageRoute(
+            settings: RouteSettings(
+              arguments: PlannedRoute(
+                route,
+                NavigationPlace('Clinic', end),
+                request,
+              ),
+            ),
+            builder: (_) => const NavigationScreen(),
+          ),
+        );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pump(const Duration(milliseconds: 2500));
+    expect(find.text('Simulated presentation reached Clinic.'), findsOneWidget);
+    expect(find.text('Stay on map'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('plans an accessible OSM route and starts live guidance', (
@@ -958,67 +1118,70 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(start);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Walk towards Bandra Station'), findsOneWidget);
     expect(find.text('End guidance'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets(
-    'GPS and voice destination report coverage errors and can retry',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 1500);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final api = NavigationApi()..routeError = 'origin_outside_coverage';
-      final state = AppProvider(api, MemoryStorage());
-      await tester.pumpWidget(
-        AwaazMap(
-          state: state,
-          auth: await restoredAccount(),
-          checkBackend: false,
-        ),
-      );
-      await tester.pumpAndSettle();
-      tester
-          .state<NavigatorState>(find.byType(Navigator))
-          .push(
-            MaterialPageRoute(
-              builder: (_) =>
-                  DestinationScreen(location: FacilityTestLocation()),
-            ),
-          );
-      await tester.pumpAndSettle();
-      expect(find.text('Try a Bandra pilot route'), findsNothing);
-      expect(find.text('Pin start'), findsNothing);
-      expect(find.text('Pin destination'), findsNothing);
-      expect(find.text('Use map center'), findsNothing);
-      await tester.tap(find.byTooltip('Use my location'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Enter destination by voice'));
-      await tester.pumpAndSettle();
-      tester
-          .element(find.byType(DestinationScreen))
-          .read<VoiceProvider>()
-          .enterText('Bandra');
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Use destination'));
-      await tester.pumpAndSettle();
-      expect(find.text('Bandra Station'), findsOneWidget);
-      await tester.tap(find.text('Find my route'));
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Your start is outside the mapped area'),
-        findsOneWidget,
-      );
-      expect((api.routeRequest?['source'] as Json)['latitude'], 18.51);
-      api.routeError = null;
-      await tester.tap(find.text('Find my route'));
-      await tester.pumpAndSettle();
-      expect(find.text('Start guidance'), findsOneWidget);
-      expect(find.text('220 m'), findsOneWidget);
-    },
-  );
+  testWidgets('one route microphone fills both points before planning', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = NavigationApi()..routeError = 'origin_outside_coverage';
+    final state = AppProvider(api, MemoryStorage());
+    await tester.pumpWidget(
+      AwaazMap(
+        state: state,
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(
+          MaterialPageRoute(
+            builder: (_) => DestinationScreen(location: FacilityTestLocation()),
+          ),
+        );
+    await tester.pumpAndSettle();
+    expect(find.text('Try a Bandra pilot route'), findsNothing);
+    expect(find.text('Pin start'), findsNothing);
+    expect(find.text('Pin destination'), findsNothing);
+    expect(find.text('Use map center'), findsNothing);
+    await tester.tap(find.byTooltip('Microphone'));
+    await tester.pumpAndSettle();
+    tester
+        .element(find.byType(DestinationScreen))
+        .read<VoiceProvider>()
+        .enterText(
+          'I am at Bandra origin and want to go to Bandra using a wheelchair accessible route',
+        );
+    await tester.pumpAndSettle();
+    final boxes = find.byType(TextField);
+    expect(
+      tester.widget<TextField>(boxes.at(0)).controller!.text,
+      'Bandra origin',
+    );
+    expect(tester.widget<TextField>(boxes.at(1)).controller!.text, 'Bandra');
+    await tester.tap(find.text('Find my route'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Your start is outside the mapped area'),
+      findsOneWidget,
+    );
+    expect((api.routeRequest?['source'] as Json)['latitude'], 19.0544);
+    api.routeError = null;
+    await tester.tap(find.text('Find my route'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start guidance'), findsOneWidget);
+    expect(find.text('220 m'), findsOneWidget);
+  });
 
   testWidgets('home, health, all named routes, and language selection', (
     tester,
@@ -1116,81 +1279,117 @@ void main() {
     await tester.pumpAndSettle();
     navigator.pushNamed('/sos');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SOS ची चाचणी करा'));
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.text('सायरन वाजवा'));
     await tester.pumpAndSettle();
-    expect(find.text('घटना 1: चाचणी पूर्ण झाली.'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
   });
 
-  testWidgets(
-    'simulated SOS starts the bundled siren and supports stop and replay',
-    (tester) async {
-      final siren = TestSosSiren();
-      final state = AppProvider(HealthyApi(), MemoryStorage());
-      final audio = (await tester.runAsync(
-        () => rootBundle.load('assets/audio/sos_siren.wav'),
-      ))!;
-      expect(audio.lengthInBytes, 256044);
-      expect(audio.getUint32(0), 0x52494646);
-
-      await tester.pumpWidget(
-        AwaazMap(
-          state: state,
-          auth: await restoredAccount(),
-          checkBackend: false,
-        ),
-      );
-      await tester.pumpAndSettle();
-      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-      navigator.push(
-        MaterialPageRoute(builder: (_) => SosScreen(createSiren: () => siren)),
-      );
-      await tester.pumpAndSettle();
-      expect(siren.plays, 0);
-      await tester.tap(find.text('Run simulated SOS'));
-      await tester.pumpAndSettle();
-      expect(find.text('Incident 1: simulated.'), findsOneWidget);
-      expect(siren.plays, 1);
-
-      await tester.tap(find.text('Stop siren'));
-      await tester.pumpAndSettle();
-      expect(siren.stops, 1);
-      siren.blockPlayback = true;
-      await tester.tap(find.text('Play test siren'));
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('The test siren could not play'),
-        findsOneWidget,
-      );
-
-      siren.blockPlayback = false;
-      await tester.tap(find.text('Play test siren'));
-      await tester.pumpAndSettle();
-      siren.completion.add(null);
-      await tester.pumpAndSettle();
-      expect(find.text('Stop siren'), findsNothing);
-      await tester.tap(find.text('Play test siren'));
-      await tester.pumpAndSettle();
-      navigator.pop();
-      await tester.pumpAndSettle();
-      expect(siren.stops, 2);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-      expect(siren.disposed, isTrue);
-    },
-  );
-
-  testWidgets('manual SOS exposes an explicit simulated result', (
+  testWidgets('Run siren opens the packet and supports stop and replay', (
     tester,
   ) async {
+    final siren = TestSosSiren();
+    var dialerOpens = 0;
+    final state = AppProvider(HealthyApi(), MemoryStorage());
+    final audio = (await tester.runAsync(
+      () => rootBundle.load('assets/audio/sos_siren.wav'),
+    ))!;
+    expect(audio.lengthInBytes, 256044);
+    expect(audio.getUint32(0), 0x52494646);
+
+    await tester.pumpWidget(
+      AwaazMap(
+        state: state,
+        auth: await restoredAccount(),
+        checkBackend: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => SosScreen(
+          createSiren: () => siren,
+          openDialer: () async {
+            dialerOpens++;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(dialerOpens, 0);
+    expect(siren.plays, 0);
+    await tester.tap(find.text('Run siren'));
+    await tester.pumpAndSettle();
+    expect(siren.plays, 1);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Open dialer · 112'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(dialerOpens, 1);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Stop siren'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(siren.stops, 1);
+    navigator.pop();
+    await tester.pumpAndSettle();
+
+    siren.blockPlayback = true;
+    await tester.tap(find.text('Run siren'));
+    await tester.pumpAndSettle();
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Could not play the siren'), findsOneWidget);
+
+    siren.blockPlayback = false;
+    await tester.tap(find.text('Run siren'));
+    await tester.pumpAndSettle();
+    siren.completion.add(null);
+    await tester.pumpAndSettle();
+    expect(find.text('Stop siren'), findsNothing);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Run siren'));
+    await tester.pumpAndSettle();
+    navigator.pop();
+    await tester.pumpAndSettle();
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(siren.stops, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    expect(siren.disposed, isTrue);
+  });
+
+  testWidgets('SOS shows the packet only after Run siren', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final state = AppProvider(HealthyApi(), MemoryStorage());
+    final account = AccountApi();
+    account.contacts.add(
+      const AccountContact(
+        1,
+        'Primary Test Contact',
+        'Sibling',
+        '+919800000002',
+        true,
+      ).toJson()..['id'] = 1,
+    );
     await tester.pumpWidget(
       AwaazMap(
         state: state,
-        auth: await restoredAccount(),
+        auth: await restoredAccount(account),
         checkBackend: false,
       ),
     );
@@ -1202,13 +1401,20 @@ void main() {
     await tester.ensureVisible(find.text('Emergency SOS'));
     await tester.tap(find.text('Emergency SOS'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Emergency test mode. Calls and alerts are disabled.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Run simulated SOS'));
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.text('Run siren'));
     await tester.pumpAndSettle();
-    expect(find.text('Incident 1: simulated.'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Primary Test Contact'), findsOneWidget);
+    expect(find.text('O+'), findsWidgets);
+    expect(
+      tester.getTopLeft(find.text('Primary Test Contact')).dy,
+      lessThan(tester.getTopLeft(find.text('Saved example history')).dy),
+    );
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('simulated'), findsNothing);
+    expect(find.textContaining('Incident'), findsNothing);
   });
 
   testWidgets('medical ID actions and share confirmation work on a phone', (
@@ -1637,7 +1843,7 @@ void main() {
         find.text('Demonstration data only, not verified'),
         findsOneWidget,
       );
-      expect(find.text('Lift'), findsOneWidget);
+      expect(find.text('Lift'), findsWidgets);
       expect(find.text('45 m north-east of the stop'), findsOneWidget);
       expect(find.text('Demo data'), findsOneWidget);
       expect(find.text('Stairs (avoid)'), findsOneWidget);
@@ -1645,7 +1851,7 @@ void main() {
       expect(find.text('Getting there without steps'), findsOneWidget);
       expect(find.text('Accessible Stop'), findsOneWidget);
       expect(find.text('210 m step-free walk, about 4 min'), findsOneWidget);
-      expect(find.text('Call 139 (Indian Railways helpline)'), findsOneWidget);
+      expect(find.text('Call 139 (Indian Railways helpline)'), findsNothing);
       expect(api.calls, [
         '/transport/stops',
         '/transport/stops/S1/accessibility',
@@ -1705,7 +1911,10 @@ void main() {
           .state<NavigatorState>(find.byType(Navigator))
           .push(MaterialPageRoute(builder: (_) => TransportScreen(api: api)));
       await tester.pumpAndSettle();
-      expect(api.queries.first['mode'], 'train'); // stations first
+      expect(api.queries.first['mode'], 'metro');
+      await tester.tap(find.byKey(const Key('tab-train')));
+      await tester.pumpAndSettle();
+      expect(api.queries.last['mode'], 'train');
       // the list is collapsed once a station is showing, so its details are visible right away
       expect(find.text('Getting there without steps'), findsOneWidget);
       expect(find.widgetWithText(FilterChip, 'Bus'), findsNothing);
@@ -1721,6 +1930,10 @@ void main() {
       await tester.tap(find.widgetWithText(FilterChip, 'Bus'));
       await tester.pumpAndSettle();
       expect(api.queries.last['mode'], 'bus');
+      if (find.widgetWithText(FilterChip, 'All').evaluate().isEmpty) {
+        await tester.tap(find.text('Choose a station or stop'));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.widgetWithText(FilterChip, 'All'));
       await tester.pumpAndSettle();
       expect(api.queries.last.containsKey('mode'), isFalse);
@@ -1783,17 +1996,27 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final api = TransitApi();
+      final storage = MemoryStorage();
       await tester.pumpWidget(
         AwaazMap(
-          state: AppProvider(api, MemoryStorage())..preferStepFree = true,
+          state: AppProvider(api, storage)..preferStepFree = true,
           auth: await restoredAccount(),
           checkBackend: false,
         ),
       );
       await tester.pumpAndSettle();
-      Navigator.of(tester.element(find.byType(Scaffold).first))
-          .pushNamed('/destination');
+      Navigator.of(tester.element(find.byType(Scaffold).first)).push(
+        MaterialPageRoute(builder: (_) => TransportScreen(api: StationApi())),
+      );
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Plan a Transit Journey'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<SegmentedButton<bool>>(find.byKey(const Key('travel-mode')))
+            .selected,
+        {true},
+      );
       await tester.enterText(
         find.widgetWithText(TextField, 'Starting point'),
         'Bandra origin',
@@ -1802,8 +2025,6 @@ void main() {
         find.widgetWithText(TextField, 'Destination'),
         'Bandra',
       );
-      await tester.tap(find.text('Public transport'));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Find my route'));
       await tester.pumpAndSettle();
 
@@ -1856,6 +2077,21 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Not step-free'), findsWidgets);
+      await tester.ensureVisible(find.text('Save route'));
+      await tester.tap(find.text('Save route'));
+      await tester.pumpAndSettle();
+      expect(storage.savedTransit[1], contains('Bandra Station'));
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.pop();
+      await tester.pumpAndSettle();
+      navigator.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saved Routes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bandra Station'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'Bandra origin'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Bandra Station'), findsOneWidget);
     },
   );
 
@@ -2023,4 +2259,39 @@ void main() {
     expect(find.textContaining('No matching place'), findsOneWidget);
     expect(tester.widget<TextField>(box).focusNode?.hasFocus, isTrue);
   });
+
+  testWidgets(
+    'journey page shows live route, contacts, quick actions and history',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final api = JourneyAccountApi();
+      await tester.pumpWidget(
+        AwaazMap(
+          state: AppProvider(HealthyApi(), MemoryStorage()),
+          auth: await restoredAccount(api),
+          checkBackend: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .pushNamed('/journey-sharing');
+      await tester.pumpAndSettle();
+      expect(find.text('Live Journey in Progress'), findsOneWidget);
+      expect(find.textContaining('City Hospital'), findsNWidgets(2));
+      expect(find.text('12 min'), findsOneWidget);
+      expect(find.text('3.8 km'), findsOneWidget);
+      expect(find.text('Mum'), findsOneWidget);
+      expect(find.text('Quick Actions'), findsOneWidget);
+      expect(find.text('Recent Shares'), findsOneWidget);
+      expect(api.requests, contains(('GET', '/journeys/history')));
+      await tester.ensureVisible(find.text('Send Check-in'));
+      await tester.tap(find.text('Send Check-in'));
+      await tester.pumpAndSettle();
+      expect(api.requests, contains(('POST', '/journeys/4/check-in')));
+    },
+  );
 }

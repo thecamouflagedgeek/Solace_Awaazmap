@@ -48,7 +48,7 @@ If multiple Android devices are connected, use `adb -s <device-id> reverse tcp:8
 
 ## Android over Wi-Fi
 
-Use the same local network, run the backend with the 0.0.0.0 binding, and pass `--dart-define=API_BASE_URL=http://<computer-lan-ip>:8000`. Permit that port on the private network if the Windows firewall blocks it. Troubleshoot by checking the health URL from the development PC, checking it in the device browser, confirming the target address, and tapping **Check again** on Home. HTTP support in Android is configured for debug builds. Configure HTTPS for deployed builds.
+Use the same local network and run the backend with the `0.0.0.0` binding. Android debug builds default to this development PC's current Wi-Fi address (`192.168.11.6`); if `ipconfig` shows a different address, pass `--dart-define=API_BASE_URL=http://<computer-lan-ip>:8000`. Permit port 8000 on the private network if the Windows firewall blocks it. Check `http://<computer-lan-ip>:8000/api/health` from the development PC and in the phone browser. HTTP support in Android is configured for debug builds. Configure HTTPS for deployed builds.
 
 ## Verify locally
 

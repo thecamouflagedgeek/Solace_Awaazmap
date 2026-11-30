@@ -14,6 +14,7 @@ import '../models/facility_model.dart';
 import '../models/route_model.dart';
 import '../providers/app_provider.dart';
 import '../screens/voice_choice.dart';
+import 'voice_command_panel.dart';
 import 'accessibility_badge.dart';
 import 'awaaz_basemap.dart';
 import 'osm_route_map.dart';
@@ -36,6 +37,7 @@ class NavigationMapShell extends StatefulWidget {
     this.onReady,
     this.onUserMove,
     this.onRecenter,
+    this.onVoiceCommand,
   });
 
   final PlannedRoute plan;
@@ -48,6 +50,7 @@ class NavigationMapShell extends StatefulWidget {
   final LatLng? position;
   final double? accuracy, heading;
   final VoidCallback? onReady, onUserMove, onRecenter;
+  final VoiceCommandHandler? onVoiceCommand;
 
   @override
   State<NavigationMapShell> createState() => _NavigationMapShellState();
@@ -371,7 +374,12 @@ class _NavigationMapShellState extends State<NavigationMapShell> {
                         label: l.askAssistant,
                         icon: Icons.mic_none,
                         highlighted: true,
-                        onTap: () => showVoiceChoice(context),
+                        onTap: widget.onVoiceCommand == null
+                            ? () => showVoiceChoice(context)
+                            : () => showVoiceCommandPanel(
+                                context,
+                                onCommand: widget.onVoiceCommand!,
+                              ),
                       ),
                       const SizedBox(width: 7),
                       const Material(

@@ -2,17 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../models/emergency_model.dart';
-import '../services/emergency_service.dart';
 import '../services/sos_siren.dart';
 
 class EmergencyProvider extends ChangeNotifier {
-  EmergencyProvider(this.service, this.siren);
-  final EmergencyService service;
+  EmergencyProvider(this.siren);
   final SosSiren siren;
-  EmergencyIncident? incident;
-  bool busy = false;
-  bool failed = false;
   bool sirenActive = false;
   bool sirenFailed = false;
   bool _disposed = false;
@@ -38,29 +32,8 @@ class EmergencyProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> simulate() async {
-    if (busy || sirenActive || _disposed) return;
-    final playback = _playback;
-    busy = true;
-    failed = false;
-    sirenFailed = false;
-    incident = null;
-    notifyListeners();
-    try {
-      final result = await service.triggerSOS();
-      if (_disposed) return;
-      incident = result;
-    } catch (_) {
-      failed = true;
-    } finally {
-      busy = false;
-      if (!_disposed) notifyListeners();
-    }
-    if (playback == _playback) await playSiren();
-  }
-
   Future<void> playSiren() async {
-    if (incident == null || sirenActive || _disposed) return;
+    if (sirenActive || _disposed) return;
     final playback = ++_playback;
     sirenActive = true;
     sirenFailed = false;

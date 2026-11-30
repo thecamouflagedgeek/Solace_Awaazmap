@@ -84,6 +84,7 @@ flutter:
     - assets/images/awaazmap-reference.png
     - assets/images/medical-reference.png
     - assets/images/facilities-reference.png
+    - assets/images/transport-reference.png
     - assets/images/medical-demo-qr.png
     - assets/fonts/Manrope-OFL.txt
   fonts:

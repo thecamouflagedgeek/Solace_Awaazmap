@@ -87,15 +87,29 @@ def test_a_walk_between_stations_that_has_no_step_free_path_is_not_used():
     assert plan is None          # the only way would be the impossible change
 
 
-def test_api_reports_missing_network_or_returns_journeys():
+def test_api_loads_mumbai_snapshot_and_plans_journeys(monkeypatch, tmp_path):
     from main import app
+    monkeypatch.setattr(tp.config, "MUMBAI_DIR", tmp_path)
     with TestClient(app) as c:
+        for mode in ("metro", "train", "bus"):
+            response = c.get("/api/transport/stops", params={
+                "lat": 19.1197, "lon": 72.8464, "mode": mode,
+            })
+            assert response.status_code == 200
+            stops = response.json()["results"]
+            assert stops and all(stop["mode"] == mode for stop in stops)
+        stop_id = app.state.transit.public_stops_near(19.1197, 72.8464, 2500, "bus")[0]["stop_id"]
+        access = c.get(f"/api/transport/stops/{stop_id}/accessibility")
+        assert access.status_code == 200 and access.json()["stop"]["stop_id"] == stop_id
+        search = c.get("/api/destinations/resolve", params={
+            "q": "Churchgate station", "lat": 19.1197, "lon": 72.8464, "transit": True,
+        })
+        assert search.status_code == 200
+        assert any("churchgate" in place["name"].casefold()
+                   for place in search.json()["candidates"])
         body = {"source": {"latitude": 19.1197, "longitude": 72.8464},
                 "destination": {"latitude": 18.9402, "longitude": 72.8353}, "requirements": {"step_free": True}}
         r = c.post("/api/transit/journeys", json=body)
-        if app.state.transit is None:
-            assert r.status_code == 503 and r.json()["detail"]["code"] == "transit_not_ready"
-            return
         assert r.status_code == 200
         data = r.json()
         assert data["limitations"] and data["journeys"]

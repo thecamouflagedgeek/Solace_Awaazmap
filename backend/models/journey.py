@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import JSON, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -27,3 +27,8 @@ class LocationUpdate(Base):
     longitude: Mapped[float]
     accuracy_m: Mapped[float | None]
     recorded_at: Mapped[datetime]
+
+class JourneySharingDetails(Base):
+    __tablename__ = "journey_sharing_details"
+    journey_id: Mapped[int] = mapped_column(ForeignKey("journeys.id"), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSON, default=dict)

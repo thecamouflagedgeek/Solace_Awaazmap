@@ -5,6 +5,11 @@ class StorageService {
   final FlutterSecureStorage storage;
 
   Future<String?> readLanguage() => storage.read(key: 'language');
+
+  Future<String?> readSavedTransit(int accountId) =>
+      storage.read(key: 'saved_transit_$accountId');
+  Future<void> saveTransit(int accountId, String routes) =>
+      storage.write(key: 'saved_transit_$accountId', value: routes);
   Future<void> saveLanguage(String language) =>
       storage.write(key: 'language', value: language);
 

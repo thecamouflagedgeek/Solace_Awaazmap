@@ -12,6 +12,8 @@ import 'providers/app_provider.dart';
 import 'providers/auth_provider.dart';
 import 'widgets/account_gate.dart';
 import 'providers/voice_provider.dart';
+import 'providers/journey_provider.dart';
+import 'services/journey_service.dart';
 import 'services/emergency_service.dart';
 import 'services/cloud_voice_service.dart';
 import 'services/intent_service.dart';
@@ -59,7 +61,10 @@ class _AwaazMapState extends State<AwaazMap> {
     final auth = widget.auth;
     if (_voiceToken != auth.token || (_hadVoiceConsent && !auth.voiceConsent)) {
       final context = _navigator.currentState?.context;
-      if (context != null) unawaited(context.read<VoiceProvider>().stop());
+      if (context != null) {
+        unawaited(context.read<VoiceProvider>().stop());
+        if (_voiceToken != auth.token) context.read<JourneyProvider>().clear();
+      }
     }
     _voiceToken = auth.token;
     _hadVoiceConsent = auth.voiceConsent;
@@ -93,6 +98,9 @@ class _AwaazMapState extends State<AwaazMap> {
         ),
       ),
       Provider(create: (_) => EmergencyService(widget.state.api)),
+      ChangeNotifierProvider(
+        create: (_) => JourneyProvider(JourneyService(widget.auth.service.api)),
+      ),
     ],
     child: Consumer<AppProvider>(
       builder: (context, state, child) => _VoiceLifecycle(

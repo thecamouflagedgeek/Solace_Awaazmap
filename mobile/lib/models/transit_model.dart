@@ -156,6 +156,11 @@ class TransitPlan {
   final NavigationPlace origin, destination;
 }
 
+class TransitDraft {
+  const TransitDraft({this.origin, this.destination});
+  final NavigationPlace? origin, destination;
+}
+
 /// Opens the Transport screen on a given stop (from a journey leg).
 class TransportTarget {
   const TransportTarget(this.stopId, this.point, this.mode);

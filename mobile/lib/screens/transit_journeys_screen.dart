@@ -1,7 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/transit_model.dart';
+import '../providers/app_provider.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/design.dart';
 import '../widgets/directions_layout.dart';
 import '../widgets/osm_route_map.dart';
@@ -21,7 +26,42 @@ class TransitJourneysScreen extends StatefulWidget {
 
 class _TransitJourneysScreenState extends State<TransitJourneysScreen> {
   int _selected = 0;
+  bool _saving = false;
   AppLocalizations get l => AppLocalizations.of(context)!;
+
+  Future<void> _save(TransitPlan plan) async {
+    final account = context.read<AuthProvider>().user?.id;
+    if (account == null || _saving) return;
+    final store = context.read<AppProvider>().storage;
+    setState(() => _saving = true);
+    try {
+      final raw = await store.readSavedTransit(account);
+      final current = (jsonDecode(raw ?? '[]') as List).cast<Object>();
+      final route = {
+        'origin': plan.origin.toJson(),
+        'destination': plan.destination.toJson(),
+      };
+      final encoded = jsonEncode(route);
+      await store.saveTransit(
+        account,
+        jsonEncode([
+          route,
+          ...current.where((item) => jsonEncode(item) != encoded).take(19),
+        ]),
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.transitRouteSaved)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.accountUnavailable)));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   String _variant(TransitJourney j) => switch (j.id) {
     'fastest' => l.transitFastest,
@@ -245,6 +285,11 @@ class _TransitJourneysScreenState extends State<TransitJourneysScreen> {
         route: journey.geometry,
       ),
       children: [
+        OutlinedButton.icon(
+          onPressed: _saving ? null : () => _save(plan),
+          icon: const Icon(Icons.star_border),
+          label: Text(l.transitSaveRoute),
+        ),
         Text(
           l.transitOptions,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),

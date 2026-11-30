@@ -34,6 +34,7 @@ class ApiService {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Duration? connectTimeout,
     Duration? receiveTimeout,
   }) async {
     try {
@@ -44,6 +45,7 @@ class ApiService {
         queryParameters: query,
         options: Options(
           method: method,
+          connectTimeout: connectTimeout,
           receiveTimeout: receiveTimeout,
           headers: {if (token != null) 'Authorization': 'Bearer $token'},
         ),
@@ -55,7 +57,10 @@ class ApiService {
     } on DioException catch (error) {
       final status = error.response?.statusCode;
       if (kDebugMode) {
-        debugPrint('API $method failed: ${status ?? error.type.name}');
+        debugPrint(
+          'API $method $path failed: ${status ?? error.type.name} '
+          '(${_client.options.baseUrl})',
+        );
       }
       final detail = switch (error.response?.data) {
         {'detail': {'code': final String code}} => code,
@@ -65,9 +70,12 @@ class ApiService {
         status,
         code:
             detail ??
-            (error.type == DioExceptionType.receiveTimeout
-                ? 'receive_timeout'
-                : null),
+            switch (error.type) {
+              DioExceptionType.connectionTimeout => 'connection_timeout',
+              DioExceptionType.connectionError => 'connection_error',
+              DioExceptionType.receiveTimeout => 'receive_timeout',
+              _ => null,
+            },
       );
     }
   }

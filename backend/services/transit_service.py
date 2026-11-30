@@ -13,7 +13,8 @@ LEVEL_ORDER = {"reported": 0, "limited": 1, "unknown": 2, "not_accessible": 3}
 def _station(net: TransitNetwork, sid: int) -> dict:
     s = net.stations[sid]
     return {"id": sid, "name": s["name"], "mode": s["mode"], "latitude": s["lat"], "longitude": s["lon"],
-            "stop_id": s["stop_id"], "level": s["level"], "status": s["status"], "features": s["features"]}
+            "stop_id": s["stop_id"] or f"osm-transit-{sid}",
+            "level": s["level"], "status": s["status"], "features": s["features"]}
 
 
 def _straight_walk(a, b, req) -> dict:
