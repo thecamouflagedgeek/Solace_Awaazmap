@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, ForeignKey
+from sqlalchemy import JSON, DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -32,3 +32,11 @@ class JourneySharingDetails(Base):
     __tablename__ = "journey_sharing_details"
     journey_id: Mapped[int] = mapped_column(ForeignKey("journeys.id"), primary_key=True)
     data: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class SafetyCheckIn(Base):
+    __tablename__ = "safety_checkins"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("account_users.id"), index=True)
+    journey_id: Mapped[int | None] = mapped_column(ForeignKey("journeys.id"), nullable=True)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)

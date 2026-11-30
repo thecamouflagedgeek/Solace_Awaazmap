@@ -12,7 +12,7 @@ from sqlalchemy import delete, select
 from config import BACKEND_ROOT, JOURNEY_SHARE_EXPIRY_MINUTES
 from models.account import MedicalProfile, User, utc_now
 from models.emergency_contact import EmergencyContact
-from models.journey import Journey, JourneySharingDetails, LocationUpdate
+from models.journey import Journey, JourneySharingDetails, LocationUpdate, SafetyCheckIn
 from schemas.emergency import Location
 from services.auth_service import CurrentUser, Db
 
@@ -220,12 +220,52 @@ def update_location(id: int, location: Progress, user: CurrentUser, db: Db):
     return _view(db, row, details)
 
 
+def _record_check_in(db: Db, user: CurrentUser, row: Journey, details: JourneySharingDetails):
+    checked_at = utc_now()
+    details.data = {
+        **details.data,
+        "last_check_in": checked_at.replace(tzinfo=UTC).isoformat(),
+        "alert": None,
+    }
+    db.add(
+        SafetyCheckIn(
+            user_id=user.id,
+            journey_id=row.id,
+            checked_at=checked_at.replace(tzinfo=UTC),
+        )
+    )
+    row.updated_at = checked_at
+    db.commit()
+    return {"recorded": True, "journey_id": row.id, "checked_at": checked_at.replace(tzinfo=UTC)}
+
+
+@router.post("/check-in")
+def standalone_check_in(user: CurrentUser, db: Db):
+    now = utc_now()
+    row = db.scalar(select(Journey).where(
+        Journey.user_id == user.id,
+        Journey.status == "active",
+        Journey.share_expires_at > now,
+    ).order_by(Journey.id.desc()).limit(1))
+    details = db.get(JourneySharingDetails, row.id) if row is not None else None
+    if row is not None and details is not None:
+        return _record_check_in(db, user, row, details)
+    db.add(
+        SafetyCheckIn(
+            user_id=user.id,
+            journey_id=None,
+            checked_at=now.replace(tzinfo=UTC),
+        )
+    )
+    db.commit()
+    return {"recorded": True, "journey_id": None, "checked_at": now.replace(tzinfo=UTC)}
+
+
 @router.post("/{id}/check-in")
 def check_in(id: int, user: CurrentUser, db: Db):
     row, details = _active(db, id, user.id)
-    details.data = {**details.data, "last_check_in": utc_now().replace(tzinfo=UTC).isoformat(), "alert": None}
-    db.commit()
-    return _view(db, row, details)
+    result = _record_check_in(db, user, row, details)
+    return {**_view(db, row, details), **result}
 
 
 @router.post("/{id}/alert")

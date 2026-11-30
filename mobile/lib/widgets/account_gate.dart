@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
+import '../config/api_config.dart';
+import '../config/app_theme.dart';
 import '../providers/auth_provider.dart';
 import '../screens/auth_screen.dart';
 import '../screens/home_screen.dart';
@@ -22,14 +24,67 @@ class AccountGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     return switch (auth.state) {
-      AuthState.initialising => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      AuthState.initialising => Scaffold(
+        backgroundColor: ivory,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                label: 'AwaazMap',
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  width: 112,
+                  height: 112,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              const SizedBox(height: 24),
+              const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+            ],
+          ),
+        ),
       ),
       AuthState.error => Scaffold(
-        body: Center(
-          child: FilledButton(
-            onPressed: auth.restore,
-            child: Text(AppLocalizations.of(context)!.retry),
+        backgroundColor: ivory,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.wifi_off_rounded, size: 52, color: ink),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'Can’t connect to AwaazMap',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'The app could not restore your session from ${ApiConfig.baseUrl}. Start the backend and make sure this phone and your computer are on the same Wi-Fi. On Android, the address must use your computer’s Wi-Fi IP, not localhost.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: auth.restore,
+                      icon: const Icon(Icons.refresh),
+                      label: Text(AppLocalizations.of(context)!.retry),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),

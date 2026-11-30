@@ -475,18 +475,17 @@ class _NavigationScreenState extends State<NavigationScreen>
         await Navigator.pushNamed(context, '/facilities', arguments: command);
         return;
       case IntentType.sendCheckIn:
-        if (!sharing.isActive) {
-          await _voice.speak(
-            'There is no active journey share to check in to.',
-            language,
-          );
-        } else {
-          await sharing.checkIn();
-          await _voice.speak(
-            'Your safety check-in was confirmed by the journey service.',
-            language,
-          );
-        }
+        final outcome = await recordAndShareSafetyCheckIn(context);
+        await _voice.speak(
+          !outcome.recorded
+              ? 'I could not record your safety check-in.'
+              : outcome.whatsappOpened
+              ? 'Your safety check-in was recorded. WhatsApp opened a message to ${outcome.contactName}; tap Send to notify them.'
+              : outcome.shareSheetOpened
+              ? 'Your safety check-in was recorded. Choose WhatsApp and a contact in the share sheet, then tap Send.'
+              : 'Your safety check-in was recorded, but no message was sent. Add or select an emergency contact and try again.',
+          language,
+        );
         return;
       case IntentType.reportDelay:
         if (!sharing.isActive) {

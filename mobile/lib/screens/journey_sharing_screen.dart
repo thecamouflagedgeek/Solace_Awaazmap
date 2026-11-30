@@ -24,6 +24,19 @@ import '../widgets/voice_command_panel.dart';
 import '../models/voice_intent.dart';
 import '../providers/app_provider.dart';
 import '../services/location_service.dart';
+import '../services/journey_share_image.dart';
+
+class CheckInShareOutcome {
+  const CheckInShareOutcome({
+    required this.recorded,
+    this.whatsappOpened = false,
+    this.shareSheetOpened = false,
+    this.contactName,
+  });
+
+  final bool recorded, whatsappOpened, shareSheetOpened;
+  final String? contactName;
+}
 
 Future<void> configureJourneySharing(
   BuildContext context,
@@ -53,7 +66,7 @@ Future<void> configureJourneySharing(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Anyone with the temporary link can view your location, journey status, and contact number. Send it only to people you trust.',
+                'Selected contacts are saved for this AwaazMap journey. The system share sheet will open next; choose WhatsApp and a recipient to send the route image and details. The image is a snapshot, not a live-updating map.',
               ),
               if (contacts.isEmpty)
                 const Text(
@@ -138,20 +151,40 @@ Future<void> configureJourneySharing(
 
 Future<bool> shareJourneyLink(BuildContext context, {String? status}) async {
   final sharing = context.read<JourneyProvider>();
+  final journey = sharing.isActive ? sharing.value : null;
   final render = context.findRenderObject();
-  Uri? link;
-  try {
-    link = await sharing.ensureLink();
-  } catch (_) {
-    if (context.mounted) _journeyError(context);
-    return false;
-  }
   if (!context.mounted) return false;
-  if (link == null && status == null) return false;
+  if (journey == null && status == null) return false;
   try {
+    final message = <String>[
+      if (status != null) status,
+      if (journey != null && journey.originName.isNotEmpty)
+        'From: ${journey.originName}',
+      if (journey != null)
+        'Destination: ${journey.destinationName.isEmpty ? 'Destination' : journey.destinationName}',
+      if (journey?.remainingM != null)
+        'Remaining: ${journey!.remainingM! >= 1000 ? '${(journey.remainingM! / 1000).toStringAsFixed(1)} km' : '${journey.remainingM!.round()} m'}',
+      if (journey?.etaMinutes != null) 'ETA: ${journey!.etaMinutes} min',
+      if (journey != null)
+        'AwaazMap route snapshot and journey details are attached.',
+    ].join('\n');
+    final image = journey == null
+        ? null
+        : await renderJourneyShareImage(journey);
+    if (!context.mounted) return false;
     await SharePlus.instance.share(
       ShareParams(
-        text: [?status, ?link?.toString()].join('\n'),
+        text: message,
+        files: image == null
+            ? null
+            : [
+                XFile.fromData(
+                  image,
+                  name: 'awaazmap-journey.png',
+                  mimeType: 'image/png',
+                ),
+              ],
+        fileNameOverrides: image == null ? null : ['awaazmap-journey.png'],
         sharePositionOrigin: render is RenderBox && render.hasSize
             ? render.localToGlobal(Offset.zero) & render.size
             : null,
@@ -161,6 +194,116 @@ Future<bool> shareJourneyLink(BuildContext context, {String? status}) async {
   } catch (_) {
     if (context.mounted) _journeyError(context);
     return false;
+  }
+}
+
+Future<CheckInShareOutcome> recordAndShareSafetyCheckIn(
+  BuildContext context,
+) async {
+  final sharing = context.read<JourneyProvider>();
+  final auth = context.read<AuthProvider>();
+  try {
+    await sharing.checkIn();
+  } catch (_) {
+    if (context.mounted) _journeyError(context);
+    return const CheckInShareOutcome(recorded: false);
+  }
+  if (!context.mounted) return const CheckInShareOutcome(recorded: true);
+
+  if (auth.card == null) {
+    try {
+      await auth.loadCard();
+    } catch (_) {}
+  }
+  if (!context.mounted) return const CheckInShareOutcome(recorded: true);
+  final contacts = auth.card?.contacts ?? const <AccountContact>[];
+  if (contacts.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Safety check-in recorded. Add an emergency contact to share it on WhatsApp.',
+        ),
+      ),
+    );
+    return const CheckInShareOutcome(recorded: true);
+  }
+
+  AccountContact? contact;
+  final primary = contacts.where((item) => item.primary).toList();
+  if (contacts.length == 1) {
+    contact = contacts.single;
+  } else if (primary.length == 1) {
+    contact = primary.single;
+  } else {
+    contact = await showModalBottomSheet<AccountContact>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(
+              title: Text('Send check-in to an emergency contact'),
+            ),
+            for (final item in contacts)
+              ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: Text(item.name),
+                subtitle: Text(item.phone),
+                onTap: () => Navigator.pop(sheet, item),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+  if (!context.mounted) return const CheckInShareOutcome(recorded: true);
+  if (contact == null) return const CheckInShareOutcome(recorded: true);
+
+  const message = 'Hey, I am okay';
+  var digits = contact.phone.replaceAll(RegExp(r'\D'), '');
+  if (!contact.phone.trim().startsWith('+') && digits.length == 10) {
+    digits = '91$digits';
+  }
+  if (digits.length >= 8) {
+    final whatsapp = Uri.https('wa.me', '/$digits', {'text': message});
+    try {
+      final opened = await launchUrl(
+        whatsapp,
+        mode: LaunchMode.externalApplication,
+      );
+      if (opened) {
+        return CheckInShareOutcome(
+          recorded: true,
+          whatsappOpened: true,
+          contactName: contact.name,
+        );
+      }
+    } catch (_) {
+      // Use the system share sheet if WhatsApp cannot handle the deep link.
+    }
+  }
+
+  try {
+    await SharePlus.instance.share(
+      ShareParams(text: message, subject: 'Safety check-in'),
+    );
+    return CheckInShareOutcome(
+      recorded: true,
+      shareSheetOpened: true,
+      contactName: contact.name,
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Safety check-in recorded, but WhatsApp could not be opened.',
+          ),
+        ),
+      );
+    }
+    return CheckInShareOutcome(recorded: true, contactName: contact.name);
   }
 }
 
@@ -243,7 +386,19 @@ Future<void> journeyCheckIn(BuildContext context) async {
   try {
     switch (result) {
       case 'safe':
-        await sharing.checkIn();
+        final outcome = await recordAndShareSafetyCheckIn(context);
+        if (context.mounted) {
+          await voice.speak(
+            !outcome.recorded
+                ? 'I could not record your safety check-in.'
+                : outcome.whatsappOpened
+                ? 'Your check-in was recorded. WhatsApp opened a message to ${outcome.contactName}; tap Send to notify them.'
+                : outcome.shareSheetOpened
+                ? 'Your check-in was recorded. Choose WhatsApp and a contact in the share sheet, then tap Send.'
+                : 'Your check-in was recorded, but no WhatsApp message was opened.',
+            context.read<AppProvider>().locale.toLanguageTag(),
+          );
+        }
       case 'assistance' || 'late':
         await sharing.alert(result);
         if (context.mounted) {
@@ -270,7 +425,7 @@ Future<void> shareArrival(BuildContext context) async {
     final render = context.findRenderObject();
     await SharePlus.instance.share(
       ShareParams(
-        text: 'I have arrived. My AwaazMap journey link is now closed.',
+        text: 'I have arrived. My AwaazMap journey has ended.',
         sharePositionOrigin: render is RenderBox && render.hasSize
             ? render.localToGlobal(Offset.zero) & render.size
             : null,
@@ -617,19 +772,21 @@ class _JourneySharingScreenState extends State<JourneySharingScreen> {
           final shareSheetOpened = await shareJourneyLink(context);
           await voice.speak(
             shareSheetOpened
-                ? 'The journey service has added ${person.name}. The system share sheet opened; choose an app and confirm there to send the temporary link. Delivery is not yet confirmed.'
+                ? 'The journey service has added ${person.name}. The system share sheet opened with a route image and journey details; choose WhatsApp and confirm there. Delivery is not yet confirmed.'
                 : 'The journey service has added ${person.name}, but the system share sheet could not be opened.',
             language,
           );
           return;
         case IntentType.sendCheckIn:
-          final checkedIn = await _checkIn();
+          final outcome = await recordAndShareSafetyCheckIn(context);
           await voice.speak(
-            !checkedIn
-                ? 'I could not complete the safety check-in.'
-                : sharing.isActive
-                ? 'The journey service recorded your safety check-in.'
-                : 'The share sheet opened. Choose a trusted contact and confirm to send the check-in; delivery is not confirmed.',
+            !outcome.recorded
+                ? 'I could not record your safety check-in.'
+                : outcome.whatsappOpened
+                ? 'Your safety check-in was recorded. WhatsApp opened a message to ${outcome.contactName}; tap Send to notify them.'
+                : outcome.shareSheetOpened
+                ? 'Your safety check-in was recorded. Choose WhatsApp and a trusted contact in the share sheet, then tap Send.'
+                : 'Your safety check-in was recorded, but no message was sent. Add or select an emergency contact and try again.',
             language,
           );
           return;
@@ -651,7 +808,7 @@ class _JourneySharingScreenState extends State<JourneySharingScreen> {
           );
           await voice.speak(
             shared
-                ? 'The journey service recorded the delay. Choose ${command.contact ?? 'a contact'} in the system share sheet and confirm to send; delivery is not yet confirmed.'
+                ? 'The journey service recorded the delay. The share sheet opened with the route image and delay details; choose WhatsApp and confirm to send. Delivery is not yet confirmed.'
                 : 'The journey service recorded the delay, but the share sheet could not be opened.',
             language,
           );
@@ -853,25 +1010,18 @@ class _JourneySharingScreenState extends State<JourneySharingScreen> {
   }
 
   Future<bool> _checkIn() async {
-    try {
-      final sharing = context.read<JourneyProvider>();
-      if (sharing.isActive) {
-        await sharing.checkIn();
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Safety check-in recorded.')),
-          );
-        }
-        return sharing.value?.id != null;
-      }
-      return shareJourneyLink(
-        context,
-        status: 'I am safe. This is my safety check-in.',
-      );
-    } catch (_) {
-      if (mounted) _journeyError(context);
-      return false;
-    }
+    final outcome = await recordAndShareSafetyCheckIn(context);
+    if (!mounted) return false;
+    final message = !outcome.recorded
+        ? 'Could not record the safety check-in.'
+        : outcome.whatsappOpened
+        ? 'Safety check-in recorded. WhatsApp opened for ${outcome.contactName}; tap Send to notify them.'
+        : outcome.shareSheetOpened
+        ? 'Safety check-in recorded. Choose WhatsApp and tap Send.'
+        : 'Safety check-in recorded. Add or select an emergency contact to share it.';
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+    return outcome.recorded;
   }
 
   Future<void> _end(JourneyProvider sharing) async {

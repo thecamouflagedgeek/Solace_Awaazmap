@@ -54,6 +54,8 @@ class JourneyService {
     Map<String, dynamic> progress,
   ) => _post('/journeys/$id/location', {...location.toJson(), ...progress});
   Future<Journey> checkIn(int id) => _post('/journeys/$id/check-in', null);
+  Future<Map<String, dynamic>> recordCheckIn() =>
+      api.request<Map<String, dynamic>>('POST', '/journeys/check-in');
   Future<Journey> alert(int id, String kind) =>
       _post('/journeys/$id/alert', {'kind': kind});
 

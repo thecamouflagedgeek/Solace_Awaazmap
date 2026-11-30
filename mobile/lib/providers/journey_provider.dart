@@ -131,12 +131,14 @@ class JourneyProvider extends ChangeNotifier {
 
   Future<void> checkIn() async {
     final journey = value;
-    if (journey != null) {
+    if (journey != null && isActive) {
       final updated = await service.checkIn(journey.id);
       if (value?.id == journey.id) {
         value = updated.copyWith(shareToken: _token);
         notifyListeners();
       }
+    } else {
+      await service.recordCheckIn();
     }
   }
 

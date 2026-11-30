@@ -86,6 +86,7 @@ flutter:
     - assets/images/facilities-reference.png
     - assets/images/transport-reference.png
     - assets/images/medical-demo-qr.png
+    - assets/images/logo.png
     - assets/fonts/Manrope-OFL.txt
   fonts:
     - family: Manrope

@@ -118,9 +118,9 @@ class HomeButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     tooltip: AppLocalizations.of(context)!.homeTab,
     icon: const Icon(Icons.home_outlined),
-    onPressed: () => Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil('/home', (route) => false),
+    onPressed: () =>
+        Navigator.of(context)
+            .pushNamedAndRemoveUntil('/home', (route) => false),
   );
 }
 
@@ -146,7 +146,19 @@ class DesignPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(title),
+      title: Row(
+        children: [
+          Image.asset(
+            'assets/images/logo.png',
+            width: 34,
+            height: 34,
+            fit: BoxFit.contain,
+            semanticLabel: 'AwaazMap',
+          ),
+          const SizedBox(width: 10),
+          Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+        ],
+      ),
       actions: [
         if (showHome) const HomeButton(),
         if (showSos) const SosButton(compact: true),
