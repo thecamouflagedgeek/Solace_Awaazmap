@@ -11,6 +11,8 @@ Phase 1 provides the Flutter application shell and one shared FastAPI service. S
 docker compose up --build                      # http://localhost:8000  (API docs at /docs)
 API_PORT=8010 docker compose up -d             # another host port
 docker compose --profile test run --rm tests   # run the backend tests in the container
+docker compose --profile test run --rm mobile-tests   # Flutter tests in a container
+docker compose --profile build run --rm apk           # builds ./build/awaazmap.apk (set API_BASE_URL to your server)
 docker compose down                            # stop; add -v to also delete the database volume
 ```
 The first start needs no internet: the routing graph and reference data ship in `backend/data/` and load into a fresh SQLite database (`backend/scripts/bootstrap.py`). Set `SEED_DEMO_USER=0` in `docker-compose.yml` for an empty user table. From a phone on the same network use `http://<your-computer-ip>:8000`.

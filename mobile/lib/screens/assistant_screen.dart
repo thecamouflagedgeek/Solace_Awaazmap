@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config/api_config.dart';
 import '../config/app_theme.dart';
+import '../widgets/design.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../providers/auth_provider.dart';
@@ -217,6 +218,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
       appBar: AppBar(
         title: const Text('Awaaz AI'),
         actions: [
+          const HomeButton(),
           if (_resources.isNotEmpty)
             IconButton(
               tooltip: l.chatResources,

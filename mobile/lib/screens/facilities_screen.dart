@@ -249,6 +249,7 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
           ],
         ),
         actions: [
+          const HomeButton(),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: TextButton.icon(

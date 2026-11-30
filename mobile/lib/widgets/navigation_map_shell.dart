@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_theme.dart';
+import 'design.dart';
 import '../l10n/app_localizations.dart';
 import '../models/facility_model.dart';
 import '../models/route_model.dart';
@@ -370,6 +371,13 @@ class _NavigationMapShellState extends State<NavigationMapShell> {
                         onTap: () => Navigator.maybePop(context),
                       ),
                       const Spacer(),
+                      NavigationControl(
+                        label: l.homeTab,
+                        icon: Icons.home_outlined,
+                        onTap: () => Navigator.of(context)
+                            .pushNamedAndRemoveUntil('/home', (r) => false),
+                      ),
+                      const SizedBox(width: 7),
                       NavigationControl(
                         label: l.askAssistant,
                         icon: Icons.mic_none,

@@ -31,3 +31,4 @@ backend/data/processed/*.geojson
 backend/data/processed/route_preview.html
 backend/data/survey_images/
 *.log
+!.env.example

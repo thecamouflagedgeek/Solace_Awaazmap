@@ -110,6 +110,20 @@ class IconTile extends StatelessWidget {
   );
 }
 
+/// Returns to the home screen from anywhere, dropping the pages in between.
+class HomeButton extends StatelessWidget {
+  const HomeButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: AppLocalizations.of(context)!.homeTab,
+    icon: const Icon(Icons.home_outlined),
+    onPressed: () => Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil('/home', (route) => false),
+  );
+}
+
 class DesignPage extends StatelessWidget {
   const DesignPage({
     super.key,
@@ -117,6 +131,7 @@ class DesignPage extends StatelessWidget {
     required this.children,
     this.bottom,
     this.showSos = true,
+    this.showHome = true,
     this.floatingActionButton,
     this.floatingActionButtonLocation = FloatingActionButtonLocation.endFloat,
   });
@@ -124,6 +139,7 @@ class DesignPage extends StatelessWidget {
   final List<Widget> children;
   final Widget? bottom;
   final bool showSos;
+  final bool showHome;
   final Widget? floatingActionButton;
   final FloatingActionButtonLocation floatingActionButtonLocation;
 
@@ -131,7 +147,10 @@ class DesignPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(title),
-      actions: [if (showSos) const SosButton(compact: true)],
+      actions: [
+        if (showHome) const HomeButton(),
+        if (showSos) const SosButton(compact: true),
+      ],
     ),
     bottomNavigationBar: bottom,
     floatingActionButton: floatingActionButton,

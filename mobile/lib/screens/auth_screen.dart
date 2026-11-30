@@ -84,6 +84,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final busy =
         context.watch<AuthProvider>().state == AuthState.authenticating;
     return DesignPage(
+      showHome: false,
       title: l.welcomeApp,
       showSos: false,
       children: [

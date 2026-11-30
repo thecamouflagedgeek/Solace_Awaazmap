@@ -72,6 +72,7 @@ class _MedicalProfileScreenState extends State<MedicalProfileScreen> {
           ],
         ),
         actions: [
+          const HomeButton(),
           Padding(
             padding: const EdgeInsets.only(right: 13),
             child: TextButton.icon(

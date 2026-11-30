@@ -451,6 +451,7 @@ class _TransportScreenState extends State<TransportScreen> {
           ],
         ),
         actions: const [
+          HomeButton(),
           Padding(
             padding: EdgeInsetsDirectional.only(end: 12),
             child: SosButton(pill: true),

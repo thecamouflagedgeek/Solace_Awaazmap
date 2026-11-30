@@ -85,6 +85,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final l = AppLocalizations.of(context)!;
     final ready = context.watch<AuthProvider>().card != null;
     return DesignPage(
+      showHome: false,
       title: l.setupApp,
       showSos: false,
       children: [

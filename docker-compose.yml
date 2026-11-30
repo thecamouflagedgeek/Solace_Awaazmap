@@ -9,6 +9,10 @@ services:
       PILOT_LONGITUDE: "72.8406"
       PILOT_RADIUS_M: "700"
       SEED_DEMO_USER: "1"        # fictional demo profile only; set to 0 for a clean database
+      # Optional cloud voice + signing key; put them in a `.env` file next to this one (not committed).
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      SARVAM_API_KEY: "${SARVAM_API_KEY:-}"
+      JWT_SECRET: "${JWT_SECRET:-}"
     volumes:
       - awaaz_storage:/app/storage                          # SQLite database persists across restarts
       - ./backend/data/mumbai:/app/data/mumbai              # city walking tiles (build with scripts/build_mumbai.py)
@@ -20,6 +24,27 @@ services:
     image: awaazmap-api
     profiles: ["test"]
     entrypoint: ["python", "-m", "pytest", "tests", "-q"]
+
+  # Flutter checks and the Android APK, so nothing but Docker is needed on the machine.
+  mobile-tests:
+    build:
+      context: ./mobile
+      target: base
+    profiles: ["test"]
+    working_dir: /app
+    command: ["flutter", "test"]
+
+  apk:
+    build:
+      context: ./mobile
+      target: base
+    profiles: ["build"]
+    working_dir: /app
+    environment:
+      API_BASE_URL: "${API_BASE_URL:-http://10.0.2.2:8000}"   # 10.0.2.2 = host from the Android emulator
+    command: ["sh", "-c", "flutter build apk --release --dart-define=API_BASE_URL=$$API_BASE_URL && mkdir -p /out && cp build/app/outputs/flutter-apk/app-release.apk /out/awaazmap.apk"]
+    volumes:
+      - ./build:/out
 
 volumes:
   awaaz_storage:
