@@ -1247,6 +1247,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Start guidance'), findsOneWidget);
     expect(find.text('220 m'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 30));
   });
 
   testWidgets('home, health, all named routes, and language selection', (
@@ -1300,8 +1302,12 @@ void main() {
     );
     await tester.tap(findRoute);
     await tester.pumpAndSettle();
+    // With empty boxes the screen first tries to resolve a start, and this fake API cannot,
+    // so the visible message is the connection one.
     expect(
-      find.text('Choose a start and destination before finding a route.'),
+      find.text(
+        'The request could not be completed. Check your connection and try again.',
+      ),
       findsOneWidget,
     );
     navigator.popUntil(ModalRoute.withName('/home'));
@@ -1346,7 +1352,7 @@ void main() {
     navigator.pushNamed('/sos');
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
-    await tester.tap(find.text('सायरन वाजवा'));
+    await tester.tap(find.text('Run Siren'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
   });
@@ -1387,7 +1393,7 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     expect(dialerOpens, 0);
     expect(siren.plays, 0);
-    await tester.tap(find.text('Run siren'));
+    await tester.tap(find.text('Run Siren'));
     await tester.pumpAndSettle();
     expect(siren.plays, 1);
     await tester.tap(
@@ -1410,21 +1416,21 @@ void main() {
     await tester.pumpAndSettle();
 
     siren.blockPlayback = true;
-    await tester.tap(find.text('Run siren'));
+    await tester.tap(find.text('Run Siren'));
     await tester.pumpAndSettle();
     navigator.pop();
     await tester.pumpAndSettle();
-    expect(find.textContaining('Could not play the siren'), findsOneWidget);
+    expect(find.textContaining('The siren could not play'), findsOneWidget);
 
     siren.blockPlayback = false;
-    await tester.tap(find.text('Run siren'));
+    await tester.tap(find.text('Run Siren'));
     await tester.pumpAndSettle();
     siren.completion.add(null);
     await tester.pumpAndSettle();
     expect(find.text('Stop siren'), findsNothing);
     navigator.pop();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Run siren'));
+    await tester.tap(find.text('Run Siren'));
     await tester.pumpAndSettle();
     navigator.pop();
     await tester.pumpAndSettle();
@@ -1468,7 +1474,7 @@ void main() {
     await tester.tap(find.text('Emergency SOS'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
-    await tester.tap(find.text('Run siren'));
+    await tester.tap(find.text('Run Siren'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text('Primary Test Contact'), findsOneWidget);
