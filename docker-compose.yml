@@ -5,19 +5,45 @@ services:
     ports:
       - "${API_PORT:-8000}:8000"
     environment:
+      PORT: "8000"
       PILOT_LATITUDE: "19.0544"
       PILOT_LONGITUDE: "72.8406"
       PILOT_RADIUS_M: "700"
       SEED_DEMO_USER: "1"        # fictional demo profile only; set to 0 for a clean database
+      JWT_SECRET: "${JWT_SECRET:-awaazmap-local-docker-development-secret-change-before-production}"
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}"
       # Optional cloud voice + signing key; put them in a `.env` file next to this one (not committed).
       GROQ_API_KEY: "${GROQ_API_KEY:-}"
       SARVAM_API_KEY: "${SARVAM_API_KEY:-}"
-      JWT_SECRET: "${JWT_SECRET:-}"
     volumes:
       - awaaz_storage:/app/storage                          # SQLite database persists across restarts
       - ./backend/data/mumbai:/app/data/mumbai              # city walking tiles (build with scripts/build_mumbai.py)
       - ./backend/data/raw/gtfs:/app/data/raw/gtfs:ro       # drop a real GTFS feed here, then run import_gtfs
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 45s
+      retries: 8
+
+  web:
+    build:
+      context: ./mobile
+      target: web
+    image: awaazmap-web
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
 
   tests:
     build: ./backend
@@ -41,7 +67,7 @@ services:
     profiles: ["build"]
     working_dir: /app
     environment:
-      API_BASE_URL: "${API_BASE_URL:-http://10.0.2.2:8000}"   # 10.0.2.2 = host from the Android emulator
+      API_BASE_URL: "${API_BASE_URL:-http://10.0.2.2:8000}"   # Android emulator; set to the host LAN IP for a physical phone
     command: ["sh", "-c", "flutter build apk --release --dart-define=API_BASE_URL=$$API_BASE_URL && mkdir -p /out && cp build/app/outputs/flutter-apk/app-release.apk /out/awaazmap.apk"]
     volumes:
       - ./build:/out

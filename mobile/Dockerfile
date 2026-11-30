@@ -7,3 +7,13 @@ COPY pubspec.yaml pubspec.lock ./
 RUN flutter pub get
 COPY . .
 RUN flutter pub get && flutter gen-l10n
+
+# Browser app. API_BASE_URL is intentionally empty so the browser uses its own
+# origin; nginx forwards /api requests to the API container.
+FROM base AS web-build
+RUN flutter build web --release --dart-define=API_BASE_URL=
+
+FROM nginx:alpine AS web
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=web-build /app/build/web /usr/share/nginx/html
+EXPOSE 80

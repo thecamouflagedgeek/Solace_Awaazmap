@@ -24,7 +24,9 @@ abstract final class ApiConfig {
       }
     }
     if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
-    if (kIsWeb) return 'http://127.0.0.1:8000';
+    // The Docker web build is served behind the same-origin nginx proxy. Using
+    // the browser origin keeps localhost and LAN-device access working alike.
+    if (kIsWeb) return Uri.base.origin;
     return 'http://127.0.0.1:8000';
   }
 
