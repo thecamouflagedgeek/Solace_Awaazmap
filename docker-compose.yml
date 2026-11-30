@@ -5,13 +5,30 @@ services:
     ports:
       - "${API_PORT:-8000}:8000"
     environment:
+      APP_NAME: "${APP_NAME:-AwaazMap}"
+      APP_ENV: "${APP_ENV:-development}"
+      DATABASE_URL: "${DATABASE_URL:-sqlite:///./storage/awaazmap.db}"
       PORT: "8000"
       PILOT_LATITUDE: "19.0544"
       PILOT_LONGITUDE: "72.8406"
       PILOT_RADIUS_M: "700"
-      SEED_DEMO_USER: "1"        # fictional demo profile only; set to 0 for a clean database
+      SEED_DEMO_USER: "${SEED_DEMO_USER:-1}" # fictional demo profile only; set to 0 for a clean database
       JWT_SECRET: "${JWT_SECRET:-awaazmap-local-docker-development-secret-change-before-production}"
       CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}"
+      EMERGENCY_TEST_MODE: "${EMERGENCY_TEST_MODE:-true}"
+      EMERGENCY_NUMBER: "${EMERGENCY_NUMBER:-112}"
+      SMS_PROVIDER: "${SMS_PROVIDER:-disabled}"
+      SMS_API_KEY: "${SMS_API_KEY:-}"
+      SMS_SENDER_ID: "${SMS_SENDER_ID:-}"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://localhost:8000}"
+      JOURNEY_SHARE_EXPIRY_MINUTES: "${JOURNEY_SHARE_EXPIRY_MINUTES:-60}"
+      GROQ_STT_MODEL: "${GROQ_STT_MODEL:-whisper-large-v3-turbo}"
+      BHASHINI_ENABLED: "${BHASHINI_ENABLED:-false}"
+      BHASHINI_API_KEY: "${BHASHINI_API_KEY:-}"
+      BHASHINI_USER_ID: "${BHASHINI_USER_ID:-}"
+      BHASHINI_PIPELINE_ID: "${BHASHINI_PIPELINE_ID:-}"
+      BHASHINI_API_URL: "${BHASHINI_API_URL:-}"
+      OSM_OVERPASS_URL: "${OSM_OVERPASS_URL:-}"
       # Optional cloud voice + signing key; put them in a `.env` file next to this one (not committed).
       GROQ_API_KEY: "${GROQ_API_KEY:-}"
       SARVAM_API_KEY: "${SARVAM_API_KEY:-}"
